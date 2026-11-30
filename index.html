@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v4 (2026-11-20): the lines tab is one card per real scanner line with the bot state merged in (status pill, age, actions per state).
-   v3 (2026-11-20): freshness banner first · 5 tabs (status, market, lines, trades, settings) · last-command area.
-   Same transport and command syntax as index.html. No secrets in this file: topics and PIN live in the phone's localStorage. */
+/* v5 (2026-11-30, S3 install, NOT published): tab "البوت" = the partner's S3 controls (START/STOP/FREEZE/SEARCH/CLEAN/LOT/ZZ/STATUS),
+   tab "الضو" = the new simple light, tab "التنبيهات" = the alert feed. Shell, transport, setup code, freshness banner and confirm sheets from v4.
+   No secrets in this file: topics and PIN live in the phone's localStorage. */
 :root{
   --bg:#0b0d0c; --card:#141816; --card2:#1a1f1c; --fg:#eef1ec; --muted:#8b948d; --line:#262c28;
   --gold:#e0b341; --gold-ink:#16130a; --ok:#3ccf8e; --warn:#f0a23b; --bad:#ff6b5e; --info:#6aa9ff;
@@ -123,175 +123,6 @@ button.solid-danger{background:var(--bad);color:#fff;border-color:var(--bad);fon
 .badge.dead{color:var(--muted);border-style:dashed}
 .badges{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 
-/* ---------- status tab ---------- */
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
-.kpi small{display:block;font-size:12px;color:var(--muted)}
-.kpi b{display:block;font:800 22px var(--mono);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .s{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-.kpi.price{grid-column:1 / -1}
-.kpi.price b{font-size:32px}
-.kpi.price .s.old{color:var(--bad);font-weight:700;font-size:12px}
-.rows{display:flex;flex-direction:column}
-.rw{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
-.rw:first-child{border-top:none}
-.rw span:first-child{color:var(--muted);white-space:nowrap}
-.rw b{text-align:start;font-weight:700}
-.rw b.ok{color:var(--ok)}.rw b.warn{color:var(--warn)}.rw b.bad{color:var(--bad)}
-.meter{margin-top:6px}
-.meter .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.meter .lbl b{color:var(--fg);font:700 13px var(--mono);direction:ltr;unicode-bidi:isolate}
-.bar{height:10px;border-radius:6px;background:rgba(127,127,127,.25);margin:5px 0 10px;overflow:hidden}
-.bar div{height:100%;width:0;background:var(--ok)}
-.bar div.warn{background:var(--warn)}.bar div.bad{background:var(--bad)}
-#status{white-space:pre-wrap;font-size:13px;margin:0;min-height:2em;font-family:var(--sans)}
-#feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-#feed li{border-top:1px solid var(--line);padding:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-#feed li:first-child{border-top:none}
-#feed time{font:12px var(--mono);color:var(--muted);margin-inline-start:6px}
-
-/* ---------- market tab ---------- */
-.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
-.light{border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:12px;color:var(--muted);background:var(--card2)}
-.light b{display:block;font-size:14px;color:var(--fg);margin-bottom:4px}
-.dot{width:24px;height:24px;border-radius:50%;margin:0 auto 4px;border:1px solid var(--line);background:var(--bg)}
-.dot.sm{width:12px;height:12px;margin:0;flex:0 0 12px}
-.dot.red{background:#d64545}.dot.yellow{background:#e8b93a}.dot.green{background:#2fa866}.dot.white{background:#fff;box-shadow:0 0 10px #fff}
-.dot.none{background:repeating-linear-gradient(45deg,var(--line),var(--line) 3px,transparent 3px,transparent 6px)}
-body[data-fresh="stale"] .dot:not(.none){filter:grayscale(1);opacity:.5}
-.big{font-size:22px;font-weight:800;text-align:center;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
-.big small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
-.big.go{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
-.big.stop{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
-.big.unk{color:var(--muted);border-style:dashed}
-.big.warn{color:var(--warn);border-color:var(--warn)}
-ul.why{margin:10px 0 0;padding:0 18px 0 0;font-size:13px}
-ul.why li{margin:3px 0}
-
-/* ---------- lines ---------- */
-.lt{display:flex;flex-direction:column;gap:8px}
-.ln{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2)}
-.ln .hd{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.ln .pxw{display:flex;align-items:center;gap:8px;min-width:0}
-.ln .px{font-weight:800;font-size:19px}
-.ln .dist{font-size:12px;color:var(--muted);margin-top:4px}
-.ln.used{opacity:.65;background:transparent;border-style:dashed}
-.ln.dead{opacity:.45;background:transparent;border-style:dotted}
-.ln.dead .px{text-decoration:line-through}
-.ln .r{font-size:13px;font-weight:700;white-space:nowrap}
-.ln .r small{font-size:11px;font-weight:500}
-.cmp{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:9px 0}
-.cmp:first-child{border-top:none}
-.cmp .grow{flex:1;min-width:0}
-.cmp .px{font-weight:700;font-size:16px}
-.cmp .sub{font-size:12px;color:var(--muted)}
-.cmp button{padding:6px 12px;font-size:13px;min-height:38px}
-.cmp.dim{opacity:.5}
-.cmp .v{font:700 13px var(--mono);direction:ltr;white-space:nowrap}
-.meta{font-size:12px;color:var(--muted);margin-top:6px}
-
-/* ---------- lines v4: one card per scanner line, bot state merged ---------- */
-.sumbar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.sumbar button{min-height:54px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;color:var(--muted);border-top-width:3px}
-.sumbar button b{font:800 20px var(--mono);color:var(--fg)}
-.sumbar .s-armed{border-top-color:var(--ok)}.sumbar .s-paused{border-top-color:var(--warn)}.sumbar .s-notbot{border-top-color:var(--muted);border-top-style:dashed}
-.sumbar .s-touched{border-top-color:var(--info)}.sumbar .s-ended{border-top-color:var(--line)}
-.lnnote{font-size:12px;margin:8px 0 0;padding:7px 10px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);white-space:pre-line}
-body[data-fresh="stale"] .lnnote{border-color:var(--bad);color:var(--bad);font-weight:700}
-#lnKind button{flex:1 1 0}
-details.legend{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
-details.legend>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);min-height:40px;display:flex;align-items:center;list-style:none}
-details.legend>summary::-webkit-details-marker{display:none}
-details.legend>summary::before{content:"ⓘ";margin-inline-end:6px}
-.lg{display:flex;gap:8px;align-items:baseline;font-size:12.5px;padding:4px 0}
-.lg .stp{flex:0 0 auto}
-.lgn{font-size:12px;color:var(--muted);margin:6px 0 0}
-.gmain>h2{color:var(--gold)}
-.lc{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card2);border-inline-start:5px solid var(--muted);display:flex;flex-direction:column;gap:5px}
-.lc.s-armed{border-inline-start-color:var(--ok)}
-.lc.s-paused{border-inline-start-color:var(--warn)}
-.lc.s-notbot{border-inline-start-style:dashed;border-inline-start-color:var(--muted)}
-.lc.s-touched{border-inline-start-color:var(--info)}
-.lc.s-ended{opacity:.62;background:transparent;border-style:dashed}
-.lc-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.stp{display:inline-block;font-size:13px;font-weight:800;padding:4px 11px;border-radius:99px;white-space:nowrap;border:1.5px solid transparent}
-.s-armed .stp,.stp.s-armed{background:var(--ok);color:var(--bg)}
-.s-paused .stp,.stp.s-paused{background:var(--warn);color:var(--bg)}
-.s-notbot .stp,.stp.s-notbot{border:1.5px dashed var(--muted);color:var(--fg)}
-.s-touched .stp,.stp.s-touched{background:var(--info);color:var(--bg)}
-.s-ended .stp,.stp.s-ended{border-color:var(--line);color:var(--muted)}
-body[data-fresh="stale"] .stp{background:transparent!important;border:1.5px solid var(--muted)!important}
-.badge.lt{display:inline-flex;align-items:center;gap:4px}
-.lc-px{font-size:13px;line-height:1.6}
-.lc-px .px{font-weight:800;font-size:20px}
-.lc-px .px2{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-weight:800;font-size:17px;color:var(--gold)}
-.lc-px .arr{color:var(--muted)}
-.lc-dist{font-size:13px}
-.lc-dist .num{font-weight:800}
-.lc-dist.old{color:var(--muted);font-size:12px}
-.lc-t,.lc-m{font-size:12px;color:var(--muted)}
-.lc-m{color:var(--fg);opacity:.85}
-.lc-why{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 9px}
-.s-paused .lc-why{border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
-.lc-w{font-size:12px;color:var(--warn);font-weight:700}
-.lc-box{font-size:13px;font-weight:700}
-.lc .acts{margin-top:4px}
-.lc .acts button{min-height:46px;font-size:14px}
-.cmdl{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
-.cmdl code{font:11.5px var(--mono);direction:ltr;unicode-bidi:isolate;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:var(--fg)}
-.lnform{border-top:1px dashed var(--line);margin-top:4px;padding-top:8px;display:flex;flex-direction:column;gap:8px}
-.lnform .fh{font-size:13px;font-weight:800}
-.lnform .fld label{margin-bottom:3px}
-.lnform .chips button{min-height:44px}
-.lhrow{border-top:1px solid var(--line)}
-.lhrow:first-child{border-top:none}
-.lhrow>.cmp{border-top:none}
-.lhrow>.lnform{padding-bottom:10px}
-details.endgrp{margin-top:10px}
-details.endgrp>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:800;color:var(--muted);min-height:44px;display:flex;align-items:center;border-top:1px solid var(--line)}
-details.endgrp>summary::-webkit-details-marker{display:none}
-details.endgrp>summary::after{content:"‹";margin-inline-start:8px;transform:rotate(-90deg);transition:transform .15s}
-details.endgrp[open]>summary::after{transform:rotate(90deg)}
-details.endgrp .lt{margin-top:4px}
-.bx.flash{outline:3px solid var(--gold);outline-offset:2px}
-
-/* ---------- trades ---------- */
-.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;text-align:center}
-.totals div{border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:11px;color:var(--muted);background:var(--card2);min-width:0}
-.totals b{display:block;font:700 14px var(--mono);color:var(--fg);direction:ltr;white-space:nowrap}
-.bx{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card2);border-inline-start:4px solid var(--muted);margin-top:8px}
-.bx.p{border-inline-start-color:var(--ok)}.bx.n{border-inline-start-color:var(--bad)}
-.bx .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.bx .id{font-weight:800;font-size:17px}
-.bx .tot{font:800 24px var(--mono);direction:ltr;line-height:1.1;text-align:end}
-.bx .tot small{display:block;font:500 11px var(--sans);color:var(--muted);text-align:end}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.stats div{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 6px;min-width:0}
-.stats b{display:block;font:700 14px var(--mono);color:var(--fg);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rng{display:flex;align-items:center;gap:6px;margin-top:10px;font:12px var(--mono);color:var(--muted)}
-.trk{position:relative;flex:1;height:18px}
-.trk .bd{position:absolute;top:6px;height:6px;left:12%;right:12%;border-radius:4px;background:color-mix(in srgb,var(--gold) 35%,transparent)}
-.trk .rail{position:absolute;top:8px;height:2px;left:0;right:0;background:var(--line)}
-.trk .mk{position:absolute;top:1px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--fg)}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.acts.two{grid-template-columns:1fr 1fr}
-.acts button{font-size:13px;padding:8px 4px;min-height:42px}
-.edit{display:flex;gap:6px;margin-top:8px;align-items:end}
-.edit>div{flex:1;min-width:0}
-.edit>button{flex:0 0 76px}
-
-/* ---------- settings ---------- */
-details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0}
-details.sec>summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;min-height:52px}
-details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary::after{content:"‹";font-size:20px;color:var(--muted);transform:rotate(-90deg);transition:transform .15s}
-details.sec[open]>summary::after{transform:rotate(90deg)}
-details.sec>summary small{font-weight:600;font-size:12px;color:var(--muted);flex:1;text-align:start;margin-inline-start:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-details.sec>.body{padding:0 14px 14px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:10px}
-.kv b{color:var(--fg)}
-.sum{font-size:12px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
-
 /* ---------- tabs, toast, sheet ---------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
   background:color-mix(in srgb,var(--card) 95%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -312,7 +143,58 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 .sheet .sw{margin-top:10px;font-size:13px;font-weight:700;color:var(--bad);white-space:pre-line}
 .sheet .grid2{margin-top:14px}
 .sheet.strong{border-top:4px solid var(--bad)}
-@media (prefers-reduced-motion:reduce){button:active{transform:none}details.sec>summary::after{transition:none}}
+/* ---------- v5 (S3 install 2026-11-30): bot = the partner's S3 controls, light = the simple new light ---------- */
+nav.tabs{grid-template-columns:repeat(3,1fr)!important}
+.rows{display:flex;flex-direction:column}
+.rw{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
+.rw:first-child{border-top:none}
+.rw span:first-child{color:var(--muted);white-space:nowrap}
+.rw b{text-align:start;font-weight:700}
+.rw b.ok{color:var(--ok)}.rw b.warn{color:var(--warn)}.rw b.bad{color:var(--bad)}
+#feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#feed li{border-top:1px solid var(--line);padding:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#feed li:first-child{border-top:none}
+#feed time{font:12px var(--mono);color:var(--muted);margin-inline-start:6px}
+.runrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.runbig{font:800 26px var(--sans)}
+.runbig.on{color:var(--ok)}.runbig.off{color:var(--bad)}
+.fault{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bad);color:#fff;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.pendln{margin-top:10px;padding:8px 10px;border-radius:10px;border:1px dashed var(--warn);color:var(--warn);font-size:13px;font-weight:700}
+.bx{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card2);border-inline-start:5px solid var(--muted);margin-top:8px}
+.bx.buy{border-inline-start-color:var(--ok)}.bx.sell{border-inline-start-color:var(--bad)}
+.bx .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bx .id{font-weight:800;font-size:16px}
+.bx .pnl{font:800 20px var(--mono);direction:ltr}
+.bx .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.bx .grid div{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 6px;min-width:0}
+.bx .grid b{display:block;font:700 14px var(--mono);color:var(--fg);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);white-space:nowrap}
+.st.ACTIVE{color:var(--ok);border-color:var(--ok)}.st.FROZEN{color:var(--info);border-color:var(--info)}
+.st.MANUAL{color:var(--warn);border-color:var(--warn)}.st.WAIT_RETURN{color:var(--muted);border-style:dashed}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctl button{min-height:52px;font-size:15px;font-weight:800}
+.ctl button.go{background:var(--ok);color:#06140c;border-color:var(--ok)}
+.ctl button.full{grid-column:1 / -1}
+.edit{display:flex;gap:6px;margin-top:8px;align-items:end}
+.edit>div{flex:1;min-width:0}
+.edit>button{flex:0 0 76px}
+/* light */
+.lbig{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 6px}
+.lbig .dot{width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.lbig .dot.red{background:#d64545}.lbig .dot.yellow{background:#e8b93a}.lbig .dot.green{background:#2fa866}
+.lbig .dot.white{background:#fff;box-shadow:0 0 24px #fff}
+.lbig .dot.grey{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
+.lbig .w{font:900 40px var(--sans);line-height:1.1}
+.lbig .w.old{color:var(--muted)}
+.lnum{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.lnum div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lnum small{display:block;font-size:12px;color:var(--muted)}
+.lnum b{font:800 19px var(--sans)}
+.lnum .rg{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.lnum .rg.n{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.redl{border-color:color-mix(in srgb,var(--bad) 60%,transparent)!important}
+.newsl{border-color:var(--warn)!important}.newsl b{color:var(--warn)}
+.lold{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;font-size:13px;text-align:center}
 </style>
 </head>
 <body data-fresh="none">
@@ -328,7 +210,7 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
     </div>
     <div id="ack" class="ack" hidden aria-live="polite">
       <div class="grow"><span id="ackLine"></span><span class="res" id="ackRes"></span></div>
-      <button id="ackHide" aria-label="خبّي">✕</button>
+      <button id="ackHide" aria-label="إخفاء">✕</button>
     </div>
   </div>
 </header>
@@ -343,253 +225,65 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
   </section>
 
   <div id="app" hidden>
-  <!-- ================= 1. STATUS ================= -->
-  <div class="view" data-view="status">
+  <!-- ================= 1. BOT (S3) ================= -->
+  <div class="view" data-view="bot">
     <section class="card">
-      <h2>الأرقام <span class="oldtag">قديم</span></h2>
-      <div class="kpis">
-        <div class="kpi price"><small>السعر</small><b id="kBid" class="lv">–</b><span class="s" id="kBidSub">بستنّى حالة البوت…</span></div>
-        <div class="kpi"><small>ربح اليوم</small><b id="kDay" class="lv">–</b></div>
-        <div class="kpi"><small>المفتوح هلأ</small><b id="kOpen" class="lv">–</b></div>
-        <div class="kpi"><small>بوكسات مفتوحة</small><b id="kBoxes" class="lv">–</b></div>
-        <div class="kpi"><small>الأوتوبايلوت</small><b id="kAuto" class="lv" style="font-family:var(--sans);font-size:18px">–</b></div>
+      <h2>البوت S3 <span class="oldtag">قديم</span></h2>
+      <div class="runrow lv"><span class="runbig" id="runBig">–</span><span id="runSub" class="mut" style="font-size:13px"></span></div>
+      <div class="rows lv" id="botRows" style="margin-top:8px"></div>
+      <div class="pendln" id="pendLn" hidden></div>
+      <div class="fault" id="faultBox" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>التحكم</h2>
+      <div class="ctl">
+        <button class="go" id="bStart">🟢 START</button>
+        <button class="danger" id="bStop">🔴 STOP</button>
+        <button id="bFreeze">🧊 FREEZE</button>
+        <button id="bSearch">🔎 SEARCH</button>
+        <button class="danger" id="bClean">🧹 CLEAN</button>
+        <button id="bStatus">📊 STATUS</button>
       </div>
+      <h3>اللوت <small class="cur" id="cLot"></small></h3>
+      <div class="chips" id="lotChips"><button data-v="0.01">0.01</button><button data-v="0.02">0.02</button><button data-v="0.03">0.03</button><button data-v="0.05">0.05</button><button data-v="0.1">0.10</button></div>
+      <div class="edit"><div><label for="lotIn">لوت تاني (0.01 لـ 10)</label><input id="lotIn" inputmode="decimal" placeholder="0.04"></div><button id="lotSave">ابعت</button></div>
+      <p class="hint">اللوت للبوكسات الجديدة بس. البوكس المحفوظ بيضل على لوته.</p>
+      <h3>درجة الموجة <small class="cur" id="cZz"></small></h3>
+      <div class="chips" id="zzChips"><button data-v="4">ZZ4</button><button data-v="8">ZZ8</button><button data-v="16">ZZ16</button></div>
     </section>
 
     <section class="card">
-      <h2>شو لايف وشو قديم</h2>
-      <div class="rows" id="freshRows"></div>
+      <h2>البوكسات <small id="boxCount"></small><span class="oldtag">قديم</span></h2>
+      <div id="boxList" class="lv"><p class="empty">بستنّى حالة البوت…</p></div>
     </section>
+  </div>
 
+  <!-- ================= 2. LIGHT ================= -->
+  <div class="view" data-view="light" hidden>
     <section class="card">
-      <h2>حدود الخسارة (الدروداون) <span class="oldtag">قديم</span></h2>
-      <div id="capsBox" class="lv"><p class="empty">بستنّى حالة البوت…</p></div>
-      <p class="hint">اليوم من الحالة كل دقيقة. الأسبوع مش بالحالة: بيجي من رد "حالة" بس (مع عمره).</p>
+      <h2>الضو <small id="lAge"></small></h2>
+      <div class="lbig"><div class="dot grey" id="lDot"></div><div class="w old" id="lWord">–</div></div>
+      <div class="lold" id="lOld" hidden></div>
+      <div class="lnum" id="lNums"></div>
     </section>
+  </div>
 
+  <!-- ================= 3. ALERTS ================= -->
+  <div class="view" data-view="log" hidden>
     <section class="card">
-      <h2>البوت <small id="botSum"></small></h2>
-      <pre id="status">اكبس "حالة" عشان تجيب الحالة الكاملة من البوت (رصيد، الأسبوع، الحد).</pre>
-      <div class="grid3" style="margin-top:10px">
-        <button data-send="status">📊 حالة</button>
-        <button data-send="pause">⏸ وقف</button>
-        <button data-send="resume" data-ask="resume">▶️ كمّل</button>
-      </div>
+      <h2>التنبيهات <small>توقيت التلفون</small></h2>
+      <ul id="feed"><li class="mut">ما في تنبيهات لسا.</li></ul>
     </section>
-
-    <section class="card">
-      <h2>آخر الأخبار من البوت <small>توقيت التلفون</small></h2>
-      <ul id="feed"><li class="mut">ما في أخبار لسا.</li></ul>
-    </section>
-    <p class="hint" id="tzNote" style="text-align:center"></p>
     <button id="reset" class="linkbtn">تغيير الإعداد</button>
-  </div>
-
-  <!-- ================= 2. MARKET ================= -->
-  <div class="view" data-view="market" hidden>
-    <section class="card">
-      <h2>الضو <small id="v2age"></small><span class="oldtag">قديم</span></h2>
-      <div class="lights" id="lights"></div>
-      <div class="rows" style="margin-top:8px" id="lightRows"></div>
-      <p class="hint">🔴 ضعيف · 🟡 عادي · 🟢 قوي · ⚪ انفجار، نسبة لحركة آخر شهر. S6 من 0.5 وفوق = ضو 6 ساعات قوي.</p>
-    </section>
-
-    <section class="card">
-      <h2>ساعة الانفجار <span class="oldtag">قديم</span></h2>
-      <div id="xpBig" class="big unk">–</div>
-      <div class="rows" style="margin-top:8px" id="xpRows"></div>
-      <p class="hint">قوي = ضو S6 من 0.5 وفوق والساعة من 0.8 وفوق، مع بعض. إذا الملف مش موجود أو أقدم من 10 دقايق، الجسر بيعتبرها "مش قوي" (أمان).</p>
-    </section>
-
-    <section class="card">
-      <h2>الأوتوبايلوت بيفتح هلأ؟ <span class="oldtag">قديم</span></h2>
-      <div id="gateBig" class="big unk">–</div>
-      <ul class="why" id="gateWhy"></ul>
-      <div class="sum" id="gateCfg"></div>
-      <p class="hint">نفس شروط الجسر: الأوتو شغّال، ضو 6 س من الأضواء اللي اخترتها، (لو البوابة "ضو + ساعة") ساعة الانفجار قوية، ولوح السكانر طازة. الحساب هون من الحالة، والجسر هو اللي بيقرر.</p>
-    </section>
-  </div>
-
-  <!-- ================= 3. LINES (v4: one card per scanner line, bot state merged in) ================= -->
-  <div class="view" data-view="lines" hidden>
-    <section class="card">
-      <h2>الخطوط <small id="lnTz"></small><span class="oldtag">قديم</span></h2>
-      <div class="sumbar" id="lnSum"></div>
-      <p class="lnnote" id="lnNote" hidden></p>
-      <div class="chips" id="lnFilter" style="margin-top:10px">
-        <button data-v="all" aria-pressed="true">الكل</button><button data-v="armed">المسلّح</button><button data-v="inactive">مش مفعّل</button><button data-v="touched">انلمس</button><button data-v="ended">خلص</button>
-      </div>
-      <div class="chips" id="lnKind" style="margin-top:6px">
-        <button data-v="M">⭐ رئيسي</button><button data-v="B">احتياطي</button><button data-v="all" aria-pressed="true">الكل</button>
-      </div>
-      <details class="legend">
-        <summary>شو يعني كل لون؟</summary>
-        <div class="lg"><span class="stp s-notbot">○ مش بالبوت</span><span>خط سكانر والبوت مش عليه. «فعّل بالبوت» بيحطه (بتختار اللوت).</span></div>
-        <div class="lg"><span class="stp s-armed">✓ مسلّح</span><span>البوت مستني السعر يلمسه، وبيعمل بوكس. فيك توقّفه أو تلغيه أو تغيّر لوته.</span></div>
-        <div class="lg"><span class="stp s-paused">⏸ موقوف</span><span>الخط بالبوت بس ما بيتراقب. السبب مكتوب: الفلتر (الأوتو بيرجّعه لحاله)، بإيدك، أو البوت كله واقف.</span></div>
-        <div class="lg"><span class="stp s-touched">👆 انلمس</span><span>السعر لمسه وانعمل بوكس لسا شغّال. الزر بياخدك عليه بالصفقات.</span></div>
-        <div class="lg"><span class="stp s-ended">⌛ خلص</span><span>انلمس والبوكس تسكّر، انلغى، أو خلص وقته. مسكّرين تحت كل مجموعة.</span></div>
-        <p class="lgn">«الخط ← مسلّح على»: الأوتو بيقرّب الخط بمقدار التقريب باتجاه السعر، فالبوت بيستنّى على سعر مختلف شوي عن السكانر.</p>
-        <p class="lgn">«مسلّح من»: من أول حالة شافها التلفون الخط فيها هيك (الجسر ما بيبعت وقت التسليح ولا وقت الانتهاء). «أو أكتر» = كان هيك قبل أول حالة عند التلفون.</p>
-        <p class="lgn">لخط موجود البوت بيغيّر: اللوت، شكل البوكس، الدخول (lineset). ما بيغيّر السعر ولا وقت الانتهاء: الغي الخط وفعّله من جديد.</p>
-        <p class="lgn">الترتيب: الأقرب للسعر أول، جوّا كل مجموعة.</p>
-      </details>
-    </section>
-
-    <div id="lnList" style="display:flex;flex-direction:column;gap:12px"></div>
-
-    <section class="card">
-      <h2>كل خطوط البوت</h2>
-      <button class="danger" id="clearLines" style="width:100%">〰️ امسح كل الخطوط (line off)</button>
-      <p class="hint">بيلغي كل خطوط البوت المستنية. البوكسات والصفقات المفتوحة ما بتنلمس.</p>
-    </section>
-
-    <details class="sec">
-      <summary>خط يدوي / بوكس يدوي</summary>
-      <div class="body">
-        <div class="row">
-          <div><label for="up">خط</label><input id="up" inputmode="decimal" placeholder="4068.45"></div>
-          <div><label for="dn">خط تاني (اختياري)</label><input id="dn" inputmode="decimal" placeholder="4034.13"></div>
-        </div>
-        <h3>البوكس</h3>
-        <div class="chips" id="fMode"><button aria-pressed="false" data-v="rej">رفض (ذيل)</button><button aria-pressed="true" data-v="full">شمعة كاملة</button></div>
-        <h3>الدخول</h3>
-        <div class="chips" id="fEntry"><button aria-pressed="false" data-v="touch">لمس الحافة</button><button aria-pressed="true" data-v="close">إغلاق برّا</button></div>
-        <h3>لوت</h3>
-        <div class="chips" id="fLot"><button aria-pressed="true" data-v="0.01">0.01</button><button aria-pressed="false" data-v="0.02">0.02</button><button aria-pressed="false" data-v="0.03">0.03</button></div>
-        <button class="primary" id="sendLines" style="width:100%;margin-top:12px">فعّل الخط</button>
-        <h3>بوكس يدوي (بدون خط)</h3>
-        <div class="row">
-          <div><label for="bTop">فوق</label><input id="bTop" inputmode="decimal" placeholder="4060.5"></div>
-          <div><label for="bBot">تحت</label><input id="bBot" inputmode="decimal" placeholder="4052.0"></div>
-        </div>
-        <button id="sendBox" style="width:100%;margin-top:8px">حط البوكس</button>
-        <p class="hint">بياخد الدخول واللوت من فوق. الستوب عالحافة التانية، وبيقلب.</p>
-      </div>
-    </details>
-
-    <section class="card">
-      <h2>سجل الخطوط <small id="logTz">الأحدث فوق</small></h2>
-      <div id="lineLog"><p class="empty">بستنّى الجسر…</p></div>
-    </section>
-  </div>
-
-  <!-- ================= 4. TRADES ================= -->
-  <div class="view" data-view="trades" hidden>
-    <section class="card">
-      <h2>البوكسات والصفقات <small id="boxCount"></small><span class="oldtag">قديم</span></h2>
-      <div class="totals lv" id="totals"></div>
-      <div id="boxList"><p class="empty">بستنّى حالة البوت…</p></div>
-    </section>
-
-    <section class="card">
-      <h2>للكل</h2>
-      <div class="row" style="align-items:end">
-        <div style="flex:0 0 96px"><label for="allUsd">$ من الدخول</label><input id="allUsd" inputmode="decimal" placeholder="20"></div>
-        <button id="allTp">🎯 TP للكل</button>
-        <button id="allTrail">〰️ تريل للكل</button>
-      </div>
-      <p class="hint">TP للكل = هدف بالدولار من الدخول لكل بوكس. تريل للكل = بيبلّش بعد ربح $ وبيلحق بنفس المسافة.</p>
-      <div class="grid2" style="margin-top:12px">
-        <button class="solid-danger" id="closeAll">سكّر الكل</button>
-        <button class="danger" id="stopAll">🛑 وقف كامل (stop)</button>
-      </div>
-      <h3>بوكس برقمه</h3>
-      <div class="row" style="align-items:end">
-        <div style="flex:0 0 80px"><label for="boxNo">رقم</label><input id="boxNo" inputmode="numeric" placeholder="1"></div>
-        <button data-boxno="be">ستوب ع الدخول</button>
-        <button class="danger" data-boxno="close">سكّر</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- ================= 5. SETTINGS ================= -->
-  <div class="view" data-view="settings" hidden>
-    <section class="card">
-      <h2>الأوتوبايلوت <span class="oldtag">قديم</span></h2>
-      <div class="switch"><h3 style="margin:0">فتح أوتوماتيكي على خطوط السكانر</h3><button id="apOn" aria-pressed="false">–</button></div>
-      <p class="hint">بيفتح بس. السكير والإدارة بإيدك من تبويب الصفقات. كل الإعدادات تحت بتتطبّق على الخطوط الجديدة بس. الزر الأصفر = القيمة الحالية من البوت؛ المنقّط = انبعت وبستنّى التأكيد.</p>
-      <div class="sum lv" id="apNow">–</div>
-
-      <h3>لوت كل خط أوتو <small class="cur" id="cLot"></small></h3>
-      <div class="chips" id="apLot"><button data-v="0.01">0.01</button><button data-v="0.02">0.02</button><button data-v="0.03">0.03</button><button data-v="0.05">0.05</button><button data-v="0.1">0.10</button></div>
-
-      <h3>أي خطوط <small class="cur" id="cKinds"></small></h3>
-      <div class="chips" id="apKinds"><button data-v="main">الرئيسي بس</button><button data-v="all">رئيسي + احتياطي</button></div>
-      <div class="chips" id="apWhich" style="margin-top:6px"><button data-v="all">HOLD + SCALP</button><button data-v="hold">HOLD بس</button><button data-v="scalp">SCALP بس</button></div>
-
-      <h3>بيفتح بس لما ضو 6 ساعات <small class="cur" id="cLights"></small></h3>
-      <div class="chips" id="apLights"><button data-v="red">🔴 أحمر</button><button data-v="yellow">🟡 أصفر</button><button data-v="green">🟢 أخضر</button><button data-v="white">⚪ أبيض</button></div>
-      <button id="apLightsSave" style="width:100%;margin-top:6px" disabled>طبّق الأضواء</button>
-
-      <h3>البوابة <small class="cur" id="cGate"></small></h3>
-      <div class="chips" id="apGate"><button data-v="light">ضو بس</button><button data-v="both">ضو + ساعة الانفجار</button></div>
-
-      <h3>البوكس <small class="cur" id="cMode"></small></h3>
-      <div class="chips" id="apMode"><button data-v="full">شمعة كاملة</button><button data-v="rejection">رفض (ذيل)</button></div>
-
-      <h3>الدخول <small class="cur" id="cEntry"></small></h3>
-      <div class="chips" id="apEntry"><button data-v="touch">لمس الحافة</button><button data-v="close">إغلاق M1 برّا</button></div>
-
-      <h3>تقريب الخط باتجاه السعر $ <small class="cur" id="cShift"></small></h3>
-      <div class="chips" id="apShift"><button data-v="0">0</button><button data-v="0.5">0.5</button><button data-v="1">1</button><button data-v="1.5">1.5</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
-      <div class="edit"><div><label for="shiftIn">رقم تاني (0 لـ 5)</label><input id="shiftIn" inputmode="decimal" placeholder="1.5"></div><button id="shiftSave">ابعت</button></div>
-    </section>
-
-    <section class="card">
-      <h2>المخاطرة <span class="oldtag">قديم</span></h2>
-      <h3>حد الخسارة <small class="cur" id="cCaps"></small></h3>
-      <div class="row" style="align-items:end">
-        <div><label for="capD">اليوم $</label><input id="capD" inputmode="decimal"></div>
-        <div><label for="capW">الأسبوع $</label><input id="capW" inputmode="decimal"></div>
-        <button id="sendCaps" style="flex:0 0 72px">ابعت</button>
-      </div>
-      <p class="hint" id="capHint">بتقدر تنزّل الحد أو ترجّعه لحد السقف المكتوب على الشارت.</p>
-      <div class="grid2" style="margin-top:8px">
-        <button id="unlock">🔓 فك القفل (unlock)</button>
-        <button id="unlockCaps">🔓 فك القفل بالحدود فوق</button>
-      </div>
-      <p class="hint">فك القفل بيشيل ضربة الحد تبع اليوم. البوت بيضل موقوف لحد ما تكبس "كمّل".</p>
-      <h3>أقصى عدد بوكسات مع بعض <small class="cur" id="cBoxes"></small></h3>
-      <div class="chips" id="apN"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div>
-      <h3>البوت <small class="cur" id="cPaused"></small></h3>
-      <div class="grid2">
-        <button data-send="pause">⏸ وقف (pause)</button>
-        <button data-send="resume" data-ask="resume">▶️ كمّل (resume)</button>
-      </div>
-    </section>
-
-    <details class="sec">
-      <summary>MAX % GROWTH <small id="grSum"></small></summary>
-      <div class="body">
-        <div class="switch"><h3 style="margin:0">حماية الربح</h3><button id="grOn" aria-pressed="false">–</button></div>
-        <div class="sum lv">
-          <div id="grRef">المرجع: –</div>
-          <div class="bar" dir="ltr"><div id="grBar"></div></div>
-          <div id="grProg" class="mut">–</div>
-        </div>
-        <div class="edit"><div><label for="grPct">الهدف %</label><input id="grPct" inputmode="decimal" placeholder="100"></div><button id="grPctSave">ابعت</button></div>
-        <h3>لما يوصل الهدف</h3>
-        <div class="chips" id="grMode"><button data-v="close">سكّر الكل</button><button data-v="secure">احمي نسبة</button></div>
-        <div class="edit"><div><label for="grKeep">نسبة الحماية %</label><input id="grKeep" inputmode="decimal" placeholder="80"></div><button id="grKeepSave">ابعت</button></div>
-        <button id="grReset" style="width:100%;margin-top:10px">↺ المرجع = الرصيد هلأ</button>
-      </div>
-    </details>
-
-    <details class="sec">
-      <summary>إعدادات البوت (للقراءة)</summary>
-      <div class="body"><div class="kv" id="eaSettings"></div></div>
-    </details>
   </div>
   </div>
 </main>
 
 <nav class="tabs" id="tabs" role="tablist" hidden>
-  <button data-tab="status" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>الحالة<span class="cnt bad" id="cStatus" hidden>!</span></button>
-  <button data-tab="market" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>السوق</button>
-  <button data-tab="lines" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h11"/><circle cx="19" cy="18" r="2"/></svg>الخطوط<span class="cnt" id="cLines" hidden></span></button>
-  <button data-tab="trades" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M17 20v-3"/></svg>الصفقات<span class="cnt" id="cTrades" hidden></span></button>
-  <button data-tab="settings" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>الإعدادات</button>
+  <button data-tab="bot" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M17 20v-3"/></svg>البوت<span class="cnt bad" id="cBot" hidden>!</span></button>
+  <button data-tab="light" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>الضو</button>
+  <button data-tab="log" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>التنبيهات<span class="cnt" id="cLog" hidden></span></button>
 </nav>
 <div class="toast" id="toast" hidden></div>
 <div class="sheetbg" id="sheetBg" hidden>
@@ -603,937 +297,259 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 </div>
 <script>
 "use strict";
-/* ===== transport: identical to index.html (ntfy topics + PIN typed on the phone, stored in localStorage "boxcfg") ===== */
+/* ===== transport: same as index.html / v4 (ntfy topics + PIN typed on the phone, stored in localStorage "boxcfg"; nothing secret here).
+   cmd topic: commands as text "<PIN> s3 ..."; alert topic: replies + safety alerts; state topic (4th field): JSON {"k":"s3"} / {"k":"light"}. */
 const NTFY = "https://ntfy.sh";
-const LIVE_S = 150;        // STATE comes about every minute while the price moves
-const STALE_S = 600;       // > 10 min without STATE = old data
-const WEEKEND_S = 3900;    // weekend: the snapshot does not change, the bridge sends an hourly heartbeat
-const BID_FROZEN_S = 600;  // market open, STATE fresh, but the price did not move for 10 min
-const SRV_ASSUMED_S = 7200;// MT5 server = UTC+2 (FP Markets, winter); the bridge does not send the offset
+const TEST = (location.hostname==="127.0.0.1"||location.hostname==="localhost") && /[?&]test=1/.test(location.search);  // local test only: no network
+const S3_LIVE_S = 360;     // the S3 bridge publishes on change + a 5-min heartbeat
+const S3_STALE_S = 720;    // > 12 min without an s3 state = old data
+const L_STALE_S = 1200;    // the light: on change + a 15-min heartbeat; > 20 min = old
 
-let cfg=null, es=null, es2=null;
-let S=null, stateT=0, prevBid=null, bidT=0;   // last STATE, its ntfy time (ms), time the bid last changed
-let lastV2=null;                               // the scanner board (v2 stream or the b2 copy inside STATE)
-let botSilent=null, botBack=null;              // ms of the bridge's "EA silent" / "EA back" texts
-let statusCard=null;                           // {text, t} from the last 📊 reply
-let lastCmd=null;                              // {text, t, st, reply}
-let conn="off", tab="status", seen=new Set(), feedN=0;
-const pend={};                                 // settings key -> {v, t}: sent, waiting for STATE to confirm
-const form={mode:"full", entry:"close", lot:"0.01"};
-let lightSel=null;                             // local selection of the light chips before "apply"
-
+let cfg=null, es=null, es2=null, conn="off", tab="bot", seen=new Set(), feedN=0, unread=0;
+let S=null, sT=0;          // last s3 state + its time (ms)
+let LT=null, lT=0;         // last light state + its time (ms)
+let lastCmd=null, lastSafety=null;
 const $=id=>document.getElementById(id);
-const NAMES={red:"ضعيف",yellow:"عادي",green:"قوي",white:"انفجار",none:"ما في قراءة"};
-const LNAME={red:"🔴 أحمر",yellow:"🟡 أصفر",green:"🟢 أخضر",white:"⚪ أبيض"};
-const LST={armed:"مسلّح",paused:"موقوف",used:"استُعمل",cancelled:"ملغي",expired:"خلص وقته"};
-const KIND={M:"رئيسي",B:"احتياطي"};
-const WHY={"main only":"رئيسي بس","auto off":"الأوتو مطفي","owner cancelled":"انلغى بإيدك","expired (v1 life over)":"خلص عمره",
-  "paused (filter)":"موقوف بالفلتر","paused":"موقوف","filter (HOLD/SCALP or 6 h l":"الفلتر","scanner board stale":"السكانر قديم"};
-// v4.3 (owner 11-20): every reason in the line history in Arabic. The bridge cuts the reason to 22 characters, so prefixes.
-const WHYST={touched:"انلمس",ended:"خلص وقته",waiting:"كان بيستنّى",expired:"خلص وقته",cancelled:"انلغى"};
-function whyAr(w){
-  w=String(w||"").trim(); if(!w) return ""; if(WHY[w]) return WHY[w];
-  let m;
-  if((m=/^EA refused:?\s*(.*)$/i.exec(w))) return "البوت رفضه"+(m[1]?": "+m[1]:"");
-  if((m=/^(\w+) before arm/i.exec(w))) return (WHYST[m[1].toLowerCase()]||m[1])+" قبل ما يتسلّح";
-  if(/^filter/i.test(w)) return "الفلتر (HOLD/SCALP أو ضو 6 س)";
-  if(/^expired/i.test(w)) return "خلص عمره";
-  if(/^paused \(f/i.test(w)) return "موقوف بالفلتر";
-  if(/^paused/i.test(w)) return "موقوف";
-  if(/^scanner board/i.test(w)) return "السكانر قديم";
-  if(/^owner canc/i.test(w)) return "انلغى بإيدك";
-  if(/^main only/i.test(w)) return "رئيسي بس";
-  if(/^auto off/i.test(w)) return "الأوتو مطفي";
-  return w;
-}
+const ST_AR={ACTIVE:"شغّال",FROZEN:"مجمّد",MANUAL:"يدوي",WAIT_RETURN:"بستنّى يرجع"};
+const DIR_AR={BUY:"شراء",SELL:"بيع",NONE:"ما في"};
+const COL_AR={red:"ميت",yellow:"استنى",green:"تداول",white:"انفجار"};
 
 function load(){ try{ cfg=JSON.parse(localStorage.getItem("boxcfg")||"null"); }catch(e){ cfg=null; } }
 function toast(t){ const e=$("toast"); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,2600); }
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-function numEl(cls,text){ const s=el("span",cls,text); s.dir="ltr"; return s; }
-function money(v){ return v==null||isNaN(v) ? "–" : (v>0?"+":"")+Number(v).toFixed(2)+"$"; }
-function sgn(v){ return v>0?"pos":v<0?"neg":""; }
-function p2(v){ return v==null||isNaN(v) ? "–" : Number(v).toFixed(2); }
-const isNum=v=>/^\d+(\.\d+)?$/.test(v);
-const clean=v=>String(v||"").trim().replace(",",".");
 function pad(n){ return String(n).padStart(2,"0"); }
+function hm(ms){ const d=new Date(ms); return pad(d.getHours())+":"+pad(d.getMinutes()); }
 function ago(ms){ const s=Math.max(0,Math.round(ms/1000)); return s<60 ? s+" ث" : s<3600 ? Math.floor(s/60)+" د" : s<86400 ? Math.floor(s/3600)+" س "+Math.floor(s%3600/60)+" د" : Math.floor(s/86400)+" يوم "+Math.floor(s%86400/3600)+" س"; }
-
-/* ---- time: lines and market in MT5 server time (UTC + offset), labelled; ages are relative ---- */
-function srvOff(){ return -new Date().getTimezoneOffset()*60; }   // owner 11-20: show every time in the PHONE'S own time zone
-function tzLabel(){ return "توقيت جوالك"; }
-function hmMs(ms){ const d=new Date(ms+srvOff()*1000); return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes()); }
-function hmSrv(hm){ const m=/^(\d\d):(\d\d)$/.exec(hm||""); if(!m) return hm||"";
-  const t=((+m[1]*60 + +m[2] + Math.round(srvOff()/60))%1440+1440)%1440; return pad(Math.floor(t/60))+":"+pad(t%60); }
-function mdhmSrv(s){ const m=/^(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(s||""); if(!m) return s||"";
-  const d=new Date(Date.UTC(new Date().getUTCFullYear(), +m[1]-1, +m[2], +m[3], +m[4]) + srvOff()*1000);
-  return pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())+" "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes()); }
-function weekend(d){ const w=d.getUTCDay(), h=d.getUTCHours(); return w===6 || (w===0&&h<22) || (w===5&&h>=22); }   // same rule as the bridge
 function untilUtcMidnight(){ const n=new Date(); return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime(); }
+function money(v){ return v==null||isNaN(v) ? "–" : (v>0?"+":"")+Number(v).toFixed(2)+" دولار"; }
+function px(v){ return v==null||isNaN(v) ? "–" : Number(v).toFixed(2); }
+function usd(v){ return v==null||isNaN(v) ? "—" : String(Math.round(Number(v))); }
+const clean=v=>String(v||"").trim().replace(",",".");
 
-/* ================= freshness: the one source of truth for "is this live?" ================= */
+/* ================= freshness (s3 state) ================= */
 function fresh(){
-  if(!S || !stateT) return {lvl:"none"};
-  const age=(Date.now()-stateT)/1000, wk=weekend(new Date());
-  let lvl;
-  if(age<=LIVE_S) lvl="live";
-  else if(wk && age<=WEEKEND_S) lvl="closed";
-  else if(age<=STALE_S) lvl="late";
-  else lvl="stale";
-  return {lvl, age, wk, bidAge: bidT ? (Date.now()-bidT)/1000 : null};
+  if(!S || !sT) return {lvl:"none"};
+  const age=(Date.now()-sT)/1000;
+  return {lvl: age<=S3_LIVE_S ? "live" : age<=S3_STALE_S ? "late" : "stale", age};
 }
-const usable=()=>{ const l=fresh().lvl; return l==="live"||l==="late"||l==="closed"; };
-function botInfo(){
-  const f=fresh();
-  if(botSilent && (!botBack || botSilent>botBack) && !(bidT>botSilent)) return {cls:"bad", text:`ساكت: الجسر قال إن البوت ما كتب حالته (من ${ago(Date.now()-botSilent+180000)} تقريباً)`};
-  if(f.lvl==="none") return {cls:"warn", text:"ما بعرف (ما وصلت حالة)"};
-  if(f.lvl==="stale") return {cls:"bad", text:"ما بعرف: ما في حالة جديدة من "+ago(f.age*1000)};
-  if(!f.wk && f.bidAge!=null && f.bidAge>BID_FROZEN_S) return {cls:"warn", text:`السعر ما تحرّك من ${ago(f.bidAge*1000)}: MT5 ممكن واقف`};
-  if(S.paused) return {cls:"warn", text:"موقوف (pause): ما في دخول جديد"};
-  return {cls:"ok", text:"شغّال"+(f.bidAge!=null?" · السعر تحرّك قبل "+ago(f.bidAge*1000):"")};
-}
-function boardAge(){ const t=lastV2&&Date.parse(lastV2.ts_utc||""); return t ? (Date.now()-t)/1000 : null; }
-
+const usable=()=>{ const l=fresh().lvl; return l==="live"||l==="late"; };
 function renderBanner(){
   const f=fresh(), b=$("banner"), t=$("bTitle"), d=$("bDetail");
-  document.body.dataset.fresh = f.lvl==="closed" ? "live" : f.lvl;
-  b.hidden=!cfg; b.className="banner b-"+f.lvl;
-  const cs=$("cStatus"); cs.hidden = !(f.lvl==="stale"||f.lvl==="none"&&conn!=="live");
+  document.body.dataset.fresh=f.lvl; b.hidden=!cfg; b.className="banner b-"+f.lvl;
+  $("cBot").hidden=!(f.lvl==="stale" || (S&&S.fault));
   if(f.lvl==="none"){
-    t.textContent = conn==="live" ? "⏳ متصل، بس ما وصلت ولا حالة من البوت آخر 12 ساعة" : "⏳ عم بتصل بـ ntfy…";
-    d.textContent = "ولا رقم بينعرض لحد ما توصل حالة. إذا طوّلت: الجسر واقف أو حصة ntfy اليومية خلصت (بترجع 00:00 UTC، بعد "+ago(untilUtcMidnight())+").";
+    t.textContent = conn==="live" ? "⏳ متصل، بس ما وصلت ولا حالة من بوت S3" : "⏳ عم بتصل بـ ntfy…";
+    d.textContent = "ولا رقم بينعرض لحد ما توصل حالة. إذا طوّلت: الجسر الجديد مش شغّال، أو حصة ntfy اليومية خلصت (بترجع 00:00 UTC، بعد "+ago(untilUtcMidnight())+").";
     return;
   }
-  const a=ago(f.age*1000), at=hmMs(stateT), bot=botInfo();
+  const a=ago(f.age*1000);
   if(f.lvl==="live") t.textContent=`✓ لايف · آخر حالة قبل ${a}`;
-  else if(f.lvl==="closed") t.textContent=`🌙 السوق مسكّر (ويكند) · آخر حالة قبل ${a}`;
   else if(f.lvl==="late") t.textContent=`⚠️ الحالة متأخرة: آخر وحدة قبل ${a}`;
   else t.textContent=`⛔ البيانات قديمة: آخر حالة قبل ${a}`;
-  const lines=[`البوت: ${bot.text}`];
-  if(f.lvl==="stale") lines.unshift(`كل الأرقام بالتطبيق من الساعة ${at} MT5، مش لايف. السعر الحقيقي ممكن يكون بعيد كتير.`,
-    "ليش؟ حصة ntfy اليومية خلصت (بترجع 00:00 UTC، بعد "+ago(untilUtcMidnight())+")، أو الماك/الجسر نايم، أو النت.",
-    "جرّب 📊 حالة: إذا إجا رد، الجسر شغّال والمشكلة بالحصة.");
-  else if(f.lvl==="late") lines.unshift("الأرقام عمرها "+a+". الحالة بتيجي كل دقيقة عادةً.");
+  const lines=[];
+  if(f.lvl==="stale") lines.push(`كل أرقام البوت من الساعة ${hm(sT)}، مش لايف.`,
+    "ليش؟ حصة ntfy خلصت (بترجع بعد "+ago(untilUtcMidnight())+")، أو الماك/الجسر نايم، أو النت.",
+    "جرّب 📊 STATUS: إذا إجا رد، الجسر شغّال.");
+  else if(f.lvl==="late") lines.push("الحالة بتيجي كل 5 دقايق عادةً.");
+  if(S && S.ea && S.ea.fresh===false) lines.push("MT5 / الـEA ما كتب حالته (EA قديم).");
   if(conn!=="live") lines.push("التطبيق مش متصل بـ ntfy هلأ: عم بيعيد الاتصال.");
   d.textContent=lines.join("\n");
 }
 
-/* ================= last command / ack ================= */
+/* ================= last command ================= */
 function renderAck(){
   const a=$("ack"); if(!lastCmd){ a.hidden=true; return; }
-  a.hidden=false;
-  const c=lastCmd, line=$("ackLine"), res=$("ackRes"); line.textContent="";
-  line.append("آخر أمر: ", el("code",null,c.text), ` · ${hmMs(c.t)}`);
+  a.hidden=false; const c=lastCmd, line=$("ackLine"), res=$("ackRes"); line.textContent="";
+  line.append("آخر أمر: ", el("code",null,c.text), ` · ${hm(c.t)}`);
   let cls="wait", txt;
   if(c.reply){ cls=c.reply.ok?"ok":"err"; txt=(c.reply.title||"")+": "+(c.reply.msg||"").split("\n")[0].slice(0,160); }
   else if(c.st==="sending") txt="عم ينبعت…";
-  else if(c.st==="quota") { cls="err"; txt="❌ ما انبعت: حصة ntfy (429). الأمر ما وصل للجسر."; }
-  else if(c.st==="net") { cls="err"; txt="❌ ما انبعت: ما في نت؟"; }
-  else if(c.st && c.st.startsWith("fail")) { cls="err"; txt="❌ ما انبعت: "+c.st.slice(5); }
-  else { const w=(Date.now()-c.t)/1000; txt = w<35 ? "✓ انبعت، بستنّى رد الجسر…" : "⚠️ انبعت من "+ago(w*1000)+" وما إجا رد: الجسر واقف أو الرد ما قدر ينبعت (حصة ntfy). شوف الحالة قبل ما تعيده."; if(w>=35) cls="err"; }
+  else if(c.st==="quota"){ cls="err"; txt="❌ ما انبعت: حصة ntfy (429). الأمر ما وصل للجسر."; }
+  else if(c.st==="net"){ cls="err"; txt="❌ ما انبعت: ما في نت؟"; }
+  else if(c.st && c.st.startsWith("fail")){ cls="err"; txt="❌ ما انبعت: "+c.st.slice(5); }
+  else { const w=(Date.now()-c.t)/1000; txt = w<35 ? "✓ انبعت، بستنّى رد الجسر…" : "⚠️ انبعت من "+ago(w*1000)+" وما إجا رد: الجسر واقف أو الرد ما قدر ينبعت. شوف الحالة قبل ما تعيده."; if(w>=35) cls="err"; }
   a.className="ack "+cls; res.textContent=txt;
 }
 $("ackHide").onclick=()=>{ lastCmd=null; renderAck(); };
-function isReply(m){
-  const t=m.title||"", msg=m.message||"";
-  if(/^(✅|❌|❓|📊)/.test(t) || t==="BOX أوامر") return true;
-  return t==="⚠️ BOX" && /ما رد خلال|رسالة متأخرة/.test(msg);
-}
+/* the S3 bridge (connect/s3_app_bridge.py) titles: "S3 <CMD>" = reply (message starts "✅ " ok / "⚠️ " refused; STATUS = the status text),
+   "❓ S3" unknown command, "❌ S3" wrong PIN, "⚠️ S3" = an engine SAFETY alert or the "late message, not executed" notice. */
+const LATE_RE=/رسالة متأخرة/;
+function isReply(m){ const t=m.title||"", msg=m.message||""; return /^S3 [A-Z]+$/.test(t) || t==="❓ S3" || t==="❌ S3" || (t==="⚠️ S3" && LATE_RE.test(msg)); }
+function replyOk(m){ const t=m.title||"", msg=m.message||""; return /^S3 [A-Z]+$/.test(t) && !/^⚠️/.test(msg); }
+function isSafety(m){ return (m.title||"")==="⚠️ S3" && !LATE_RE.test(m.message||""); }
 
 async function send(text){
   if(!cfg) return false;
   lastCmd={text, t:Date.now(), st:"sending", reply:null}; renderAck();
-  try{
-    const r=await fetch(`${NTFY}/${cfg.c}`, {method:"POST", body:`${cfg.p} ${text}`});
-    lastCmd.st = r.ok ? "sent" : r.status===429 ? "quota" : "fail:"+r.status;
-  }catch(e){ lastCmd.st="net"; }
+  if(TEST){ (window.__sent=window.__sent||[]).push(`${cfg.p} ${text}`); lastCmd.st="sent"; renderAck(); return true; }
+  try{ const r=await fetch(`${NTFY}/${cfg.c}`, {method:"POST", body:`${cfg.p} ${text}`});
+    lastCmd.st = r.ok ? "sent" : r.status===429 ? "quota" : "fail:"+r.status; }catch(e){ lastCmd.st="net"; }
   renderAck();
   if(lastCmd.st==="sent" && !usable()) toast("انبعت، بس البيانات قديمة: تأكد من الرد");
   return lastCmd.st==="sent";
 }
 
-/* ================= confirmation sheet ================= */
+/* ================= confirmation sheet (same as v4) ================= */
 let sheetRun=null, sheetTimer=null;
-let sheetCancel=null;
-function ask(o){   // {title, body, cmd, strong, warn, run, cancel}
+function ask(o){   // {title, body, cmd, strong, warn, run}
   $("shT").textContent=o.title; $("shB").textContent=o.body||""; $("shC").textContent=o.cmd;
-  const w=$("shW"), warn=[o.warn, usable()?"":"⛔ البيانات قديمة: الأرقام اللي شايفها مش لايف."].filter(Boolean).join("\n");
+  const w=$("shW"), warn=[o.warn, usable()?"":"⛔ البيانات قديمة: الحالة اللي شايفها مش لايف."].filter(Boolean).join("\n");
   w.hidden=!warn; w.textContent=warn;
   $("sheet").classList.toggle("strong", !!o.strong);
   const y=$("shYes"); y.className=o.strong?"solid-danger":"primary";
-  sheetRun=o.run||(()=>send(o.cmd)); sheetCancel=o.cancel||null;
-  $("sheetBg").hidden=false;
-  clearInterval(sheetTimer);
+  sheetRun=o.run||(()=>send(o.cmd)); $("sheetBg").hidden=false; clearInterval(sheetTimer);
   if(o.strong){ let n=3; y.disabled=true; y.textContent=`استنّى ${n}…`;
     sheetTimer=setInterval(()=>{ n--; if(n>0) y.textContent=`استنّى ${n}…`; else { clearInterval(sheetTimer); y.disabled=false; y.textContent="أيوا، متأكد"; } },1000); }
   else { y.disabled=false; y.textContent="أكّد وابعت"; }
 }
-function closeSheet(){ $("sheetBg").hidden=true; clearInterval(sheetTimer); sheetRun=null; sheetCancel=null; }
-function cancelSheet(){ const c=sheetCancel; closeSheet(); if(c) c(); }
-$("shNo").onclick=cancelSheet;
-$("sheetBg").onclick=e=>{ if(e.target===$("sheetBg")) cancelSheet(); };
+function closeSheet(){ $("sheetBg").hidden=true; clearInterval(sheetTimer); sheetRun=null; }
+$("shNo").onclick=closeSheet;
+$("sheetBg").onclick=e=>{ if(e.target===$("sheetBg")) closeSheet(); };
 $("shYes").onclick=()=>{ const r=sheetRun; closeSheet(); if(r) r(); };
-function btn(text, onClick, cls){ const b=el("button",cls,text); b.onclick=onClick; return b; }
 
-/* ================= 1. status ================= */
-function renderStatus(){
-  const f=fresh(), ok=usable();
-  const ep=$("eaPill"), bot=botInfo();
-  ep.className="pill "+(bot.cls==="ok"?"live":bot.cls==="warn"?"warn":"bad");
-  ep.lastChild.textContent = !S ? "البوت: –" : bot.cls==="bad" ? "البوت: ؟" : S.paused ? "البوت موقوف" : bot.cls==="warn" ? "البوت: ؟" : "البوت شغّال";
-  const kb=$("kBid"), ks=$("kBidSub");
-  if(!S){ kb.textContent="–"; ks.textContent="بستنّى حالة البوت…"; ks.className="s"; }
-  else if(!ok){ kb.textContent="—"; ks.className="s old"; ks.textContent=`مش لايف · آخر سعر معروف ${p2(S.bid)} (الساعة ${hmMs(stateT)} MT5، قبل ${ago(f.age*1000)})`; }
-  else { kb.textContent=p2(S.bid); ks.className="s"; ks.textContent = f.lvl==="live" ? "لايف · "+hmMs(stateT)+" MT5" : f.lvl==="closed" ? "آخر سعر قبل ما سكّر السوق" : "متأخر "+ago(f.age*1000); }
-  const t=S&&S.totals||{};
-  $("kDay").textContent=money(t.day_pnl); $("kDay").className="lv "+sgn(t.day_pnl);
-  $("kOpen").textContent=money(t.open_pnl); $("kOpen").className="lv "+sgn(t.open_pnl);
-  $("kBoxes").textContent=S ? `${(S.boxes||[]).length} / ${S.max_boxes??"–"}` : "–";
-  $("kAuto").textContent=S&&S.settings ? (S.settings.auto_line?"شغّال ON":"مطفي OFF") : "–";
-
-  const R=$("freshRows"); R.textContent="";
+/* ================= 1. bot ================= */
+function renderBot(){
+  const f=fresh(), ep=$("eaPill");
+  if(!S){ $("runBig").textContent="–"; $("runBig").className="runbig"; $("runSub").textContent="بستنّى حالة البوت…";
+    ep.className="pill"; ep.lastChild.textContent="البوت: –"; $("botRows").textContent=""; $("pendLn").hidden=true; $("faultBox").hidden=true;
+    $("boxList").innerHTML='<p class="empty">بستنّى حالة البوت…</p>'; $("boxCount").textContent=""; $("cLot").textContent=""; $("cZz").textContent=""; return; }
+  const on=S.run==="START";
+  $("runBig").textContent=on?"🟢 START":"🔴 STOP"; $("runBig").className="runbig "+(on?"on":"off");
+  $("runSub").textContent=(S.search?"بدوّر على بوكس جديد":"مش بدوّر")+" · "+hm(sT);
+  const eaOk=S.ea&&S.ea.fresh;
+  ep.className="pill "+(f.lvl==="stale"?"bad":!eaOk?"warn":"live");
+  ep.lastChild.textContent= f.lvl==="stale" ? "البوت: ؟" : (on?"البوت شغّال":"البوت واقف");
+  const R=$("botRows"); R.textContent="";
   const row=(k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); R.append(d); };
-  row("الاتصال بـ ntfy", conn==="live"?"متصل":conn==="err"?"عم يعيد الاتصال…":"مش متصل", conn==="live"?"ok":"warn");
-  row("آخر حالة (STATE)", S ? `${hmMs(stateT)} MT5 · قبل ${ago(f.age*1000)}` : "ولا وحدة", f.lvl==="live"||f.lvl==="closed"?"ok":f.lvl==="late"?"warn":"bad");
-  row("البوت (MT5)", bot.text, bot.cls);
-  const ba=boardAge();
-  row("لوح السكانر", ba==null ? "ما في" : `قبل ${ago(ba*1000)}`+(ba>900?" · قديم (الأوتو ما بيفتح)":""), ba==null||ba>900?"bad":"ok");
-  const xp=S&&S.xp;
-  row("ساعة الانفجار", !S?"–":!xp?"مش شغّالة":xp.st?"قديمة/واقفة":"شغّالة", !S?null:!xp?"warn":xp.st?"bad":"ok");
-  row("حصة ntfy بترجع", "00:00 UTC · بعد "+ago(untilUtcMidnight()), null);
+  row("الدرجة", S.zz||"–"); row("اللوت", S.lot!=null?Number(S.lot).toFixed(2):"–");
+  row("البحث", S.search?"شغّال (ينتظر W5)":"مسكّر", S.search?"ok":"");
+  row("الـEA بـMT5", !S.ea ? "ما بعرف" : S.ea.fresh ? "حالته جديدة" : "قديم / ساكت", !S.ea?"warn":S.ea.fresh?"ok":"bad");
+  row("التداول بالـEA", !S.ea||S.ea.trading==null ? "ما بعرف" : S.ea.trading ? "مسموح (EnableTrading)" : "مسكّر (EnableTrading=false)", !S.ea||S.ea.trading==null?"warn":S.ea.trading?"ok":"warn");
+  row("آخر حالة", `${hm(sT)} · قبل ${ago((f.age||0)*1000)}`, f.lvl==="live"?"ok":f.lvl==="late"?"warn":"bad");
+  $("pendLn").hidden=!S.pend; $("pendLn").textContent=S.pend?"⏳ أمر معلّق بالـEA: "+S.pend:"";
+  const fl=[S.fault?"⛔ "+S.fault:"", lastSafety?`${lastSafety.title||""} ${hm(lastSafety.t)}\n${(lastSafety.msg||"").slice(0,200)}`:""].filter(Boolean).join("\n\n");
+  $("faultBox").hidden=!fl; $("faultBox").textContent=fl;
+  $("cLot").textContent=S.lot!=null?"هلأ "+Number(S.lot).toFixed(2):"";
+  $("cZz").textContent=S.zz?"هلأ "+S.zz:"";
+  [...$("lotChips").children].forEach(b=>b.setAttribute("aria-pressed", S.lot!=null && Math.abs(Number(b.dataset.v)-Number(S.lot))<1e-9 ? "true":"false"));
+  [...$("zzChips").children].forEach(b=>b.setAttribute("aria-pressed", S.zz==="ZZ"+b.dataset.v ? "true":"false"));
+  const L=$("boxList"), bx=S.boxes||[]; L.textContent=""; $("boxCount").textContent=bx.length?String(bx.length):"";
+  if(!bx.length){ L.append(el("p","empty","ما في بوكسات")); return; }
+  bx.forEach(b=>{
+    const c=el("div","bx "+(b.dir==="BUY"?"buy":b.dir==="SELL"?"sell":"")), hd=el("div","hd");
+    const left=el("div"); left.append(el("span","id","#"+(b.id??"?")+" "), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
+    hd.append(left); if(b.pnl!=null) hd.append(el("span","pnl "+(b.pnl>0?"pos":b.pnl<0?"neg":""), money(b.pnl))); c.append(hd);   // the partner's EA reports no profit: pnl is always null -> hidden
+    const g=el("div","grid"); const cell=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); g.append(d); };
+    cell("الاتجاه", DIR_AR[b.dir]||b.dir||"–"); cell("فوق", px(b.top)); cell("تحت", px(b.bot));
+    cell("اللوت", b.lot!=null?Number(b.lot).toFixed(2):"–"); cell("الصفقة", DIR_AR[b.pos]||b.pos||"–"); cell("magic", b.magic!=null?String(b.magic):"–");
+    c.append(g); L.append(c);
+  });
+}
+$("bStart").onclick=()=>ask({title:"🟢 START", body:"البوت بيشتغل وبيستنّى موجة خامسة W5 جديدة على الدرجة المختارة ("+(S&&S.zz||"؟")+")، وبيفتح صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ.", cmd:"s3 start", strong:true});
+$("bStop").onclick=()=>ask({title:"🔴 STOP", body:"البوت بيوقف وما بيدوّر على بوكس جديد.\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة.", cmd:"s3 stop"});
+$("bFreeze").onclick=()=>ask({title:"🧊 FREEZE", body:"البوكس الشغّال بيصير مجمّد (FROZEN): حدوده ثابتة وبيضل تحت الإدارة الأوتوماتيكية.\nوالبوت بيدوّر على بوكس جديد.", cmd:"s3 freeze"});
+$("bSearch").onclick=()=>ask({title:"🔎 SEARCH", body:"البوكس الشغّال بيصير يدوي (MANUAL): ما بيضل تحت الإدارة الأوتوماتيكية، صفقته بإيدك.\nوالبوت بيدوّر على بوكس جديد.", cmd:"s3 search"});
+$("bClean").onclick=()=>ask({title:"🧹 CLEAN", body:"بيمسح البوكسات المجمّدة (FROZEN) بس من ذاكرة البوت.", warn:"⚠️ CLEAN ما بيسكّر ولا صفقة بـMT5: صفقات هالبوكسات (إذا في) بتضل مفتوحة بالحساب وبدها تسكير بإيدك.", cmd:"s3 clean", strong:true});
+$("bStatus").onclick=()=>send("s3 status");
+function askLot(v){ if(!/^\d+(\.\d{1,2})?$/.test(v)||Number(v)<0.01||Number(v)>10){ toast("اللوت بين 0.01 و 10 (خانتين)"); return; }
+  ask({title:"💰 LOT", body:`لوت البوكسات الجديدة: ${S&&S.lot!=null?Number(S.lot).toFixed(2):"؟"} ← ${Number(v).toFixed(2)}\nالبوكسات المحفوظة ما بتتغيّر.`, cmd:`s3 lot ${v}`}); }
+$("lotChips").onclick=e=>{ const b=e.target.closest("button"); if(b) askLot(b.dataset.v); };
+$("lotSave").onclick=()=>askLot(clean($("lotIn").value));
+$("zzChips").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+  ask({title:"درجة الموجة", body:`${S&&S.zz||"؟"} ← ZZ${b.dataset.v}\nللإشارات الجديدة بس.`, cmd:`s3 zz ${b.dataset.v}`}); };
 
-  // caps
-  const cb=$("capsBox");
-  if(S&&S.caps){
-    cb.textContent="";
-    const c=S.caps, used=Math.max(0,-(Number(t.day_pnl)||0)), lim=Number(c[0])||0;
-    const meter=(lbl,u,l,extra)=>{ const m=el("div","meter"), L=el("div","lbl"); L.append(el("span",null,lbl), numEl(null, u==null?"–":`${u.toFixed(2)} / ${l}$`)); m.append(L);
-      const bar=el("div","bar"), x=el("div"); const p=l>0&&u!=null?Math.min(1,u/l):0; x.style.width=(p*100).toFixed(0)+"%"; x.className=p>=1?"bad":p>=.5?"warn":""; bar.append(x); m.append(bar);
-      if(extra) m.append(el("p","hint",extra)); cb.append(m); };
-    meter("اليوم (المسكّر + المفتوح)", used, lim, `ربح اليوم ${money(t.day_pnl)} · الحد ${c[0]}$ (السقف من الشارت ${c[2]??"–"}$)`);
-    const w=statusCard&&/الأسبوع ([+\-−]?\d+(?:\.\d+)?) من −?(\d+(?:\.\d+)?)/.exec(statusCard.text);
-    const wu=w?Math.max(0,-Number(w[1].replace("−","-"))):null;
-    meter("الأسبوع", wu, Number(c[1])||0, w ? `من رد "حالة" قبل ${ago(Date.now()-statusCard.t)} · الحد ${c[1]}$ (السقف ${c[3]??"–"}$)` : `الحد ${c[1]}$ (السقف ${c[3]??"–"}$) · المستعمل مش بالحالة: اكبس 📊 حالة`);
-    if(statusCard && /الحد انضرب/.test(statusCard.text)) cb.append(el("p","hint","🛑 رد الحالة الأخير قال: الحد انضرب. الفك من الإعدادات (unlock)."));
-  } else cb.textContent=S?"الجسر ما بعت الحدود.":"بستنّى حالة البوت…";
-  $("botSum").textContent=S?(S.paused?"موقوف":"شغّال"):"";
+/* ================= 2. light ================= */
+function renderLight(){
+  const dot=$("lDot"), w=$("lWord"), N=$("lNums"), old=$("lOld"); N.textContent="";
+  if(!LT){ dot.className="dot grey"; w.className="w old"; w.textContent="–"; old.hidden=false; old.textContent="ما وصل ضو لسا"; $("lAge").textContent=""; return; }
+  const age=(Date.now()-lT)/1000, stale=!!LT.stale || age>L_STALE_S;
+  $("lAge").textContent="قبل "+ago(age*1000);
+  if(stale){ dot.className="dot grey"; w.className="w old"; w.textContent="قديم"; old.hidden=false;
+    old.textContent= LT.stale ? (/^closed/.test(LT.why||"") ? "السوق مسكّر هلأ (استراحة أو ويكند): ما في ضو" : "الضو مش لايف هلأ (MT5 أو الفيد واقف)") : `آخر ضو قبل ${ago(age*1000)}: مش لايف`; return; }
+  old.hidden=true; dot.className="dot "+(LT.col||"grey"); w.className="w"; w.textContent=LT.word||COL_AR[LT.col]||"–";
+  /* light contract v2 (lane A of the LIGHT V3 package, the V3 board's wording): p60 = start within 60 min; 1 h side band
+     P50 "نص المرات على الأقل" / P80 "مرة من 5 على الأقل" (white: P80 = "أقل إشي"); 3 h side P50 only ("≥" when nested); red = the same 1 h band. */
+  const box=(cls,lbl,main,sub)=>{ const d=el("div",cls); d.append(el("small",null,lbl), el("b",null,main)); if(sub) d.append(el("span","rg",sub)); N.append(d); };
+  const dl=v=>usd(v)+" دولار";   // owner rule: "دولار", never "$"
+  if(LT.p60!=null) box("", "تبدأ حركة خلال ساعة", Math.round(LT.p60*100)+"٪");
+  const band=(cls,lbl,x,b,fl)=>box(cls, lbl, "نص المرات على الأقل "+dl(x), b!=null ? "مرة من 5 على الأقل "+dl(b)+(fl?" (أقل إشي)":"") : "");
+  if(LT.col==="red"){ if(LT.red) band("redl", "الساعة الجاية", LT.red.x, LT.red.b, false); }
+  else {
+    if(LT.x1!=null) band("", "الساعة", LT.x1, LT.b1, !!LT.fl1);
+    if(LT.x3!=null) box("", "3 ساعات", "نص المرات على الأقل "+(LT.ge3?"≥ ":"")+dl(LT.x3), "");
+  }
+  if(LT.nw1||LT.nw3) box("newsl", "", "خبر: الحركة ممكن تكون أكبر من هيك", "");
+  if(LT.news){ const m=Math.max(0, Math.round(LT.news.min - age/60)); box("newsl", "خبر", "بعد "+m+" دقيقة", LT.news.name||""); }
 }
 
+/* ================= feed ================= */
 function addFeedItem(m){
   const ul=$("feed"); if(!feedN) ul.textContent=""; feedN++;
-  const t=new Date(m.time*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  const t=new Date((m.time||Date.now()/1000)*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   const li=el("li"); li.append(el("b",null,(m.title||"BOX")+" "), el("time",null,t), el("br"), document.createTextNode(m.message||""));
-  ul.prepend(li); while(ul.children.length>40) ul.lastChild.remove();
+  ul.prepend(li); while(ul.children.length>60) ul.lastChild.remove();
 }
-
-/* ================= 2. market ================= */
-function gateNow(){
-  const R=[], notes=[];
-  if(!S) return {v:"unk", R:["ما وصلت حالة من البوت"], notes};
-  if(!usable()) return {v:"unk", R:["البيانات قديمة: ما بقدر أقول إذا مسموح هلأ"], notes};
-  const ap=S.ap||{}, st=S.settings||{}, lights=ap.lights||[], l6=S.l6||"none", gate=ap.gate||"light";
-  if(!st.auto_line) R.push("الأوتوبايلوت مطفي (auto off)");
-  if(S.paused) R.push("البوت موقوف (pause): ما في دخول جديد");
-  if(!(lights.length===4 || lights.includes(l6))) R.push(`ضو 6 س هلأ ${NAMES[l6]||l6}، ومش من اللي اخترتهم (${lights.map(x=>NAMES[x]||x).join("، ")||"ولا واحد"})`);
-  if(gate==="both"){ const xp=S.xp;
-    if(!xp) R.push("البوابة ضو + ساعة، وساعة الانفجار مش شغّالة");
-    else if(xp.st) R.push("البوابة ضو + ساعة، وساعة الانفجار قديمة/واقفة");
-    else if(!xp.b) R.push(`البوابة ضو + ساعة، وساعة الانفجار مش قوية (S6 ${xp.s6??"–"}، ساعة ${xp.p??"–"})`); }
-  const ba=boardAge(); if(ba==null) R.push("ما في لوح سكانر"); else if(ba>900) R.push(`لوح السكانر قديم (${ago(ba*1000)})`);
-  const bot=botInfo(); if(bot.cls==="bad"||(bot.cls==="warn"&&!S.paused)) R.push("البوت: "+bot.text);
-  if(ap.which&&ap.which!=="all") notes.push(`بس خطوط ${ap.which.toUpperCase()}`);
-  notes.push(ap.kinds==="all"?"رئيسي + احتياطي":"الرئيسي بس");
-  return {v:R.length?"stop":"go", R, notes};
-}
-function renderMarket(){
-  const st=lastV2, L=$("lights"); L.textContent="";
-  if(!st){ L.style.gridTemplateColumns="1fr"; L.append(el("p","empty","بستنّى قراءة السوق…")); }
-  else{
-    const hs=["1h","3h","6h"].concat(["12h","24h"].filter(k=>st.light&&st.light[k]&&st.light[k].colour&&st.light[k].colour!=="none"));
-    hs.forEach(k=>{ const c=(st.light&&st.light[k]&&st.light[k].colour)||"none";
-      const d=el("div","light"); d.append(el("b",null,k.replace("h"," س")), el("div","dot "+c), document.createTextNode(NAMES[c]||c)); L.append(d); });
-    L.style.gridTemplateColumns=`repeat(${hs.length},1fr)`;
-  }
-  const ba=boardAge();
-  $("v2age").textContent = st&&st.ts_utc ? hmMs(Date.parse(st.ts_utc))+" MT5 · قبل "+ago(ba*1000) : "";
-  const lr=$("lightRows"); lr.textContent="";
-  const row=(box,k,v,c)=>{ const d=el("div","rw"); const b=el("b",c||null); if(v instanceof Node) b.append(v); else b.textContent=v; d.append(el("span",null,k), b); box.append(d); };
-  const s6=st&&st.s6_now;
-  row(lr,"S6 (ضو 6 ساعات)", s6==null?"–":numEl("lv",Number(s6).toFixed(2)), s6==null?null:s6>=0.5?"ok":"bad");
-  if(s6!=null) row(lr,"يعني", s6>=0.5?"قوي (0.5 وفوق)":"مش قوي (أقل من 0.5)", s6>=0.5?"ok":"bad");
-  const dir=st&&((st.direction_now&&st.direction_now.text) || {up:"صاعد (H1 وH4)",down:"هابط (H1 وH4)",mixed:"مختلط"}[st.direction_now&&st.direction_now.h1_h4]);
-  row(lr,"الاتجاه هلأ (وصف مش توقّع)", dir||"–");
-  if(ba!=null && ba>900) row(lr,"⚠️ اللوح", "قديم "+ago(ba*1000)+": الأوتو ما بيفتح", "bad");
-
-  // explosion clock
-  const xp=S&&S.xp, xb=$("xpBig"), xr=$("xpRows"); xr.textContent="";
-  if(!S){ xb.className="big unk"; xb.textContent="–"; }
-  else if(!usable()){ xb.className="big unk"; xb.textContent="ما بعرف"; xb.append(el("small",null,"الحالة قديمة")); }
-  else if(!xp){ xb.className="big unk"; xb.textContent="مش شغّالة"; xb.append(el("small",null,"ما في ملف ساعة انفجار عند الجسر")); }
-  else if(xp.st){ xb.className="big warn"; xb.textContent="قديمة / واقفة"; xb.append(el("small",null,"الجسر بيعتبرها مش قوية")); }
-  else if(xp.b){ xb.className="big go"; xb.textContent="قوي ✅"; xb.append(el("small",null,"الضو والساعة قويين مع بعض")); }
-  else { xb.className="big stop"; xb.textContent="مش قوي"; xb.append(el("small",null,"الضو أو الساعة مش قوي")); }
-  if(xp){ row(xr,"S6 عند الساعة", xp.s6==null?"–":numEl("lv",String(xp.s6))); row(xr,"الساعة (pct_SIG4)", xp.p==null?"–":numEl("lv",String(xp.p)), xp.p!=null&&xp.p>=0.8?"ok":null); }
-
-  // gate decision
-  const g=gateNow(), gb=$("gateBig"), gw=$("gateWhy"); gw.textContent="";
-  gb.className="big "+g.v; gb.textContent = g.v==="go" ? "✅ مسموح يفتح" : g.v==="stop" ? "⛔ ممنوع يفتح" : "❔ ما بعرف";
-  if(g.v==="go") gb.append(el("small",null,"خط رئيسي جديد بيستنّى رح ينفتح"));
-  g.R.forEach(r=>gw.append(el("li",null,r)));
-  const ap=S&&S.ap;
-  $("gateCfg").textContent = ap ? `الإعداد: البوابة ${ap.gate==="both"?"ضو + ساعة":"ضو بس"} · الأضواء ${(ap.lights||[]).map(x=>NAMES[x]||x).join("، ")} · ${g.notes.join(" · ")} · تقريب ${ap.shift??0}$` : "الجسر ما بعت إعدادات الأوتوبايلوت.";
-}
-
-/* ================= 3. lines (v4: one card per real scanner line, the bot line merged in) ================= */
-// Sources, all read only: lastV2.lines (scanner board, from b2 inside STATE or the v2 stream), S.lines (bot lines:
-// armed + paused + the last 6 used; cancelled / expired lines LEAVE STATE), S.boxes, S.lh (line history), S.ap.
-// The bridge does not send a line's arm time or expiry: LT remembers what this phone saw in the STATE stream.
-function boardFromState(b){
-  if(!b || !b.ts || (lastV2 && (lastV2.ts_utc||"") >= b.ts)) return;
-  const light={}; Object.keys(b.lt||{}).forEach(h=>light[h]={colour:b.lt[h]});
-  lastV2={ts_utc:b.ts, light, direction_now:{h1_h4:b.dir}, s6_now:b.s6,
-    lines:(b.lines||[]).map(x=>({line:x.l, k:x.k, status:{w:"waiting",t:"touched",e:"ended"}[x.s]||x.s, call:x.c, light:x.lt,
-      side:x.sd==="a"?"above":x.sd==="b"?"below":"", declared_utc:x.d?"0000-00-00T"+x.d:"", tp_usd:x.tp, near_target:x.nt}))};
-}
-const LT={};                  // bot line id -> {st, stT, stExact, firstT, firstExact, gone, goneFrom, px, k, src, lot, m, t, box}
-let prevStateT=0;
-function trackLines(s,t){
-  const ids=new Set();
-  (s.lines||[]).forEach(x=>{
-    ids.add(x.id);
-    let r=LT[x.id];
-    if(!r) r=LT[x.id]={id:x.id, st:null, firstT:t, firstExact:prevStateT>0};
-    if(r.st!==x.st){ r.stExact = r.st!==null || prevStateT>0; r.stT=t; r.st=x.st; }   // the change happened between the last two STATEs
-    Object.assign(r,{px:x.px, k:x.k, src:x.src, lot:x.lot, m:x.m, t:x.t, box:x.box, c:x.c, gone:null});
-  });
-  Object.values(LT).forEach(r=>{ if(!ids.has(r.id) && !r.gone && (r.st==="armed"||r.st==="paused")){ r.gone=t; r.goneFrom=r.st; } });
-  prevStateT=t;
-}
-function lhAt(px){ return S&&S.lh ? S.lh.find(r=>Math.abs(r[1]-px)<0.005) : null; }
-function boardLines(){
-  if(!lastV2) return [];
-  const ts=Date.parse(lastV2.ts_utc||"")||Date.now();
-  return (lastV2.lines||[]).filter(x=>x && Number.isFinite(Number(x.line))).map(x=>{
-    const d=String(x.declared_utc||""), hm=/T(\d\d):(\d\d)/.exec(d); let decT=null;
-    if(d && !d.startsWith("0000")){ const p=Date.parse(d); decT=Number.isFinite(p)?p:null; }
-    else if(hm){ const b=new Date(ts); let t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate(),+hm[1],+hm[2]); if(t>ts+60000) t-=86400000; decT=t; }  // b2 sends HH:MM only
-    const e=x.end_utc?Date.parse(x.end_utc):NaN;
-    return {id:x.id||"", line:Number(x.line), k:x.k||"M", status:x.status, call:x.call||null, light:x.light||null, side:x.side||"",
-      decT, endT:Number.isFinite(e)?e:null, tp:x.tp_usd, nt:x.near_target};
-  });
-}
-const apS=()=>(S&&S.ap)||{};
-const shiftNow=()=>Number(apS().shift)||0;
-function shiftedPx(line,side){ const sh=shiftNow(), bid=S&&S.bid?Number(S.bid):0; const dir = bid ? (line<bid?1:line>bid?-1:0) : (side==="below"?1:side==="above"?-1:0); return Math.round((sh>0?line+dir*sh:line)*100)/100; }  // owner 11-20: TOWARD THE CURRENT PRICE
-// The bridge's ap_allows() as reasons: [] = the autopilot filter lets this line in now.
-function filterWhy(call){
-  const R=[]; if(!S) return R; const ap=apS(), L=ap.lights||[], l6=S.l6||"none";
-  if(ap.which && ap.which!=="all" && String(call||"").toLowerCase()!==ap.which) R.push(`الأوتو بياخد ${ap.which.toUpperCase()} بس${call?"، وهاد "+call:""}`);
-  if(!(L.length===4 || L.includes(l6))) R.push(`ضو 6 س ${NAMES[l6]||l6}، ومش من الأضواء اللي اخترتها`);
-  if(ap.gate==="both"){ const xp=S.xp; if(!xp) R.push("البوابة ضو + ساعة، والساعة مش شغّالة"); else if(xp.st) R.push("البوابة ضو + ساعة، والساعة قديمة"); else if(!xp.b) R.push("البوابة ضو + ساعة، والساعة مش قوية"); }
-  return R;
-}
-function buildCards(){
-  const scan=[], by={};
-  boardLines().forEach(x=>{
-    const key=x.line.toFixed(2)+"|"+x.side;
-    let c=by[key]; if(!c){ c=by[key]={kind:"scan", key, line:x.line, side:x.side, decl:[], kinds:new Set(), bots:[]}; scan.push(c); }
-    c.decl.push(x); c.kinds.add(x.k);
-  });
-  const rank={waiting:0,touched:1,ended:2};
-  scan.forEach(c=>{
-    c.decl.sort((a,b)=>(rank[a.status]??3)-(rank[b.status]??3) || (b.decT||0)-(a.decT||0));
-    const d=c.decl[0]; Object.assign(c,{status:d.status, call:d.call, light:d.light, decT:d.decT, tp:d.tp, nt:d.nt, k:c.kinds.has("M")?"M":"B"});
-    const ends=c.decl.filter(x=>x.status===d.status && x.endT).map(x=>x.endT); c.endT=ends.length?Math.max(...ends):null;
-  });
-  const live=S?(S.lines||[]):[];
-  const gone=Object.values(LT).filter(r=>r.gone && !live.some(b=>b.id===r.id))
-    .map(r=>({id:r.id, px:r.px, st:"gone", k:r.k, src:r.src, lot:r.lot, m:r.m, t:r.t, box:r.box, c:r.c, goneT:r.gone, goneFrom:r.goneFrom}));
-  const pool=live.concat(gone), claimed=new Set(), sh=shiftNow();
-  const pass=(how,fit,one)=>scan.forEach(c=>{
-    if(one && c.bots.length) return;
-    let m=pool.filter(b=>!claimed.has(b.id) && fit(c,b));
-    if(one) m=m.filter(b=>b.st==="armed"||b.st==="paused").sort((a,b)=>Math.abs(a.px-c.line)-Math.abs(b.px-c.line)).slice(0,1);
-    m.forEach(b=>{ claimed.add(b.id); c.bots.push(Object.assign({how},b)); });
-  });
-  pass("exact",(c,b)=>Math.abs(b.px-c.line)<0.005);
-  if(sh>0) pass("shift",(c,b)=>c.side ? Math.abs(b.px-shiftedPx(c.line,c.side))<0.011 : Math.abs(Math.abs(b.px-c.line)-sh)<0.011);
-  // An auto line armed with an older shift: nearest live auto line up to $5 toward the price, flagged as a guess.
-  pass("guess",(c,b)=>{ if(b.src!=="a" || (b.k && !c.kinds.has(b.k))) return false; const d=c.side==="below"?b.px-c.line:c.side==="above"?c.line-b.px:-1; return d>0.004 && d<=5.01; }, true);
-  const lr=b=>b.st==="armed"||b.st==="paused"?0:b.st==="used"?1:2;
-  scan.forEach(c=>{ c.bots.sort((a,b)=>lr(a)-lr(b) || b.id-a.id); c.ea=c.bots[0]||null; c.prev=c.bots.slice(1); });
-  const O=scanOrigins();
-  const manual=pool.filter(b=>!claimed.has(b.id)).map(b=>{ const sc=originOf(b,O), k=b.k||(sc&&sc.k)||"";
-    return {kind:"bot", key:"b"+b.id, line:b.px, side:"", scan:sc, kinds:new Set(k?[k]:[]), k,
-      call:b.c||(sc&&sc.call)||null, light:null, decT:null, endT:null, ea:Object.assign({how:"self"},b), prev:[]}; });
-  return {scan, manual};
-}
-// v4.3 (owner 11-20): the SCANNER line a bot-only line came from. STATE carries no armed-price memory (autopilot_memory
-// px stays in the bridge), so: the board (b2) + the line history (lh) as candidates; exact price first, else
-// |bot − scanner| about the shift (<= 1.6 $); the bot line's own main/backup (bridge map k) must agree when both are known.
-function scanOrigins(){
-  const o=[];
-  boardLines().forEach(x=>o.push({line:x.line, k:x.k||"", side:x.side||"", call:x.call||null, src:"board"}));
-  ((S&&S.lh)||[]).forEach(r=>{ const px=Number(r&&r[1]), k=(r&&r[2])||"";
-    if(Number.isFinite(px) && !o.some(y=>Math.abs(y.line-px)<0.005 && y.k===k)) o.push({line:px, k, side:"", call:null, src:"lh"}); });
-  return o;
-}
-function originOf(b,O){
-  const px=Number(b&&b.px); if(!Number.isFinite(px)) return null;
-  const sh=shiftNow(), lim=Math.max(sh,1.5)+0.1, kOk=y=>!b.k || !y.k || y.k===b.k, km=y=>b.k&&y.k===b.k?1:0;
-  const ex=O.filter(y=>Math.abs(y.line-px)<0.005 && kOk(y)).sort((a,c)=>km(c)-km(a));
-  if(ex.length) return Object.assign({}, ex[0], {how:"exact"});
-  const near=O.filter(y=>{ const d=Math.abs(px-y.line); return d>0.004 && d<=lim+1e-9 && kOk(y); })
-    .sort((a,c)=>km(c)-km(a) || Math.abs(Math.abs(px-a.line)-sh)-Math.abs(Math.abs(px-c.line)-sh));
-  if(!near.length) return null;
-  const y=near[0], d=Math.abs(px-y.line);
-  // the autopilot moves a line TOWARD the price: bot above the scanner line = the line was below the price when armed
-  return Object.assign({}, y, {how: sh>0 && Math.abs(d-sh)<=0.011 ? "shift" : "near", side: y.side || (px>y.line?"below":"above")});
-}
-// One status per card: notbot | armed | paused | touched | ended.
-function classify(c){
-  const e=c.ea, st=(S&&S.settings)||{};
-  if(e && e.st==="armed"){
-    if(S.paused) return {cat:"paused", pill:"⏸ موقوف · البوت واقف", verb:"مسلّح على", why:["الخط نفسه مسلّح، بس البوت كله موقوف (pause): ما بيتراقب لحد ما تكبس «كمّل» من تبويب الحالة."]};
-    return {cat:"armed", pill:"✓ مسلّح · مستني لمس", verb:"مسلّح على", why:[]};
-  }
-  if(e && e.st==="paused"){
-    if(e.f){ const f=filterWhy(c.call||e.c);
-      return {cat:"paused", pill:"⏸ موقوف · الفلتر", verb:"موقوف على", why:[f.length ? "الأوتو وقّفه: "+f.join("، ")+". بيرجّعه لحاله لما يسمح." : "الأوتو وقّفه بالفلتر. هلأ الفلتر بيسمح: الأوتو بيرجّعه خلال دقيقة تقريباً."]}; }
-    return {cat:"paused", pill:"⏸ موقوف · بإيدك", verb:"موقوف على", why:["انوقف بإيدك، أو بـ «وقف كامل» / حد الخسارة. الأوتو ما بيرجّعه: «فعّل» بيرجّعه."]};
-  }
-  if(e && e.st==="used"){
-    const ob=S&&(S.boxes||[]).find(b=>b.id===e.box);
-    if(ob) return {cat:"touched", pill:"👆 انلمس · البوكس شغّال", verb:"انلمس على", why:[], box:ob};
-    const h=lhAt(c.line);
-    return {cat:"ended", pill:"⌛ خلص · انلمس والبوكس تسكّر", verb:"انلمس على", why:[e.box?`بوكس ${e.box} تسكّر`+(h&&h[4]!=null?` · النتيجة ${money(h[4])}`:""):"انلمس"]};
-  }
-  const goneWhy = e && e.st==="gone" ? `كان بالبوت (خط ${e.id}، ${e.goneFrom==="paused"?"موقوف":"مسلّح"}) وطلع قبل ${ago(Date.now()-e.goneT)}: انلغى أو خلص وقته.`+(e.src==="a"?" الأوتو ما بيرجع يسلّحه.":"") : "";
-  if(c.kind==="bot") return {cat:"ended", pill:"⌛ خلص · طلع من البوت", verb:"كان على", why:[goneWhy]};
-  if(c.status==="ended") return {cat:"ended", pill:"⌛ خلص · وقته خلص عالسكانر", verb:"كان على", why:goneWhy?[goneWhy]:[]};
-  if(c.status==="touched") return {cat:"ended", pill:"⌛ خلص · انلمس بدون بوت", verb:"كان على", why:[goneWhy||"السعر لمس خط السكانر والبوت ما كان عليه."]};
-  // waiting on the scanner, not in the bot: why the autopilot did not take it
-  const R=[];
-  if(goneWhy) R.push(goneWhy);
-  else{
-    const h=lhAt(c.line);
-    if(h && /^EA refused/.test(h[5]||"")) R.push("البوت رفضه: "+String(h[5]).slice(12));
-    if(!st.auto_line) R.push("الأوتوبايلوت مطفي: ما بيسلّح ولا خط.");
-    else if(!c.kinds.has("M") && apS().kinds!=="all") R.push("الأوتو بياخد الرئيسي بس (الإعدادات: أي خطوط).");
-    else{ const f=filterWhy(c.call); if(f.length) R.push("الفلتر ما بيسمح: "+f.join("، ")+".");
-      else{ const ba=boardAge(); R.push(ba!=null&&ba>900 ? "لوح السكانر قديم: الأوتو ما بيسلّح." : "الأوتو لسا ما سلّحه، أو سلّحه قبل وانلغى (بيسلّح كل خط مرة وحدة بس)."); } }
-  }
-  return {cat:"notbot", pill:"○ مش بالبوت", verb:"", why:R};
-}
-
-const LN={filter:"all", kind:"all", open:{}, form:{}, set:{}, pend:{}, endOpen:{}};
-try{ const s=JSON.parse(localStorage.getItem("boxlines4")||"null"); if(s){ if(s.filter) LN.filter=s.filter; if(s.kind) LN.kind=s.kind; } }catch(e){}
-function lnSave(){ try{ localStorage.setItem("boxlines4", JSON.stringify({filter:LN.filter, kind:LN.kind})); }catch(e){} }
-const LOTS=[0.01,0.02,0.03,0.05,0.1];
-function lotsAllowed(extra){ const cap=Number(S&&S.lot_cap)||0.03, v=LOTS.filter(x=>x<=cap+1e-9); if(extra>0 && extra<=cap+1e-9 && !v.includes(extra)) v.push(extra); return v.sort((a,b)=>a-b); }
-const STNOW={armed:"مسلّح", paused:"موقوف", used:"انلمس"};
-const MODEN={f:"شمعة كاملة", r:"رفض (ذيل)", full:"شمعة كاملة", rej:"رفض (ذيل)"};
-function chipRow(label, opts, cur, on){   // opts [[value, text, disabled?]]
-  const w=el("div","fld"); w.append(el("label",null,label)); const r=el("div","chips");
-  opts.forEach(([v,t,dis])=>{ const b=el("button",null,t); b.type="button"; b.setAttribute("aria-pressed", String(v)===String(cur)?"true":"false"); b.disabled=!!dis; b.onclick=()=>on(v); r.append(b); });
-  w.append(r); return w;
-}
-function cmdLine(pairs){ const d=el("div","cmdl"); pairs.forEach(([k,c],i)=>{ if(i) d.append(" · "); d.append(k+": ", el("code",null,c)); }); return d; }
-function gotoBox(id){ showTab("trades"); setTimeout(()=>{ const e=$("box-"+id); if(!e){ toast("البوكس مش بالقائمة هلأ"); return; } e.scrollIntoView({block:"center"}); e.classList.add("flash"); setTimeout(()=>e.classList.remove("flash"),1800); },60); }
-
-// v4.3 (owner 11-20): one arm form for a scanner card, a bot-only card (line that left the bot) and a history row.
-// NEVER a double shift: "مقرّب" always starts from the SCANNER line (a bot price from an auto line is already shifted).
-// Only when no scanner line is found does it start from the bot price, and the chip says so.
-function addForm(c, reIn){
-  const sh=shiftNow(), ap=apS(), re=reIn||(()=>renderLines());
-  const bot=c.kind==="bot", sc=bot?c.scan:null, fromBot=bot&&!sc, oldPx=bot&&c.ea?Number(c.ea.px):null;
-  const base=sc?sc.line:c.line, side=sc?sc.side:c.side, spx=shiftedPx(base,side), canShift=sh>0 && Math.abs(spx-base)>0.004;
-  const f=LN.form[c.key]||(LN.form[c.key]={px:canShift&&!fromBot?"shift":"exact", lot:String(Number(ap.lot)||0.01), mode:ap.mode==="rejection"?"rej":"full", entry:ap.entry==="touch"?"touch":"close"});
-  if(f.px==="shift" && !canShift) f.px="exact";
-  const w=el("div","lnform"), sg=spx>base?"+":"−";
-  const pxOpts=[["exact", fromBot?`على سعر البوت ${p2(base)}`:`على الخط ${p2(base)}`]];
-  if(sh>0) pxOpts.unshift(["shift", !canShift ? `مقرّب ${sh}$: السعر الحالي مش معروف`
-    : fromBot ? `مقرّب من سعر البوت ${p2(spx)} (⁦${sg}${sh}⁩)` : `مقرّب ${p2(spx)} (⁦${sg}${sh}⁩)`, !canShift]);
-  w.append(chipRow("السعر بالبوت", pxOpts, f.px, v=>{ f.px=v; re(); }));
-  w.append(chipRow("اللوت", lotsAllowed(Number(ap.lot)).map(v=>[String(v), v.toFixed(2)]), f.lot, v=>{ f.lot=v; re(); }));
-  w.append(chipRow("البوكس", [["full","شمعة كاملة"],["rej","رفض (ذيل)"]], f.mode, v=>{ f.mode=v; re(); }));
-  w.append(chipRow("الدخول", [["close","إغلاق برّا"],["touch","لمس الحافة"]], f.entry, v=>{ f.entry=v; re(); }));
-  const px=f.px==="shift"&&canShift?spx:base;
-  const cmd=`line ${px.toFixed(2)} lot ${f.lot} ${f.mode} ${f.entry} gameoff`;   // owner 11-20: no time limit on a line
-  w.append(cmdLine([["الأمر",cmd]]));
-  const kindTxt=[...c.kinds].map(k=>KIND[k]||k).join(" + ")||"رئيسي/احتياطي: مش معروف";
-  const notes=[];
-  if(sc && sc.how!=="exact") notes.push(`خط البوت القديم ${p2(oldPx)} كان مقرّب من خط السكانر ${p2(sc.line)} (${kindTxt}): «مقرّب» بينحسب من خط السكانر، مش من سعر البوت.`);
-  if(sc && sc.how==="near") notes.push(`⚠️ مطابق بالتقريب: الفرق ${Math.abs(oldPx-sc.line).toFixed(2)}$ مش نفس التقريب الحالي ${sh}$، مش أكيد إنه نفس الخط.`);
-  if(fromBot) notes.push("⚠️ ما لقيت خط السكانر الأصلي (مش عاللوح ولا بالسجل). إذا هالخط كان أوتو، سعره مقرّب من قبل: «مقرّب من سعر البوت» بيقرّبه مرة تانية.");
-  const dup=((S&&S.lines)||[]).find(x=>(x.st==="armed"||x.st==="paused") && Math.abs(Number(x.px)-px)<0.011);
-  if(dup) notes.push(`⚠️ في خط بالبوت على ${p2(dup.px)} هلأ (خط ${dup.id}، ${LST[dup.st]||dup.st}): تفعيله كمان مرة بيعمل خط مكرّر.`);
-  notes.forEach(t=>w.append(el("div", /^⚠️/.test(t)?"lc-w":"hint", t)));
-  w.append(el("p","hint", "بينحط كخط يدوي: الأوتو ما بيوقفه بالفلتر. "+"بدون وقت انتهاء: الخط بيضل لحد ما ينلمس أو تلغيه."));
-  const what = fromBot ? `خط البوت القديم ${p2(base)} (ما لقيت خط السكانر)`
-    : `خط السكانر ${p2(base)} (${kindTxt}${c.call?" · "+c.call:""})`+(c.kind==="hist"?" من سجل الخطوط":"")+(sc&&Math.abs(oldPx-base)>0.004?`\nخط البوت القديم ${p2(oldPx)}`:"");
-  const title = c.kind==="hist" ? "فعّل خط من السجل بالبوت" : bot ? "فعّل الخط من جديد بالبوت" : "فعّل خط السكانر بالبوت";
-  const warn=[S&&S.paused?"البوت موقوف (pause): الخط بيتحط بس ما بيتراقب لحد «كمّل».":"", dup?`في خط بالبوت على نفس السعر (خط ${dup.id}).`:""].filter(Boolean).join("\n");
-  const go=btn("▶️ فعّل الخط بالبوت",()=>ask({title,
-    body:`${what}\nالبوت رح يستنّى على ${p2(px)}\nلوت ${f.lot} · ${MODEN[f.mode]} · ${f.entry==="touch"?"دخول لمس":"إغلاق برّا"}`,
-    warn, cmd, run:async()=>{ if(await send(cmd)){ LN.open[c.key]=null; re(); } }}),"primary");
-  go.style.width="100%"; w.append(go);
-  return w;
-}
-function linesetCmd(e,s){
-  const parts=[]; if(Number(s.lot)!==Number(e.lot)) parts.push("lot "+s.lot);
-  if(s.m!==e.m) parts.push(s.m==="f"?"full":"rej"); if(Number(s.t)!==Number(e.t)) parts.push(Number(s.t)?"touch":"close");
-  return parts.length ? `lineset ${e.id} ${parts.join(" ")}` : null;
-}
-function setForm(c){
-  const e=c.ea, s=LN.set[e.id]||(LN.set[e.id]={lot:String(e.lot), m:e.m, t:Number(e.t)}), w=el("div","lnform"), re=()=>renderLines();
-  w.append(el("div","fh",`إعدادات خط ${e.id} بس (للبوكس اللي رح ينعمل منه)`));
-  w.append(chipRow("اللوت", lotsAllowed(Number(e.lot)).map(v=>[String(v), v.toFixed(2)]), s.lot, v=>{ s.lot=v; re(); }));
-  w.append(chipRow("البوكس", [["f","شمعة كاملة"],["r","رفض (ذيل)"]], s.m, v=>{ s.m=v; re(); }));
-  w.append(chipRow("الدخول", [[0,"إغلاق برّا"],[1,"لمس الحافة"]], s.t, v=>{ s.t=Number(v); re(); }));
-  const cmd=linesetCmd(e,s);
-  if(cmd) w.append(cmdLine([["الأمر",cmd]]));
-  const from=`لوت ${e.lot} · ${MODEN[e.m]} · ${e.t?"لمس":"إغلاق برّا"}`, to=`لوت ${s.lot} · ${MODEN[s.m]} · ${s.t?"لمس":"إغلاق برّا"}`;
-  const go=btn(cmd?"ابعت التغيير":"غيّر شي فوق",()=>ask({title:`إعدادات خط ${e.id}`, body:`من: ${from}\nإلى: ${to}\nبيتطبّق على البوكس اللي رح ينعمل من هالخط بس.`, cmd,
-    run:async()=>{ if(await send(cmd)){ LN.pend[e.id]={lot:s.lot, m:s.m, t:s.t, t0:Date.now()}; LN.open[c.key]=null; delete LN.set[e.id]; renderLines(); } }}),"primary");
-  go.disabled=!cmd; go.style.width="100%"; w.append(go);
-  w.append(el("p","hint","البوت (EA) بيغيّر لخط موجود: اللوت، شكل البوكس، الدخول. ما بيغيّر سعر الخط ولا وقت انتهاءه: لتغييرهم الغي الخط وفعّله من جديد."));
-  return w;
-}
-function lineCard(c){
-  const cl=c.cl, e=c.ea, live=e&&(e.st==="armed"||e.st==="paused"), now=Date.now(), ok=usable();
-  const d=el("div","lc s-"+cl.cat);
-  const top=el("div","lc-top"), bg=el("div","badges");
-  // v4.3 (owner 11-20): main / backup on EVERY card (scanner line, or the bridge map k for a bot line); unknown says so
-  const kk=c.kind==="scan" ? ["M","B"].filter(k=>c.kinds.has(k)) : (c.k?[c.k]:[]);
-  kk.forEach(k=>bg.append(el("span","badge "+(k==="M"?"main":""), KIND[k]||k)));
-  if(!kk.length){ const u=el("span","badge dead","رئيسي/احتياطي: مش معروف"); u.title="ما لقيت خط السكانر ولا نوع الخط بالجسر"; bg.append(u); }
-  if(c.kind!=="scan") bg.append(el("span","badge", e.src==="a"?"أوتو":"يدوي"));
-  if(c.call) bg.append(el("span","badge "+(c.call==="HOLD"?"hold":"scalp"), c.call));
-  if(c.light){ const l=el("span","badge lt"); l.append(el("span","dot sm "+c.light), document.createTextNode(NAMES[c.light]||c.light)); l.title="الضو عند الإعلان"; bg.append(l); }
-  top.append(el("span","stp lv",cl.pill), bg); d.append(top);
-  // price: scanner line -> where the bot waits
-  const pr=el("div","lc-px");
-  if(c.kind==="scan"){
-    pr.append(el("span","mut","الخط "), numEl("px",p2(c.line)));
-    const verb=e&&e.st==="gone"?"كان بالبوت على":cl.verb;
-    if(e && Math.abs(e.px-c.line)>0.005){ const df=e.px-c.line; pr.append(el("span","arr"," ← "+verb+" "), numEl("px2",p2(e.px)), numEl("mut"," ("+(df>0?"+":"−")+Math.abs(df).toFixed(2)+")")); }
-    else if(e) pr.append(el("span","arr"," · "+verb+" نفس السعر"));
-  } else {
-    pr.append(el("span","mut","خط البوت "), numEl("px",p2(e.px)));
-    const sc=c.scan;   // v4.3: the scanner line it came from (board / line history)
-    if(sc && Math.abs(e.px-sc.line)>0.004){ const df=e.px-sc.line; pr.append(el("span","arr"," ← من خط السكانر "), numEl("px2",p2(sc.line)), numEl("mut"," ("+(df>0?"+":"−")+Math.abs(df).toFixed(2)+")")); }
-    else if(sc) pr.append(el("span","arr"," · نفس خط السكانر"));
-    else pr.append(el("span","mut"," · ما لقيت خط السكانر"));
-  }
-  d.append(pr);
-  // side + live distance (hidden when the data is not live)
-  if(cl.cat!=="ended"){
-    const ref=live||e&&e.st==="used"?e.px:c.line, dr=el("div","lc-dist");
-    if(ok && S && S.bid){ const dd=ref-S.bid; dr.append(el("b",null,dd>0?"▲ فوق السعر":"▼ تحت السعر"), " بـ ", numEl("num lv",Math.abs(dd).toFixed(2)+"$")); }
-    else { dr.classList.add("old"); dr.textContent=(c.side?(c.side==="above"?"▲ فوق السعر":"▼ تحت السعر")+" (عند الإعلان) · ":"")+"المسافة مخفية: السعر مش لايف"; }
-    d.append(dr);
-  }
-  // times
-  const tm=[], r=e&&LT[e.id];
-  if(c.decT) tm.push(`انعلن من ${ago(now-c.decT)} (${hmMs(c.decT)})`);
-  if(c.endT && cl.cat!=="ended") tm.push(c.endT>now?`بينتهي بعد ${ago(c.endT-now)}`:"وقته خلص");
-  if(c.decl && c.decl.length>1) tm.push("انعلن "+(c.decl.length===2?"مرتين":c.decl.length+" مرات")+": "+c.decl.slice().sort((a,b)=>(a.decT||0)-(b.decT||0)).map(x=>KIND[x.k]+(x.decT?" "+hmMs(x.decT):"")).join("، "));
-  if(e && STNOW[e.st] && r && r.stT){ tm.push(`${STNOW[e.st]} من ${ago(now-r.stT)}${r.stExact?"":" أو أكتر"}`);
-    if(r.firstT && r.stT-r.firstT>90000) tm.push(`بالبوت من ${ago(now-r.firstT)}${r.firstExact?"":" أو أكتر"}`); }
-  if(tm.length) d.append(el("div","lc-t",tm.join(" · ")));
-  // the bot line itself
-  if(e && e.st!=="gone"){
-    const m=[`خط ${e.id}`, e.src==="a"?"أوتو":"يدوي", `لوت ${e.lot}`, MODEN[e.m]||"", e.t?"دخول لمس":"إغلاق برّا", e.box?`بوكس ${e.box}`:""].filter(Boolean);
-    d.append(el("div","lc-m",m.join(" · ")));
-    if(e.how==="guess") d.append(el("div","lc-w","⚠️ مطابق بالتقريب (مش بنفس التقريب الحالي): مش أكيد إنه نفس الخط."));
-    const p=LN.pend[e.id];
-    if(p){ if(Number(p.lot)===Number(e.lot) && p.m===e.m && Number(p.t)===Number(e.t)) delete LN.pend[e.id];
-      else if(now-p.t0<180000) d.append(el("div","lc-w",`⏳ انبعت تغيير (لوت ${p.lot} · ${MODEN[p.m]} · ${p.t?"لمس":"إغلاق"}): بستنّى البوت يأكّد بالحالة.`));
-      else { d.append(el("div","lc-w",`⚠️ التغيير اللي انبعت (لوت ${p.lot}) لسا مش ظاهر بالحالة بعد 3 دقايق.`)); } }
-  }
-  cl.why.filter(Boolean).forEach(w=>d.append(el("div","lc-why",w)));
-  if(c.prev && c.prev.length) d.append(el("div","lc-t","قبل: "+c.prev.map(b=>`خط ${b.id} ${b.st==="used"?"انلمس"+(b.box?" (بوكس "+b.box+")":""):b.st==="gone"?"طلع":LST[b.st]||b.st}`).join("، ")));
-  if(cl.cat==="touched" && cl.box){ const b=cl.box, s=el("div","lc-box lv"); s.append(`بوكس ${b.id} · ${b.st==="in_trade"?"بصفقة هلأ":"مستني دخول"} · `, numEl("num "+sgn(b.pnl),money(b.pnl))); d.append(s); }
-  // actions valid for this state only, each with its exact command
-  const a=el("div","acts two"), cmds=[];
-  if(c.kind==="bot" && !c.line && e && e.px) c.line=e.px;   // owner 11-20: a line that left the bot can be armed again
-  if(cl.cat==="notbot" || (cl.cat==="ended" && !live && c.line)){   // owner 11-20: any line not in the bot can be armed
-    const open=LN.open[c.key]==="add";
-    a.classList.remove("two"); a.style.gridTemplateColumns="1fr";
-    a.append(btn(open?"✕ سكّر":"▶️ فعّل بالبوت",()=>{ LN.open[c.key]=open?null:"add"; renderLines(); }, open?"":"primary"));
-    d.append(a); if(open) d.append(addForm(c)); return d;
-  }
-  if(live){
-    const cancel=`line cancel ${e.id}`;
-    if(e.st==="armed"){ const pz=`line pause ${e.id}`; a.append(btn("⏸ وقّف",()=>send(pz))); cmds.push(["وقّف",pz]); }
-    else{ const arm=`line arm ${e.id}`, w=[];
-      if(e.src==="a"){ if(!(S.settings||{}).auto_line) w.push("الأوتوبايلوت مطفي: البوت بيرفض يسلّح خط أوتو.");
-        else { const f=filterWhy(c.call||e.c); if(f.length) w.push("الأوتوبايلوت رح يرجع يوقفه خلال دقيقة لأن الفلتر ما بيسمح: "+f.join("، ")); } }
-      if(S.paused) w.push("البوت كله موقوف: الخط بيتسلّح بس ما بيتراقب لحد «كمّل».");
-      a.append(btn("▶️ فعّل",()=>ask({title:`فعّل خط ${e.id}`, body:`خط ${p2(e.px)} رح يرجع يستنّى لمس ويعمل بوكس (لوت ${e.lot}).`+(e.src==="a"?"":"\nخط يدوي: التسليح من جديد بيشيل وقت انتهاءه."), warn:w.join("\n"), cmd:arm}),"primary"));
-      cmds.push(["فعّل",arm]); }
-    a.append(btn("✖ الغي",()=>ask({title:`الغي خط ${e.id}`, body:`خط ${p2(e.px)} رح ينلغى وما بيرجع.`+(e.src==="a"&&c.kind==="scan"?"\nالأوتو ما بيرجع يسلّح نفس خط السكانر (بتقدر تفعّله بإيدك بعدين).":""), cmd:cancel}),"danger")); cmds.push(["الغي",cancel]);
-    const so=LN.open[c.key]==="set", sb=btn(so?"✕ سكّر الإعدادات":"⚙️ لوت وإعدادات هالخط",()=>{ LN.open[c.key]=so?null:"set"; renderLines(); });
-    sb.style.gridColumn="1 / -1"; a.append(sb);
-    d.append(a, cmdLine(cmds)); if(so) d.append(setForm(c)); return d;
-  }
-  if(cl.cat==="touched" && cl.box){ const b=btn(`📦 افتح بوكس ${cl.box.id} بالصفقات ←`,()=>gotoBox(cl.box.id)); a.classList.remove("two"); a.style.gridTemplateColumns="1fr"; a.append(b); d.append(a); }
-  return d;
-}
-function distOf(c){ const bid=S&&S.bid; if(!bid) return 1e9; const e=c.ea, ref=e&&e.st!=="gone"?e.px:c.line; return Math.abs(ref-bid); }
-let lnLvl=null, lnT=0;
-function renderLines(){
-  lnLvl=fresh().lvl; lnT=Date.now();
-  $("lnTz").textContent=tzLabel();
-  const {scan, manual}=buildCards(), all=scan.concat(manual);
-  all.forEach(c=>c.cl=classify(c));
-  const n={armed:0,paused:0,notbot:0,touched:0,ended:0}; all.forEach(c=>n[c.cl.cat]++);
-  const liveBot=S?(S.lines||[]).filter(x=>x.st==="armed"||x.st==="paused").length:0;
-  const cnt=$("cLines"); cnt.hidden=!liveBot; cnt.textContent=liveBot;
-  // summary bar: tap a number = filter
-  const sb=$("lnSum"); sb.textContent="";
-  [["armed","مسلّح","armed"],["paused","موقوف","inactive"],["notbot","مش بالبوت","inactive"],["touched","انلمس","touched"],["ended","خلص","ended"]].forEach(([k,t,f])=>{
-    const b=el("button","sm s-"+k); b.type="button"; b.append(el("b",null,String(n[k])), el("span",null,t)); b.onclick=()=>{ LN.filter=LN.filter===f?"all":f; lnSave(); renderLines(); }; sb.append(b); });
-  [...$("lnFilter").children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===LN.filter?"true":"false"));
-  [...$("lnKind").children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===LN.kind?"true":"false"));
-  const note=$("lnNote"), f=fresh(), ba=boardAge();
-  const notes=[];
-  if(!S) notes.push("بستنّى حالة البوت: حالة الخطوط بالبوت مش معروفة.");
-  else if(!usable()) notes.push(`⛔ حالة الخطوط من الساعة ${hmMs(stateT)} MT5 (قبل ${ago(f.age*1000)}): مش لايف، والمسافة مخفية.`);
-  if(ba!=null && ba>900) notes.push(`لوح السكانر عمره ${ago(ba*1000)}.`);
-  note.hidden=!notes.length; note.textContent=notes.join("\n");
-  const box=$("lnList"); box.textContent="";
-  if(!lastV2 && !S){ const s=el("section","card"); s.append(el("p","empty","بستنّى لوح السكانر وحالة البوت…")); box.append(s); return; }
-  const want=c=>LN.filter==="all" || (LN.filter==="armed"&&c.cl.cat==="armed") || (LN.filter==="inactive"&&(c.cl.cat==="notbot"||c.cl.cat==="paused"))
-    || (LN.filter==="touched"&&c.cl.cat==="touched") || (LN.filter==="ended"&&c.cl.cat==="ended");
-  const kindOk=c=>LN.kind==="all" || c.k===LN.kind;   // a line declared as main AND backup sits under main; the backup toggle shows it too
-  const groups=[["M","⭐ الرئيسي",scan.filter(c=>c.k==="M")],["B","الاحتياطي",scan.filter(c=>LN.kind==="B"?c.kinds.has("B"):c.k==="B")],["X","✋ خطوط يدوية / قديمة",manual.filter(kindOk)]];
-  let shown=0;
-  groups.forEach(([g,title,list])=>{
-    if(g!=="X" && LN.kind!=="all" && LN.kind!==g) return;
-    if(g==="X" && !list.length) return;
-    const sec=el("section","card"+(g==="M"?" gmain":"")), h=el("h2",null,title);
-    const act=list.filter(c=>c.cl.cat!=="ended"&&want(c)).sort((a,b)=>distOf(a)-distOf(b));
-    const end=list.filter(c=>c.cl.cat==="ended").sort((a,b)=>(b.decT||0)-(a.decT||0) || distOf(a)-distOf(b));
-    h.append(el("small",null,`${list.length} خط · ${list.filter(c=>c.cl.cat==="armed").length} مسلّح`), el("span","oldtag","قديم")); sec.append(h);
-    if(g==="X") sec.append(el("p","hint","خطوط بالبوت ما إلها خط سكانر على اللوح: خطوط يدوية، أو خطوط أقدم من آخر 10 خطوط عاللوح."));
-    const lt=el("div","lt"); act.forEach(c=>lt.append(lineCard(c))); sec.append(lt); shown+=act.length;
-    if(LN.filter==="ended"){ end.forEach(c=>lt.append(lineCard(c))); shown+=end.length; if(!end.length) lt.append(el("p","empty","ما في خطوط خلصت.")); }
-    else if(LN.filter==="all" && end.length){
-      const dt=el("details","endgrp"); dt.open=!!LN.endOpen[g]; dt.ontoggle=()=>{ LN.endOpen[g]=dt.open; };
-      dt.append(el("summary",null,`⌛ خلصوا (${end.length})`)); const e2=el("div","lt"); end.forEach(c=>e2.append(lineCard(c))); dt.append(e2); sec.append(dt);
-    }
-    if(!act.length && LN.filter!=="ended") lt.append(el("p","empty", !list.length ? (lastV2?"ما في خطوط هون على اللوح.":"بستنّى لوح السكانر…") : "ما في خطوط بهالفلتر."));
-    box.append(sec);
-  });
-  if(!shown && LN.filter!=="all"){ const p=el("p","hint","الفلتر: "+({armed:"المسلّح",inactive:"مش مفعّل",touched:"انلمس",ended:"خلص"}[LN.filter]||"")+". اكبس «الكل» عشان تشوف كل شي."); p.style.textAlign="center"; box.append(p); }
-}
-$("lnFilter").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; LN.filter=b.dataset.v; lnSave(); renderLines(); };
-$("lnKind").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; LN.kind=b.dataset.v; lnSave(); renderLines(); };
-function lineCmd(px){ return `line ${px} lot ${form.lot} ${form.mode} ${form.entry} gameoff`; }
-function renderLineLog(){
-  const box=$("lineLog"); $("logTz").textContent="الأحدث فوق · "+tzLabel();
-  if(!S||!S.lh) return; box.textContent="";
-  if(!S.lh.length){ box.append(el("p","empty","ما في خطوط لسا.")); return; }
-  S.lh.forEach(row=>{
-    const [d,px,k,a,res,why]=row, key="h|"+d+"|"+p2(px)+"|"+k, open=LN.open[key]==="add";
-    const wrap=el("div","lhrow"), r=el("div","cmp"), mid=el("div","grow");
-    const arm=a==="a"?"انسلّح أوتو":a==="o"?"انسلّح بإيدك":"ما انسلّح";
-    mid.append(numEl("px",p2(px)), el("div","sub",[mdhmSrv(d), KIND[k]||"رئيسي/احتياطي: مش معروف", arm, whyAr(why)].filter(Boolean).join(" · ")));
-    // v4.3 (owner 11-20): ANY history line can be armed again: the same form as the lines tab, from the scanner price
-    const b=btn(open?"✕ سكّر":"▶️ فعّل",()=>{ LN.open[key]=open?null:"add"; renderLineLog(); }, open?"":"primary");
-    b.disabled=!Number.isFinite(Number(px));
-    r.append(el("div","dot sm "+(a==="-"?"none":"green")), mid, el("span","v "+sgn(res), res==null?"–":money(res)), b);
-    wrap.append(r); if(open) wrap.append(addForm(histCard(row,key), ()=>renderLineLog())); box.append(wrap);
-  });
-}
-// A history row as a scanner card for addForm: the row's price is the SCANNER line (lh = history_update price), k = M/B.
-function histCard(row,key){
-  const px=Number(row[1]), k=row[2]||"", bl=boardLines().find(x=>Math.abs(x.line-px)<0.005 && (!k||x.k===k));
-  return {kind:"hist", key, line:px, side:bl?bl.side:"", kinds:new Set(k?[k]:[]), k, call:bl?bl.call:null, decl:[], bots:[], endT:null};
-}
-
-/* ================= 4. trades ================= */
-const openEd={}, edVals={};   // box id -> open inline editor ("sl"|"tp"|"trail"); typed values survive a re-render
-function editor(b, kind){
-  const w=el("div","edit");
-  let n=0;
-  const mk=(lbl,ph)=>{ const d=el("div"), l=el("label",null,lbl), i=el("input"), key=b.id+kind+(n++); i.inputMode="decimal"; i.placeholder=ph;
-    i.value=edVals[key]||""; i.oninput=()=>edVals[key]=i.value; d.append(l,i); w.append(d); return i; };
-  if(kind==="part"){
-    const i=mk("كم % بدك تسكّر","25");
-    w.append(btn("ابعت",()=>{ const v=clean(i.value); if(!isNum(v)||Number(v)<=0||Number(v)>=100){ toast("النسبة بين 1 و 99"); return; }
-      ask({title:`سكّر ${v}% بوكس ${b.id}`,body:`بيسكّر ${v}% من الصفقة (لوت ${b.lot}). البوت بيرفض إذا القطعة أصغر من 0.01.`,cmd:`part ${b.id} ${v}`}); }));
-  } else if(kind==="trail"){
-    const a=mk("يبلّش بعد ربح $","10"), z=mk("المسافة $","5");
-    w.append(btn("ابعت",()=>{ const s=clean(a.value), d=clean(z.value); if(!isNum(s)||!isNum(d)){ toast("اكتب رقمين"); return; }
-      ask({title:`تريل بوكس ${b.id}`,body:`بيبلّش بعد ربح ${s}$ وبيلحق على بعد ${d}$.`,cmd:`trail ${b.id} ${s} ${d}`}); }));
-  } else {
-    const ph = kind==="sl" ? (b.bot?p2(b.bot):"4055.5") : "4080";
-    const i=mk(kind==="sl"?"سعر الستوب":"سعر الهدف (0 = شيله)", ph);
-    w.append(btn("ابعت",()=>{ const v=clean(i.value); if(!isNum(v)||(kind==="sl"&&Number(v)<100)||(kind==="tp"&&Number(v)!==0&&Number(v)<100)){ toast("اكتب سعر صح"); return; }
-      ask({title:`${kind==="sl"?"ستوب":"هدف"} بوكس ${b.id}`, body:`${kind==="sl"?"الستوب":"الهدف"} على ${v}.`+(kind==="sl"?" البوت بيرفض الستوب بالجهة الغلط.":""),
-        warn: usable()?"":"السعر الحالي مش معروف (البيانات قديمة).", cmd:`${kind} ${b.id} ${v}`}); }));
-  }
-  return w;
-}
-function boxCard(b){
-  const ok=usable(), bid=ok?S.bid:null, inT=b.st==="in_trade";
-  const d=el("div","bx "+(b.pnl>0?"p":b.pnl<0?"n":"")); d.id="box-"+b.id;
-  const hd=el("div","hd"), l=el("div");
-  const tl=el("div","badges"); tl.append(el("span","id",`بوكس ${b.id}`), el("span","badge "+(inT?"on":"paused"), inT?"بصفقة هلأ":"مستني دخول"));
-  const sub=el("div","badges"); sub.style.marginTop="4px";
-  if(b.lp){ const s=el("span","meta"); s.style.margin="0"; s.append("خط ", numEl("num",p2(b.lp))); sub.append(s); } else sub.append(el("span","meta","بوكس يدوي"));
-  if(b.k) sub.append(el("span","badge "+(b.k==="M"?"main":""), KIND[b.k]||b.k));
-  if(b.c) sub.append(el("span","badge "+(b.c==="HOLD"?"hold":"scalp"), b.c));
-  l.append(tl, sub);
-  const tot=el("div","tot lv "+sgn(b.pnl)); tot.append(document.createTextNode(money(b.pnl)), el("small",null, ok?"المجموع":"المجموع (قديم)"));
-  hd.append(l, tot); d.append(hd);
-  const stats=el("div","stats lv");
-  [["المسكّر",money(b.cl),sgn(b.cl)],["المفتوح",money(b.fo),sgn(b.fo)],["أعلى",money(b.pk),sgn(b.pk)],
-   ["الحجم",(b.top-b.bot).toFixed(2)+"$",""],["قلبات",String(b.fl),""],["لوت",String(b.lot),""]].forEach(([k,v,c])=>{ const x=el("div",null,k); x.append(el("b",c,v)); stats.append(x); });
-  d.append(stats);
-  const rng=el("div","rng"); rng.dir="ltr";
-  const trk=el("div","trk"); trk.append(el("div","rail"), el("div","bd"));
-  if(bid && b.top>b.bot){ const p=(bid-b.bot)/(b.top-b.bot), mk=el("div","mk"); mk.style.left=Math.max(1,Math.min(99,12+76*p)).toFixed(1)+"%"; trk.append(mk); }
-  rng.append(el("span",null,p2(b.bot)), trk, el("span",null,p2(b.top))); d.append(rng);
-  const where=!ok?"السعر مش لايف":!bid?"":bid>b.top?"السعر فوق البوكس":bid<b.bot?"السعر تحت البوكس":"السعر جوّا البوكس";
-  d.append(el("div","meta",[where, b.t?"دخول لمس":"دخول إغلاق برّا", b.m==="r"?"رفض":b.m==="f"?"شمعة كاملة":"يدوي", b.tr>0?`تريل ${b.tr}$`:""].filter(Boolean).join(" · ")));
-  const a=el("div","acts");
-  if(inT){
-    a.append(btn("سكّر الصفقة",()=>ask({title:`سكّر صفقة بوكس ${b.id}`,body:"الصفقة بتتسكّر، والبوكس بيضل شغّال (ممكن يدخل من جديد).",cmd:`close ${b.id} trade`}),"danger"));
-    a.append(btn("نص",()=>ask({title:`سكّر نص بوكس ${b.id}`,body:"بيسكّر 50%. اللوت 0.01 ما بينقسم.",cmd:`half ${b.id}`})));
-    a.append(btn("BE",()=>ask({title:`ستوب ع الدخول بوكس ${b.id}`,body:"الستوب بينتقل لسعر الدخول.",cmd:`be ${b.id}`})));
-    a.append(btn("✖ البوكس",()=>ask({title:`سكّر بوكس ${b.id} كامل`,body:"الصفقة بتتسكّر والبوكس بينلغى.",cmd:`close ${b.id}`}),"danger"));
-    a.append(btn("SL",()=>{ openEd[b.id]=openEd[b.id]==="sl"?null:"sl"; renderBoxes(); }));
-    a.append(btn("TP",()=>{ openEd[b.id]=openEd[b.id]==="tp"?null:"tp"; renderBoxes(); }));
-    a.append(btn("تريل",()=>{ openEd[b.id]=openEd[b.id]==="trail"?null:"trail"; renderBoxes(); }));
-    a.append(btn("جزء %",()=>{ openEd[b.id]=openEd[b.id]==="part"?null:"part"; renderBoxes(); }));
-  } else {
-    a.classList.add("two");
-    a.append(btn("✖ سكّر البوكس",()=>ask({title:`سكّر بوكس ${b.id}`,body:"البوكس بينلغى (ما في صفقة مفتوحة).",cmd:`close ${b.id}`}),"danger"));
-    a.append(btn("تريل",()=>{ openEd[b.id]=openEd[b.id]==="trail"?null:"trail"; renderBoxes(); }));
-  }
-  d.append(a);
-  if(openEd[b.id]) d.append(editor(b, openEd[b.id]));
-  return d;
-}
-function renderBoxes(){
-  const t=$("totals"); t.textContent="";
-  if(S&&S.totals){ const x=S.totals;
-    [["اليوم",x.day_pnl],["المفتوح",x.open_pnl],["أحسن بوكس",x.best],["أسوأ بوكس",x.worst]].forEach(([k,v])=>{ const d=el("div"); d.append(el("b",sgn(v),money(v)), document.createTextNode(k)); t.append(d); }); }
-  const box=$("boxList");
-  if(box.contains(document.activeElement) && document.activeElement.tagName==="INPUT") return;   // do not wipe a price being typed
-  box.textContent="";
-  const list=S?(S.boxes||[]):[];
-  $("boxCount").textContent=S?`${list.length} مفتوح · أقصى ${S.max_boxes} · خلص اليوم ${(S.totals||{}).boxes_today??"–"}`:"";
-  const c=$("cTrades"); c.hidden=!list.length; c.textContent=list.length;
-  if(!list.length){ box.append(el("p","empty", S?"ما في بوكسات مفتوحة.":"بستنّى حالة البوت…")); return; }
-  list.slice().sort((a,b)=>b.id-a.id).forEach(b=>box.append(boxCard(b)));
-  box.append(el("p","hint","SL/TP: السعر بالدولار. البوت بيرفض شيل الستوب أو حطّه بالجهة الغلط. الستوب والهدف الحاليين مش بالحالة: الرد بيأكد."));
-}
-
-/* ================= 5. settings ================= */
-function setPressed(id, val, pk){
-  [...$(id).children].forEach(x=>{
-    x.setAttribute("aria-pressed", String(x.dataset.v)===String(val)?"true":"false");
-    const p=pend[pk]; x.dataset.pend = p && String(p.v)===String(x.dataset.v) && String(p.v)!==String(val) ? "1" : "0";
-  });
-}
-function clearPend(){ Object.keys(pend).forEach(k=>{ if(Date.now()-pend[k].t>180000) delete pend[k]; }); }
-function apVal(k){ const ap=S&&S.ap; return ap?ap[k]:undefined; }
-function renderSettings(){
-  clearPend();
-  if(!S) return;
-  const on=!!(S.settings&&S.settings.auto_line), b=$("apOn");
-  b.setAttribute("aria-pressed",on?"true":"false"); b.textContent=on?"ON":"OFF";
-  const ap=S.ap;
-  if(ap){
-    const lot=Number(ap.lot), shift=Number(ap.shift??0);
-    setPressed("apLot", [0.01,0.02,0.03,0.05,0.1].includes(lot)?String(lot):"", "lot");
-    [...$("apLot").children].forEach(x=>x.disabled=Number(x.dataset.v)>Number(S.lot_cap)+1e-9);
-    setPressed("apKinds", ap.kinds||"main", "kinds"); setPressed("apWhich", ap.which||"all", "which");
-    setPressed("apGate", ap.gate||"light", "gate"); setPressed("apMode", ap.mode, "mode"); setPressed("apEntry", ap.entry, "entry");
-    setPressed("apShift", String(shift), "shift");
-    const cur=ap.lights||[];
-    if(lightSel===null) [...$("apLights").children].forEach(x=>x.setAttribute("aria-pressed", cur.includes(x.dataset.v)?"true":"false"));
-    $("cLot").textContent="هلأ "+ap.lot+" · سقف البوت "+S.lot_cap;
-    $("cKinds").textContent=(ap.kinds==="all"?"رئيسي + احتياطي":"الرئيسي بس")+" · "+({all:"HOLD + SCALP",hold:"HOLD",scalp:"SCALP"}[ap.which]||ap.which);
-    $("cLights").textContent="هلأ: "+cur.map(x=>NAMES[x]||x).join("، ");
-    $("cGate").textContent="هلأ: "+(ap.gate==="both"?"ضو + ساعة":"ضو بس");
-    $("cMode").textContent="هلأ: "+(ap.mode==="full"?"شمعة كاملة":"رفض");
-    $("cEntry").textContent="هلأ: "+(ap.entry==="touch"?"لمس":"إغلاق برّا");
-    $("cShift").textContent="هلأ: "+shift+"$";
-    $("shiftIn").placeholder=String(shift);
-    const g=gateNow();
-    $("apNow").textContent=`${on?"شغّال":"مطفي"} · لوت ${ap.lot} · ${ap.kinds==="all"?"رئيسي + احتياطي":"رئيسي بس"} · ضو: ${cur.map(x=>NAMES[x]||x).join("، ")} · ${ap.gate==="both"?"ضو + ساعة":"ضو بس"} · ${ap.mode==="full"?"شمعة كاملة":"رفض"} · ${ap.entry==="touch"?"لمس":"إغلاق"} · تقريب ${shift}$ → ${g.v==="go"?"مسموح يفتح هلأ":g.v==="stop"?"ممنوع يفتح هلأ":"ما بعرف (قديم)"}`;
-  } else $("apNow").textContent="الجسر ما بعت إعدادات الأوتوبايلوت (جسر قديم؟).";
-  const c=S.caps||[];
-  $("capD").placeholder=c[0]??""; $("capW").placeholder=c[1]??"";
-  $("cCaps").textContent=`هلأ: يوم ${c[0]}$ · أسبوع ${c[1]}$`;
-  $("capHint").textContent=`الحد هلأ ${c[0]}/${c[1]}$ · السقف من الشارت ${c[2]??"–"}/${c[3]??"–"}$ · بتقدر تنزّل أو ترجّع لحد السقف.`;
-  setPressed("apN", String(S.max_boxes), "boxes"); $("cBoxes").textContent="هلأ: "+S.max_boxes;
-  $("cPaused").textContent="هلأ: "+(S.paused?"موقوف":"شغّال");
-  const s=S.settings||{}, kv=$("eaSettings"); kv.textContent="";
-  [["البوت",S.paused?"موقوف":"شغّال"],["اللوت الافتراضي",S.lot],["سقف اللوت",S.lot_cap],["أقصى بوكسات",S.max_boxes],
-   ["البوكس بالبوت",s.box_mode==="rejection"?"رفض":s.box_mode==="full"?"شمعة كاملة":(s.box_mode??"–")],["دخول لمس",s.touch_entry?"أيوا":"لأ"],
-   ["AUTO LINE",s.auto_line?"ON":"OFF"],["AUTOPILOT (EA)",s.autopilot==null?"–":s.autopilot?"ON":"OFF"],["أقصى خطوط",s.max_lines??"–"],["نسخة الحالة",S.v??"–"]].forEach(([k,v])=>{ const d=el("div",null,k+": "); d.append(el("b",null,String(v))); kv.append(d); });
-  renderGrowth();
-}
-function renderGrowth(){
-  const g=S&&S.gr, b=$("grOn");
-  if(!g){ $("grRef").textContent="البوت ما فيه حماية النمو (بدها v1.51)."; return; }
-  b.setAttribute("aria-pressed", g.on?"true":"false"); b.textContent=g.on?"ON":"OFF";
-  setPressed("grMode", g.m, "grm");
-  $("grPct").placeholder=g.pct; $("grKeep").placeholder=g.k;
-  $("grRef").textContent=`المرجع ${Number(g.ref).toFixed(2)}$ · الهدف +${g.pct}% = ${Number(g.tgt).toFixed(2)}$ · ${g.m==="secure"?`احمي ${g.k}%`:"سكّر الكل"}`;
-  const eq=Number(g.eq||0), span=g.tgt-g.ref, done=span>0?Math.max(0,Math.min(1,(eq-g.ref)/span)):0;
-  $("grBar").style.width=(done*100).toFixed(1)+"%";
-  $("grProg").textContent = g.ph ? `🚀 انلمس الهدف: بستنّى ${g.fw} صفقة تتسكّر، بعدين المرجع بيصير الرصيد الجديد.`
-    : `الإكويتي ${eq.toFixed(2)}$ · الرصيد ${g.bal!=null?Number(g.bal).toFixed(2)+"$":"–"} · ${(done*100).toFixed(0)}% من الطريق · باقي ${Math.max(0,g.tgt-eq).toFixed(2)}$`+(g.on?"":" · (مطفي)");
-  $("grSum").textContent=`${g.on?"ON":"OFF"} · ${(done*100).toFixed(0)}%`;
-}
-
-/* settings handlers: every change shows from -> to and the exact bridge command */
-function chipSet(id, pk, nameOf, cmdOf, title){
-  $(id).onclick=e=>{ const b=e.target.closest("button"); if(!b||b.disabled||!S) return;
-    const v=b.dataset.v, cur=pk==="boxes"?S.max_boxes:apVal(pk);
-    if(String(cur)===String(v)){ toast("هاي القيمة الحالية"); return; }
-    ask({title, body:`من: ${nameOf(cur)}\nإلى: ${nameOf(v)}\nللخطوط الجديدة بس.`, cmd:cmdOf(v), run:async()=>{ if(await send(cmdOf(v))){ pend[pk]={v,t:Date.now()}; renderSettings(); } }});
-  };
-}
-chipSet("apLot","lot", v=>v==null?"–":String(v), v=>`ap lot ${v}`, "لوت الأوتوبايلوت");
-chipSet("apKinds","kinds", v=>v==="all"?"رئيسي + احتياطي":"الرئيسي بس", v=>`ap kinds ${v}`, "أي خطوط");
-chipSet("apWhich","which", v=>({all:"HOLD + SCALP",hold:"HOLD بس",scalp:"SCALP بس"}[v]||v||"–"), v=>`ap which ${v}`, "HOLD / SCALP");
-chipSet("apGate","gate", v=>v==="both"?"ضو + ساعة الانفجار":"ضو بس", v=>`ap gate ${v}`, "البوابة");
-chipSet("apMode","mode", v=>v==="full"?"شمعة كاملة":v==="rejection"?"رفض (ذيل)":"–", v=>`ap mode ${v==="full"?"full":"rej"}`, "شكل البوكس");
-chipSet("apEntry","entry", v=>v==="touch"?"لمس الحافة":v==="close"?"إغلاق M1 برّا":"–", v=>`ap entry ${v}`, "الدخول");
-chipSet("apShift","shift", v=>v==null?"–":v+"$", v=>`ap shift ${v}`, "تقريب الخط");
-chipSet("apN","boxes", v=>v==null?"–":String(v), v=>`boxes ${v}`, "أقصى بوكسات");
-$("shiftSave").onclick=()=>{ const v=clean($("shiftIn").value); if(!isNum(v)||Number(v)>5){ toast("التقريب بين 0 و 5"); return; }
-  ask({title:"تقريب الخط", body:`من: ${apVal("shift")??"–"}$\nإلى: ${v}$`, cmd:`ap shift ${v}`, run:async()=>{ if(await send(`ap shift ${v}`)){ pend.shift={v:String(Number(v)),t:Date.now()}; renderSettings(); } }}); };
-$("apLights").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
-  if(lightSel===null) lightSel=new Set((apVal("lights")||[]));
-  if(lightSel.has(b.dataset.v)) lightSel.delete(b.dataset.v); else lightSel.add(b.dataset.v);
-  [...$("apLights").children].forEach(x=>x.setAttribute("aria-pressed", lightSel.has(x.dataset.v)?"true":"false"));
-  $("apLightsSave").disabled=false; $("apLightsSave").className="primary"; };
-$("apLightsSave").onclick=()=>{ if(!lightSel) return; const on=["red","yellow","green","white"].filter(x=>lightSel.has(x));
-  if(!on.length){ toast("لازم ضو واحد على الأقل"); return; }
-  const cur=(apVal("lights")||[]).map(x=>LNAME[x]||x).join(" ");
-  ask({title:"أضواء الأوتوبايلوت", body:`من: ${cur||"–"}\nإلى: ${on.map(x=>LNAME[x]).join(" ")}`, cmd:`ap lights ${on.join(",")}`,
-    run:async()=>{ await send(`ap lights ${on.join(",")}`); resetLights(); }, cancel:resetLights}); };
-function resetLights(){ lightSel=null; $("apLightsSave").disabled=true; $("apLightsSave").className=""; renderSettings(); }
-$("apOn").onclick=()=>{ if(!S) return; const on=!!(S.settings&&S.settings.auto_line);
-  ask({title: on?"طفّي الأوتوبايلوت":"شغّل الأوتوبايلوت", body: on?"ما رح يفتح خطوط جديدة. الصفقات المفتوحة ما بتنلمس.":"رح يفتح بوكس على كل خط سكانر بيمرق من الفلتر (لوت "+(apVal("lot")??"–")+").",
-    cmd:`auto ${on?"off":"on"}`, strong:!on}); };
-$("sendCaps").onclick=()=>{ const d=clean($("capD").value)||String($("capD").placeholder), w=clean($("capW").value)||String($("capW").placeholder);
-  if(!isNum(d)||!isNum(w)){ toast("اكتب الحدين"); return; }
-  const c=(S&&S.caps)||[], over=(c[2]!=null&&Number(d)>c[2])||(c[3]!=null&&Number(w)>c[3]);
-  ask({title:"حدود الخسارة", body:`من: يوم ${c[0]??"–"}$ · أسبوع ${c[1]??"–"}$\nإلى: يوم ${d}$ · أسبوع ${w}$`, warn: over?"أعلى من سقف الشارت: البوت رح يرفض.":"", cmd:`caps ${d} ${w}`}); };
-$("unlock").onclick=()=>ask({title:"فك قفل الحد", body:"بيشيل ضربة حد اليوم. بعدين لازم «كمّل» عشان يرجع يفتح.", cmd:"unlock", strong:true});
-$("unlockCaps").onclick=()=>{ const d=clean($("capD").value), w=clean($("capW").value);
-  if(!isNum(d)||!isNum(w)){ toast("اكتب الحدين الجداد فوق"); return; }
-  ask({title:"فك القفل بحدود جديدة", body:`حد اليوم ${d}$ · الأسبوع ${w}$ وفك ضربة اليوم.`, cmd:`unlock ${d} ${w}`, strong:true}); };
-$("grOn").onclick=()=>{ const g=S&&S.gr; if(!g) return; ask({title:g.on?"طفّي حماية الربح":"شغّل حماية الربح", body:`الهدف +${g.pct}% · ${g.m==="secure"?"احمي "+g.k+"%":"سكّر الكل"}`, cmd:`grow ${g.on?"off":"on"}`}); };
-$("grReset").onclick=()=>ask({title:"المرجع = الرصيد هلأ", body:"المرجع بيرجع يبلّش من الرصيد الحالي.", cmd:"grow reset"});
-$("grMode").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
-  const cmd = b.dataset.v==="secure" ? `grow mode secure ${clean($("grKeep").value)||$("grKeep").placeholder||"80"}` : "grow mode close";
-  ask({title:"لما يوصل الهدف", body:b.dataset.v==="secure"?"احمي نسبة من ربح كل صفقة رابحة.":"سكّر كل صفقات البوت.", cmd}); };
-$("grPctSave").onclick=()=>{ const v=clean($("grPct").value); if(!isNum(v)||Number(v)<1||Number(v)>1000){ toast("الهدف بين 1 و 1000 %"); return; } ask({title:"هدف النمو", body:`+${v}%`, cmd:`grow pct ${v}`}); };
-$("grKeepSave").onclick=()=>{ const v=clean($("grKeep").value); if(!isNum(v)||Number(v)<10||Number(v)>95){ toast("النسبة بين 10 و 95 %"); return; } ask({title:"نسبة الحماية", body:`${v}%`, cmd:`grow mode secure ${v}`}); };
-
-/* lines / trades handlers */
-function formChips(id,key){ $(id).onclick=e=>{ const b=e.target.closest("button"); if(!b) return; form[key]=b.dataset.v;
-  [...$(id).children].forEach(x=>x.setAttribute("aria-pressed", x===b?"true":"false")); }; }
-formChips("fMode","mode"); formChips("fEntry","entry"); formChips("fLot","lot");
-$("sendLines").onclick=()=>{ const up=clean($("up").value), dn=clean($("dn").value), ok=v=>v===""||isNum(v);
-  if((!up&&!dn)||!ok(up)||!ok(dn)){ toast("اكتب خط أو خطين صح"); return; }
-  const px=[up,dn].filter(Boolean).join(" ");
-  ask({title:"خط يدوي", body:`${px} · ${form.mode==="full"?"شمعة كاملة":"رفض"} · ${form.entry==="touch"?"لمس":"إغلاق برّا"} · لوت ${form.lot}`, cmd:lineCmd(px)}); };
-$("sendBox").onclick=()=>{ const a=clean($("bTop").value), b=clean($("bBot").value);
-  if(!isNum(a)||!isNum(b)||Number(a)<=Number(b)){ toast("فوق لازم يكون أعلى من تحت"); return; }
-  const cmd=`box ${a} ${b} lot ${form.lot} ${form.entry==="touch"?"touch":"close"} gameoff`;
-  ask({title:"بوكس يدوي", body:`${b} – ${a} · لوت ${form.lot}`, cmd}); };
-$("clearLines").onclick=()=>ask({title:"امسح كل الخطوط", body:"كل خطوط البوت المستنية بتنلغى. البوكسات والصفقات المفتوحة ما بتنلمس.", cmd:"line off", strong:true});
-$("allTp").onclick=()=>{ const v=clean($("allUsd").value); if(!isNum(v)){ toast("اكتب الهدف بالدولار"); return; } ask({title:"TP للكل", body:`هدف ${v}$ من الدخول لكل بوكس مفتوح وجاي.`, cmd:`all tp ${v}`}); };
-$("allTrail").onclick=()=>{ const v=clean($("allUsd").value); if(!isNum(v)){ toast("اكتب مسافة التريل بالدولار"); return; } ask({title:"تريل للكل", body:`بيبلّش بعد ربح ${v}$ وبيلحق على بعد ${v}$.`, cmd:`all trail ${v} ${v}`}); };
-$("closeAll").onclick=()=>{ const n=S?(S.boxes||[]).length:"؟", o=S&&S.totals?money(S.totals.open_pnl):"–";
-  ask({title:"⚠️ سكّر الكل", body:`كل صفقات وبوكسات البوت بتتسكّر هلأ.\nبوكسات: ${n} · المفتوح ${o}${usable()?"":" (قديم)"}`, cmd:"close all", strong:true}); };
-$("stopAll").onclick=()=>ask({title:"🛑 وقف كامل", body:"البوت بيوقف، بيسكّر كل صفقة خسرانة، وبيحط ستوب الربحانة على الدخول، وبيلغي كل البوكسات.", cmd:"stop", strong:true});
-document.querySelectorAll("[data-boxno]").forEach(b=>b.onclick=()=>{ const n=$("boxNo").value.trim(); if(!/^\d+$/.test(n)){ toast("اكتب رقم البوكس"); return; }
-  const k=b.dataset.boxno; ask({title:k==="be"?`ستوب ع الدخول بوكس ${n}`:`سكّر بوكس ${n}`, body:k==="be"?"الستوب بينتقل لسعر الدخول.":"الصفقة بتتسكّر والبوكس بينلغى.", cmd:`${k} ${n}`}); });
-document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{ const c=b.dataset.send;
-  if(b.dataset.ask==="resume") ask({title:"كمّل", body:"البوت بيرجع يقبل دخول جديد. بينرفض إذا حد الخسارة مضروب.", cmd:c});
-  else send(c); });
-
-/* ================= render all ================= */
-function renderAll(){ renderBanner(); renderAck(); renderStatus(); renderMarket(); renderLines(); renderLineLog(); renderBoxes(); renderSettings();
-  $("tzNote").textContent="الأوقات بالخطوط والسوق: "+tzLabel()+(S&&Number.isFinite(S.so)?"":" (مفترض، الجسر ما بيبعت فرق التوقيت)")+". الأخبار بتوقيت التلفون."; }
-function renderTick(){ renderBanner(); renderAck(); renderStatus(); renderMarket();
-  if(fresh().lvl!==lnLvl || Date.now()-lnT>30000) renderLines(); }   // ages tick, the distance hides as soon as the data goes old
 
 /* ================= messages ================= */
 function takeState(m){
-  try{ const s=JSON.parse(m.message), t=(m.time||Date.now()/1000)*1000;
-    if(t<stateT) return false;                       // an older message never replaces a newer one
-    S=s; stateT=t;
-    if(prevBid===null || Number(s.bid)!==prevBid){ prevBid=Number(s.bid); bidT=t; }
-    boardFromState(s.b2);
-    trackLines(s,t);
-    return true; }catch(e){ return false; }
+  let j; try{ j=JSON.parse(m.message); }catch(e){ return false; }
+  if(!j || typeof j!=="object") return false;
+  const t=(m.time||Date.now()/1000)*1000;
+  if(j.k==="s3"){ const tt=j.ts||t; if(tt<sT) return false; S=j; sT=tt; return true; }
+  if(j.k==="light"){ const tt=j.ts||t; if(tt<lT) return false; LT=j; lT=tt; return true; }
+  return false;                                  // other boards on the topic (old v2) are ignored
 }
 function onMsg(m, bulk){
   if(!m || m.event!=="message") return;
   if(m.id){ if(seen.has(m.id)) return; seen.add(m.id); }
-  if(m.title==="STATE"){ if(takeState(m) && !bulk) renderAll(); return; }
-  const msg=m.message||"", t=(m.time||0)*1000;
-  if(/ما كتب حالته/.test(msg)) botSilent=Math.max(botSilent||0,t);
-  if(/رجع يكتب حالته/.test(msg)) botBack=Math.max(botBack||0,t);
-  if((m.title||"").includes("📊")){ $("status").textContent=msg; if(!statusCard||t>=statusCard.t) statusCard={text:msg,t}; }
+  const msg=m.message||"", t=(m.time||Date.now()/1000)*1000;
+  if(isSafety(m)) { if(!lastSafety||t>=lastSafety.t) lastSafety={title:m.title,msg,t}; }
   if(lastCmd && !lastCmd.reply && isReply(m) && t>=lastCmd.t-3000 && t<=lastCmd.t+90000)
-    lastCmd.reply={title:m.title, msg, ok:/^(✅|📊)/.test(m.title||"")||m.title==="BOX أوامر"};
+    lastCmd.reply={title:m.title, msg, ok:replyOk(m)};
   addFeedItem(m);
-  if(!bulk) renderAll();
+  if(!bulk){ if(tab!=="log"){ unread++; $("cLog").hidden=false; $("cLog").textContent=String(unread); } renderAll(); }
 }
 async function poll(topic, since, take){
   try{ const r=await fetch(`${NTFY}/${topic}/json?poll=1&since=${since}`); (await r.text()).split("\n").filter(Boolean).forEach(l=>{ try{ take(JSON.parse(l)); }catch(e){} }); }catch(e){}
 }
 async function connect(){
-  await poll(cfg.a, "12h", m=>onMsg(m,true));
-  renderAll();
+  if(TEST){ conn="live"; $("conn").className="pill live"; $("conn").lastChild.textContent="تجربة"; renderAll(); return; }
+  await poll(cfg.a, "12h", m=>onMsg(m,true)); renderAll();
   if(es) es.close();
   es=new EventSource(`${NTFY}/${cfg.a}/sse`);
   es.onopen=()=>{ conn="live"; $("conn").className="pill live"; $("conn").lastChild.textContent="متصل"; renderBanner(); };
   es.onerror=()=>{ conn="err"; $("conn").className="pill warn"; $("conn").lastChild.textContent="بيعيد الاتصال…"; renderBanner(); };
   es.onmessage=e=>{ try{ onMsg(JSON.parse(e.data)); }catch(x){} };
 }
-async function connectV2(){
-  if(!cfg.v) return;
-  const take=m=>{ if(m&&m.event==="message"){ try{ const st=JSON.parse(m.message); if(!lastV2 || (st.ts_utc||"")>=(lastV2.ts_utc||"")) lastV2=st; }catch(e){} } };
+async function connectV(){
+  if(TEST || !cfg.v) return;
+  const take=m=>{ if(m&&m.event==="message") takeState(m); };
   await poll(cfg.v, "2h", take); renderAll();
   if(es2) es2.close();
-  es2=new EventSource(`${NTFY}/${cfg.v}/sse`); es2.onmessage=e=>{ try{ take(JSON.parse(e.data)); }catch(x){ return; } renderMarket(); renderLines(); };
+  es2=new EventSource(`${NTFY}/${cfg.v}/sse`); es2.onmessage=e=>{ try{ if(takeState(JSON.parse(e.data))) renderAll(); }catch(x){} };
 }
-// iOS freezes background pages: when the app comes back, fetch what was missed and reopen the streams.
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && cfg){ renderTick(); connect(); connectV2(); } });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && cfg){ renderAll(); connect(); connectV(); } });
+if(TEST){ window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(obj)}); renderAll(); };
+  window.__alert=(title,msg,ageS)=>{ onMsg({event:"message",id:"t"+Math.random(),time:Date.now()/1000-(ageS||0),title,message:msg}); };
+  window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); }; }
 
-/* ================= tabs ================= */
-const TABS=["status","market","lines","trades","settings"];
+/* ================= tabs + render ================= */
+function renderAll(){ renderBanner(); renderAck(); renderBot(); renderLight(); }
+const TABS=["bot","light","log"];
 function showTab(name){
   tab=name; document.body.dataset.tab=name;
   document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==name);
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===name?"true":"false"));
-  try{ localStorage.setItem("boxtab3", name); }catch(e){}
+  if(name==="log"){ unread=0; $("cLog").hidden=true; }
+  try{ localStorage.setItem("boxtab5", name); }catch(e){}
   window.scrollTo(0,0);
 }
 document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-
 function start(){
   load();
   $("setup").hidden=!!cfg; $("app").hidden=!cfg; $("tabs").hidden=!cfg;
-  if(cfg){ let t="status"; try{ t=localStorage.getItem("boxtab3")||"status"; }catch(e){}
-    showTab(TABS.includes(t)?t:"status"); renderAll(); connect(); connectV2(); }
+  if(cfg){ let t="bot"; try{ t=localStorage.getItem("boxtab5")||"bot"; }catch(e){}
+    showTab(TABS.includes(t)?t:"bot"); renderAll(); connect(); connectV(); }
   else renderBanner();
 }
 $("saveCode").onclick=()=>{
@@ -1543,8 +559,8 @@ $("saveCode").onclick=()=>{
   $("code").value=""; start();
 };
 $("reset").onclick=()=>ask({title:"تغيير الإعداد", body:"الكود بينمسح من التلفون، ولازم تلصقه من جديد.", cmd:"(ما في أمر، بس مسح الإعداد)",
-  run:()=>{ try{ localStorage.removeItem("boxcfg"); }catch(e){} cfg=null; if(es) es.close(); if(es2) es2.close(); conn="off"; S=null; stateT=0; start(); }});
-setInterval(()=>{ if(cfg) renderTick(); },5000);
+  run:()=>{ try{ localStorage.removeItem("boxcfg"); }catch(e){} cfg=null; if(es) es.close(); if(es2) es2.close(); conn="off"; S=null; sT=0; LT=null; lT=0; start(); }});
+setInterval(()=>{ if(cfg) renderAll(); },5000);
 start();
 </script>
 </body>
