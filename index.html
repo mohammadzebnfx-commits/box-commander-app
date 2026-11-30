@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v5 (2026-11-30, S3 install, NOT published): tab "البوت" = the partner's S3 controls (START/STOP/FREEZE/SEARCH/CLEAN/LOT/ZZ/STATUS),
+/* v6 (2026-11-30, TOUCHES, NOT published): v5 + box cards (flips, realised, floating, light at entry, settings in force,
+   actions lot / loss limit / target / stop touch / cancel), touches settings sheet (s3 set), light gate line, account loss today.
+   v5 (2026-11-30, S3 install, NOT published): tab "البوت" = the partner's S3 controls (START/STOP/FREEZE/SEARCH/CLEAN/LOT/ZZ/STATUS),
    tab "الضو" = the new simple light, tab "التنبيهات" = the alert feed. Shell, transport, setup code, freshness banner and confirm sheets from v4.
    No secrets in this file: topics and PIN live in the phone's localStorage. */
 :root{
@@ -143,6 +145,20 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 .sheet .sw{margin-top:10px;font-size:13px;font-weight:700;color:var(--bad);white-space:pre-line}
 .sheet .grid2{margin-top:14px}
 .sheet.strong{border-top:4px solid var(--bad)}
+/* ---------- v6 (TOUCHES 2026-11-30): box card + actions, settings sheet, light gate line, account loss today ---------- */
+.gate{margin-top:10px;padding:8px 10px;border-radius:10px;font-weight:800;font-size:14px;border:1.5px solid var(--line)}
+.gate.ok{color:var(--ok);border-color:var(--ok)}.gate.bad{color:var(--bad);border-color:var(--bad)}.gate.off{color:var(--muted)}
+.bx .cx{margin-top:8px;font-size:12px;font-weight:700;color:var(--warn)}
+.bx .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.bx .acts button{min-height:40px;font-size:13px;font-weight:700;padding:4px}
+.tset{display:flex;flex-direction:column}
+.tset .tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.tset .tr:first-child{border-top:none}
+.tset .tr .nm{font-size:13px;font-weight:700}.tset .tr .nm small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.tset .tr .cv{font:700 14px var(--mono);direction:ltr;text-align:end}
+.tset .tr .ed{grid-column:1 / -1;display:flex;gap:6px}
+.tset .tr .ed input,.tset .tr .ed select{flex:1;min-width:0}
+.tset .tr .ed button{flex:0 0 70px}
 /* ---------- v5 (S3 install 2026-11-30): bot = the partner's S3 controls, light = the simple new light ---------- */
 nav.tabs{grid-template-columns:repeat(3,1fr)!important}
 .rows{display:flex;flex-direction:column}
@@ -231,6 +247,7 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
       <h2>البوت S3 <span class="oldtag">قديم</span></h2>
       <div class="runrow lv"><span class="runbig" id="runBig">–</span><span id="runSub" class="mut" style="font-size:13px"></span></div>
       <div class="rows lv" id="botRows" style="margin-top:8px"></div>
+      <div class="gate off" id="gateLn">بوابة الضو: –</div>
       <div class="pendln" id="pendLn" hidden></div>
       <div class="fault" id="faultBox" hidden></div>
     </section>
@@ -251,6 +268,12 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
       <p class="hint">اللوت للبوكسات الجديدة بس. البوكس المحفوظ بيضل على لوته.</p>
       <h3>درجة الموجة <small class="cur" id="cZz"></small></h3>
       <div class="chips" id="zzChips"><button data-v="4">ZZ4</button><button data-v="8">ZZ8</button><button data-v="16">ZZ16</button></div>
+    </section>
+
+    <section class="card">
+      <h2>اللمسات <small>(كلها طافية = بوت صاحبك زي ما هو)</small></h2>
+      <div class="tset" id="tSet"><p class="empty">بستنّى حالة البوت…</p></div>
+      <p class="hint">كل تغيير بينبعت كأمر <code>s3 set</code> وبيبيّن هون لما توصل حالة جديدة من البوت.</p>
     </section>
 
     <section class="card">
@@ -312,6 +335,7 @@ let lastCmd=null, lastSafety=null;
 const $=id=>document.getElementById(id);
 const ST_AR={ACTIVE:"شغّال",FROZEN:"مجمّد",MANUAL:"يدوي",WAIT_RETURN:"بستنّى يرجع"};
 const DIR_AR={BUY:"شراء",SELL:"بيع",NONE:"ما في"};
+const COLN_AR={white:"⚪ أبيض",green:"🟢 أخضر",yellow:"🟡 أصفر",red:"🔴 أحمر",grey:"⚫ رمادي"};
 const COL_AR={red:"ميت",yellow:"استنى",green:"تداول",white:"انفجار"};
 
 function load(){ try{ cfg=JSON.parse(localStorage.getItem("boxcfg")||"null"); }catch(e){ cfg=null; } }
@@ -437,12 +461,19 @@ function renderBot(){
   if(!bx.length){ L.append(el("p","empty","ما في بوكسات")); return; }
   bx.forEach(b=>{
     const c=el("div","bx "+(b.dir==="BUY"?"buy":b.dir==="SELL"?"sell":"")), hd=el("div","hd");
-    const left=el("div"); left.append(el("span","id","#"+(b.id??"?")+" "), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
+    const left=el("div"); left.append(el("span","id","#"+String(b.id??"?").slice(0,6)+" "), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
     hd.append(left); if(b.pnl!=null) hd.append(el("span","pnl "+(b.pnl>0?"pos":b.pnl<0?"neg":""), money(b.pnl))); c.append(hd);   // the partner's EA reports no profit: pnl is always null -> hidden
     const g=el("div","grid"); const cell=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); g.append(d); };
     cell("الاتجاه", DIR_AR[b.dir]||b.dir||"–"); cell("فوق", px(b.top)); cell("تحت", px(b.bot));
     cell("اللوت", b.lot!=null?Number(b.lot).toFixed(2):"–"); cell("الصفقة", DIR_AR[b.pos]||b.pos||"–"); cell("magic", b.magic!=null?String(b.magic):"–");
-    c.append(g); L.append(c);
+    if(S.tch){ cell("قلبات", String(b.fl||0)); cell("ربح/خسارة محقق", b.rl==null?"–":money(b.rl)); cell("عايم", b.fp==null?"–":money(b.fp));
+      cell("الضو وقت الفتح", COLN_AR[b.lc]||"–"); const e=boxEff(b);
+      cell("حد خسارة البوكس", e.loss?usd(e.loss)+" دولار":"طافي"); cell("الهدف", e.target?usd(e.target)+" دولار · "+(e.mode==="trail"?"تريل":"تسكير"):"طافي"); }
+    c.append(g);
+    if(b.cx){ c.append(el("div","cx","⛔ ملغى: "+b.cx+" · البوت ما عاد يديره، الصفقة (إذا في) بإيدك/بستوبها.")); }
+    else if(b.hold){ c.append(el("div","cx","⏳ الصفقة تسكّرت: عم بستنّى الحارس يقول ليش (ما في رجعة لهلأ)")); }
+    if(S.tch && !b.cx && (b.st==="ACTIVE"||b.st==="FROZEN"||b.st==="WAIT_RETURN")) c.append(boxActs(b));
+    L.append(c);
   });
 }
 $("bStart").onclick=()=>ask({title:"🟢 START", body:"البوت بيشتغل وبيستنّى موجة خامسة W5 جديدة على الدرجة المختارة ("+(S&&S.zz||"؟")+")، وبيفتح صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ.", cmd:"s3 start", strong:true});
@@ -457,6 +488,77 @@ $("lotChips").onclick=e=>{ const b=e.target.closest("button"); if(b) askLot(b.da
 $("lotSave").onclick=()=>askLot(clean($("lotIn").value));
 $("zzChips").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   ask({title:"درجة الموجة", body:`${S&&S.zz||"؟"} ← ZZ${b.dataset.v}\nللإشارات الجديدة بس.`, cmd:`s3 zz ${b.dataset.v}`}); };
+
+/* ================= v6 touches ================= */
+const TKEYS=[ // key, label, help, type
+ ["gate_colours","بوابة الضو","بوكس جديد بس إذا لون الضو من هدول","cols"],
+ ["manual_close","تسكير بإيدك","keep = البوكس بيستنّى يرجع (زي صاحبك) · cancel = البوكس بينلغى","sel:keep,cancel"],
+ ["safety_stop_usd","ستوب أمان","دولار من سعر الفتح، على كل صفقة وبعد كل قلبة (0 = طافي)","num"],
+ ["stop_touch","لمس الستوب","إذا حرّكت الستوب بإيدك: cancel = البوكس بينلغى والصفقة لحالها","sel:ignore,cancel"],
+ ["auto_multi","كل النقاط","بعد الـ60 ثانية بيعمل FREEZE لحاله ليفتح البوكس الجاي","sel:off,on"],
+ ["max_boxes","أكتر عدد بوكسات","",'num'],
+ ["box_loss_usd","حد خسارة البوكس","للبوكسات الجديدة (0 = طافي)","num"],
+ ["limit_stop","ستوب الحد وين","edge = حافة البوكس · entry = سعر الدخول","sel:edge,entry"],
+ ["account_loss_usd","حد خسارة اليوم","كل بوكسات S3 (محقق + عايم)، 0 = طافي","num"],
+ ["target_usd","الهدف","دولار من سعر الفتح (0 = طافي)","num"],
+ ["target_mode","نوع الهدف","close = تيك بروفت · trail = بيقفل 70% وبيلحق","sel:close,trail"],
+ ["trail_keep_pct","التريل بيقفل %","","num"],
+ ["trail_step_usd","خطوة التريل","دولار","num"]];
+const RISKY=new Set(["auto_multi","manual_close","stop_touch","target_mode","limit_stop"]);
+function tval(k,v){ if(k==="gate_colours") return (v&&v.length)?v.map(c=>COLN_AR[c]||c).join(" "):"طافي";
+  if(k==="auto_multi") return v?"on":"off"; return v==null?"–":String(v); }
+function boxEff(b){ const o=b.ov||{}, t=S.tch||{};
+  return {loss: o.box_loss_usd!=null?o.box_loss_usd:(b.bl||0), target: o.target_usd!=null?o.target_usd:t.target_usd,
+          mode: o.target_mode||t.target_mode, stop: o.stop_touch||t.stop_touch}; }
+function sid(b){ return String(b.id||"").slice(0,8); }
+function numOk(v){ return /^\d+(\.\d{1,2})?$/.test(v); }
+function boxActs(b){
+  const a=el("div","acts"), id=sid(b);
+  const bt=(txt,fn,cls)=>{ const x=el("button",cls||null,txt); x.onclick=fn; a.append(x); };
+  bt("💰 لوت",()=>{ const v=(prompt("لوت هالبوكس من الأمر الجاي (0.01 لـ 10)", b.lot!=null?Number(b.lot).toFixed(2):"")||"").trim(); if(!v) return;
+    if(!numOk(v)||Number(v)<0.01||Number(v)>10){ toast("اللوت بين 0.01 و 10"); return; }
+    ask({title:"💰 لوت البوكس #"+id.slice(0,6), body:`${Number(b.lot).toFixed(2)} ← ${Number(v).toFixed(2)}\nبيمشي من الأمر الجاي لهالبوكس بس.`, cmd:`s3 box ${id} lot ${v}`}); });
+  bt("🛑 حد خسارة",()=>{ const v=(prompt("حد خسارة هالبوكس بالدولار (0 = طافي)", String(boxEff(b).loss||0))||"").trim(); if(!v) return;
+    if(!numOk(v)){ toast("رقم بالدولار"); return; }
+    ask({title:"🛑 حد خسارة البوكس #"+id.slice(0,6), body:`لما خسارة البوكس (محقق + عايم) توصل ${v} دولار: البوكس بينلغى، ما في قلبات، والصفقة بتاخد ستوب (${S.tch.limit_stop==="entry"?"سعر الدخول":"حافة البوكس"}).`, cmd:`s3 box ${id} loss ${v}`}); });
+  bt("🎯 هدف",()=>{ const v=(prompt("هدف هالبوكس بالدولار من سعر الفتح (0 = طافي)", String(boxEff(b).target||0))||"").trim(); if(!v) return;
+    if(!numOk(v)){ toast("رقم بالدولار"); return; }
+    ask({title:"🎯 هدف البوكس #"+id.slice(0,6), body:`الهدف ${v} دولار من سعر الفتح (${boxEff(b).mode==="trail"?"تريل":"تسكير"}). لما يتحقق أو يشتغل التريل البوكس بينلغى.`, cmd:`s3 box ${id} target ${v}`}); });
+  bt("✋ لمس الستوب: "+(boxEff(b).stop==="cancel"?"يلغي":"تجاهل"),()=>{ const nv=boxEff(b).stop==="cancel"?"ignore":"cancel";
+    ask({title:"✋ لمس الستوب #"+id.slice(0,6), body: nv==="cancel"?"إذا حرّكت ستوب هالصفقة بإيدك: البوكس بينلغى والصفقة بتكمّل لحالها.":"إذا حرّكت الستوب بإيدك: البوت بيكمّل يدير البوكس.", cmd:`s3 box ${id} stop ${nv}`}); });
+  bt("⛔ إلغاء البوكس",()=>ask({title:"⛔ إلغاء البوكس #"+id.slice(0,6), body:"البوت ما عاد يدير هالبوكس: لا قلبات ولا رجعة.", warn:"⚠️ الصفقة المفتوحة (إذا في) بتضل مفتوحة بـMT5 بستوبها الحالي: سكّرها بإيدك إذا بدك.", cmd:`s3 box ${id} cancel`, strong:true}),"danger");
+  return a;
+}
+function renderTouches(){
+  const gl=$("gateLn"), box=$("tSet");
+  if(!S||!S.tch){ gl.className="gate off"; gl.textContent= S?"بوابة الضو: البوت ما بيبعت اللمسات (نسخة قديمة)":"بوابة الضو: –";
+    box.innerHTML='<p class="empty">'+(S?"البوت ما بيبعت اللمسات":"بستنّى حالة البوت…")+'</p>'; return; }
+  const g=S.gate||{};
+  gl.className="gate "+(!g.on?"off":g.ok?"ok":"bad");
+  gl.textContent= !g.on ? "بوابة الضو: طافية (كل بوكس جديد بيفوت)" : g.ok ? "بوابة الضو: مسموح ("+(COLN_AR[g.col]||g.col)+")" : "بوابة الضو: ممنوع: "+(g.why||"؟");
+  const R=$("botRows"), row=(k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); R.append(d); };
+  const ac=S.acct||{};
+  row("خسارة اليوم (S3)", ac.loss==null?"ما بعرف (الحارس ساكت)":money(ac.loss)+(ac.lim?" من حد "+usd(ac.lim):" · بلا حد"),
+      ac.loss==null?"warn":(ac.lim&&-ac.loss>=ac.lim)?"bad":"");
+  const gd=S.guard||{}; row("الحارس S3_Guard", !gd.fresh?"ساكت / مش شغّال":gd.on?"شغّال (EnableGuard)":"بيقرا بس (EnableGuard=false)", !gd.fresh?"warn":gd.on?"ok":"warn");
+  box.textContent="";
+  TKEYS.forEach(([k,lab,help,ty])=>{
+    const tr=el("div","tr"), nm=el("div","nm",lab); if(help) nm.append(el("small",null,help));
+    tr.append(nm, el("div","cv",tval(k,S.tch[k])));
+    const ed=el("div","ed"); let inp;
+    if(ty==="cols"){ inp=el("select"); [["off","طافي"],["green","🟢 بس"],["green,white","🟢 + ⚪"],["green,white,yellow","🟢 + ⚪ + 🟡"],["white","⚪ بس"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; inp.append(o); }); }
+    else if(ty.startsWith("sel:")){ inp=el("select"); ty.slice(4).split(",").forEach(v=>{ const o=el("option",null,v); o.value=v; inp.append(o); });
+      inp.value= k==="auto_multi" ? (S.tch[k]?"on":"off") : S.tch[k]; }
+    else { inp=el("input"); inp.inputMode="decimal"; inp.placeholder=String(S.tch[k]); }
+    const bt=el("button",null,"ابعت");
+    bt.onclick=()=>{ const v=String(inp.value||"").trim(); if(!v){ toast("حط قيمة"); return; }
+      if(ty==="num" && !numOk(v)){ toast("رقم بس"); return; }
+      ask({title:lab, body:`${tval(k,S.tch[k])} ← ${ty==="cols"?inp.options[inp.selectedIndex].textContent:v}\n${help}`,
+           warn: RISKY.has(k)||(k.endsWith("_usd")&&Number(v)>0&&k!=="trail_step_usd") ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
+           cmd:`s3 set ${k} ${v}`, strong:RISKY.has(k)}); };
+    ed.append(inp, bt); tr.append(ed); box.append(tr);
+  });
+}
 
 /* ================= 2. light ================= */
 function renderLight(){
@@ -534,7 +636,7 @@ if(TEST){ window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now(
   window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); }; }
 
 /* ================= tabs + render ================= */
-function renderAll(){ renderBanner(); renderAck(); renderBot(); renderLight(); }
+function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); }
 const TABS=["bot","light","log"];
 function showTab(name){
   tab=name; document.body.dataset.tab=name;
