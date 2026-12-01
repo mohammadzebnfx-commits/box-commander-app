@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v6 (2026-11-30, TOUCHES, NOT published): v5 + box cards (flips, realised, floating, light at entry, settings in force,
+/* v7 (2026-12-01, NOT published): v6 + the light tab in plain words: red "ممنوع الدخول" banner, the light per horizon
+   (ربع ساعة · نص ساعة · ساعة · 3 ساعات from c15 / c30 / col / c3; grey when missing), "حوالي X دولار (ممكن B)", start chances ربع ساعة · نص ساعة · ساعة (p15 / p30 / p60). Rest = v6.
+   v6 (2026-11-30, TOUCHES, NOT published): v5 + box cards (flips, realised, floating, light at entry, settings in force,
    actions lot / loss limit / target / stop touch / cancel), touches settings sheet (s3 set), light gate line, account loss today.
    v5 (2026-11-30, S3 install, NOT published): tab "البوت" = the partner's S3 controls (START/STOP/FREEZE/SEARCH/CLEAN/LOT/ZZ/STATUS),
    tab "الضو" = the new simple light, tab "التنبيهات" = the alert feed. Shell, transport, setup code, freshness banner and confirm sheets from v4.
@@ -210,6 +212,22 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
 .lnum .rg.n{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .redl{border-color:color-mix(in srgb,var(--bad) 60%,transparent)!important}
 .newsl{border-color:var(--warn)!important}.newsl b{color:var(--warn)}
+/* v7 light: plain banner, per-horizon dots, help line */
+.lban{margin-top:8px;padding:10px 12px;border-radius:12px;font:800 17px var(--sans);text-align:center;border:1.5px solid var(--line)}
+.lban.red{background:var(--bad);color:#fff;border-color:var(--bad);font-size:19px}
+.lban.yellow{color:#b8860b;border-color:#e8b93a}.lban.green{color:var(--ok);border-color:var(--ok)}
+.lban.white{background:#fff;color:#111;border-color:#fff}
+.lhz{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lhz small{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.lhz .row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.lhz .row div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0}
+.hzd{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.hzd.red{background:#d64545}.hzd.yellow{background:#e8b93a}.hzd.green{background:#2fa866}.hzd.white{background:#fff;box-shadow:0 0 8px #fff}
+.hzd.grey,.hzd.closed{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,transparent 4px,transparent 8px)}
+.lpch .row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;margin-top:4px}
+.lpch .row div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.lpch .row span{font-size:12px;color:var(--muted)}
+.lhelp{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
 .lold{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;font-size:13px;text-align:center}
 </style>
 </head>
@@ -287,8 +305,11 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
     <section class="card">
       <h2>الضو <small id="lAge"></small></h2>
       <div class="lbig"><div class="dot grey" id="lDot"></div><div class="w old" id="lWord">–</div></div>
+      <div class="lban" id="lBan" hidden></div>
       <div class="lold" id="lOld" hidden></div>
+      <div class="lhz" id="lHz"><small>الضو حسب الوقت</small><div class="row" id="lHzRow"></div></div>
       <div class="lnum" id="lNums"></div>
+      <div class="lhelp">حوالي = نص المرات الحركة بتكون هالقد أو أكتر</div>
     </section>
   </div>
 
@@ -561,26 +582,41 @@ function renderTouches(){
 }
 
 /* ================= 2. light ================= */
+/* v7 (owner 2026-12-01: plain words). Same numbers as v6: p60 = a move starts within 60 min; x1 / b1 = 1 h P50 / P80
+   ("حوالي X دولار" / "ممكن توصل B دولار (مرة من كل 5 مرات)"; white: P80 is a floor -> "أو أكتر"); x3 = 3 h P50 ("أو أكتر" when nested);
+   red = the same 1 h band. c15 / c30 / c3 = the other horizons' shown colours (older messages have none -> grey). */
+const BAN={red:"🚫 ممنوع الدخول — السوق ميت / عرضي", yellow:"استنى — السوق ضعيف", green:"تداول — السوق قوي", white:"انفجار — حركة كبيرة متوقعة"};
+const HZ=[["c15","ربع ساعة"],["c30","نص ساعة"],["col","ساعة"],["c3","3 ساعات"]];
+const HZOK=new Set(["red","yellow","green","white","grey","closed"]);
+function renderHz(cols){
+  const R=$("lHzRow"); R.textContent="";
+  HZ.forEach(([k,lbl])=>{ const c=(cols&&HZOK.has(cols[k]))?cols[k]:"grey"; const d=el("div"); const dot=el("span","hzd "+c);
+    dot.title=COLN_AR[c]||c; d.append(dot, el("span",null,lbl)); R.append(d); });
+}
 function renderLight(){
-  const dot=$("lDot"), w=$("lWord"), N=$("lNums"), old=$("lOld"); N.textContent="";
-  if(!LT){ dot.className="dot grey"; w.className="w old"; w.textContent="–"; old.hidden=false; old.textContent="ما وصل ضو لسا"; $("lAge").textContent=""; return; }
+  const dot=$("lDot"), w=$("lWord"), N=$("lNums"), old=$("lOld"), ban=$("lBan"); N.textContent=""; ban.hidden=true;
+  if(!LT){ dot.className="dot grey"; w.className="w old"; w.textContent="–"; old.hidden=false; old.textContent="ما وصل ضو لسا"; $("lAge").textContent=""; renderHz(null); return; }
   const age=(Date.now()-lT)/1000, stale=!!LT.stale || age>L_STALE_S;
   $("lAge").textContent="قبل "+ago(age*1000);
-  if(stale){ dot.className="dot grey"; w.className="w old"; w.textContent="قديم"; old.hidden=false;
+  if(stale){ dot.className="dot grey"; w.className="w old"; w.textContent="قديم"; old.hidden=false; renderHz(null);
     old.textContent= LT.stale ? (/^closed/.test(LT.why||"") ? "السوق مسكّر هلأ (استراحة أو ويكند): ما في ضو" : "الضو مش لايف هلأ (MT5 أو الفيد واقف)") : `آخر ضو قبل ${ago(age*1000)}: مش لايف`; return; }
   old.hidden=true; dot.className="dot "+(LT.col||"grey"); w.className="w"; w.textContent=LT.word||COL_AR[LT.col]||"–";
-  /* light contract v2 (lane A of the LIGHT V3 package, the V3 board's wording): p60 = start within 60 min; 1 h side band
-     P50 "نص المرات على الأقل" / P80 "مرة من 5 على الأقل" (white: P80 = "أقل إشي"); 3 h side P50 only ("≥" when nested); red = the same 1 h band. */
-  const box=(cls,lbl,main,sub)=>{ const d=el("div",cls); d.append(el("small",null,lbl), el("b",null,main)); if(sub) d.append(el("span","rg",sub)); N.append(d); };
+  if(BAN[LT.col]){ ban.className="lban "+LT.col; ban.textContent=BAN[LT.col]; ban.hidden=false; }
+  renderHz(LT);
+  const box=(cls,lbl,main,sub)=>{ const d=el("div",cls); if(lbl) d.append(el("small",null,lbl)); d.append(el("b",null,main)); if(sub) d.append(el("span","rg",sub)); N.append(d); };
   const dl=v=>usd(v)+" دولار";   // owner rule: "دولار", never "$"
-  if(LT.p60!=null) box("", "تبدأ حركة خلال ساعة", Math.round(LT.p60*100)+"٪");
-  const band=(cls,lbl,x,b,fl)=>box(cls, lbl, "نص المرات على الأقل "+dl(x), b!=null ? "مرة من 5 على الأقل "+dl(b)+(fl?" (أقل إشي)":"") : "");
-  if(LT.col==="red"){ if(LT.red) band("redl", "الساعة الجاية", LT.red.x, LT.red.b, false); }
+  /* the start chances side by side: p15 / p30 / p60 (older messages have no p15 / p30 -> "—") */
+  if(LT.p60!=null||LT.p30!=null||LT.p15!=null){ const d=el("div","lpch"); d.append(el("small",null,"فرصة تبدأ حركة قوية"));
+    const r=el("div","row"); [["p15","ربع ساعة"],["p30","نص ساعة"],["p60","ساعة"]].forEach(([k,lbl])=>{ const c=el("div");
+      c.append(el("b",null, LT[k]==null||isNaN(LT[k]) ? "—" : Math.round(LT[k]*100)+"٪"), el("span",null,lbl)); r.append(c); });
+    d.append(r); N.append(d); }
+  const far=(b,fl)=> b!=null ? "ممكن توصل "+dl(b)+(fl?" أو أكتر":"")+" (مرة من كل 5 مرات)" : "";
+  if(LT.col==="red"){ if(LT.red) box("redl", "الحركة المتوقعة خلال الساعة الجاية", "حوالي "+dl(LT.red.x), far(LT.red.b,false)); }
   else {
-    if(LT.x1!=null) band("", "الساعة", LT.x1, LT.b1, !!LT.fl1);
-    if(LT.x3!=null) box("", "3 ساعات", "نص المرات على الأقل "+(LT.ge3?"≥ ":"")+dl(LT.x3), "");
+    if(LT.x1!=null) box("", "الحركة المتوقعة خلال ساعة", "حوالي "+dl(LT.x1), far(LT.b1, !!LT.fl1));
+    if(LT.x3!=null) box("", "خلال 3 ساعات", "حوالي "+dl(LT.x3)+(LT.ge3?" أو أكتر":""), "");
   }
-  if(LT.nw1||LT.nw3) box("newsl", "", "خبر: الحركة ممكن تكون أكبر من هيك", "");
+  if(LT.nw1||LT.nw3) box("newsl", "", "في خبر: الحركة ممكن تكون أكبر من هيك", "");
   if(LT.news){ const m=Math.max(0, Math.round(LT.news.min - age/60)); box("newsl", "خبر", "بعد "+m+" دقيقة", LT.news.name||""); }
 }
 
