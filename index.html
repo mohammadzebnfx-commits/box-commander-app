@@ -9,7 +9,11 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v7 (2026-12-01, NOT published): v6 + the light tab in plain words: red "ممنوع الدخول" banner, the light per horizon
+/* v8 (2026-12-01, NOT published): v7 tidied (owner): ACCOUNT card on top of the bot tab (الرصيد = acct.bal, الرصيد الحالي مع الصفقات =
+   acct.eq only when it differs, ربح / خسارة اليوم = acct.pnl (old states: acct.loss, same number), open boxes; "—" when unknown);
+   the boxes get their own tab (البوت · البوكسات · الضو · التنبيهات) with a count badge and an empty state + today's light-gate
+   refusals (gate_blocked.n); custom lot field renamed. Box cards, actions, settings and transport = v7.
+   v7 (2026-12-01, NOT published): v6 + the light tab in plain words: red "ممنوع الدخول" banner, the light per horizon
    (ربع ساعة · نص ساعة · ساعة · 3 ساعات from c15 / c30 / col / c3; grey when missing), "حوالي X دولار (ممكن B)", start chances ربع ساعة · نص ساعة · ساعة (p15 / p30 / p60). Rest = v6.
    v6 (2026-11-30, TOUCHES, NOT published): v5 + box cards (flips, realised, floating, light at entry, settings in force,
    actions lot / loss limit / target / stop touch / cancel), touches settings sheet (s3 set), light gate line, account loss today.
@@ -162,7 +166,18 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 .tset .tr .ed input,.tset .tr .ed select{flex:1;min-width:0}
 .tset .tr .ed button{flex:0 0 70px}
 /* ---------- v5 (S3 install 2026-11-30): bot = the partner's S3 controls, light = the simple new light ---------- */
-nav.tabs{grid-template-columns:repeat(3,1fr)!important}
+nav.tabs{grid-template-columns:repeat(4,1fr)!important}
+/* v8 account card */
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acc div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.acc div.wide{grid-column:1 / -1}
+.acc small{display:block;font-size:12px;color:var(--muted)}
+.acc b{display:block;font:800 19px var(--sans);overflow-wrap:anywhere}
+.acc b .num{font-weight:800}
+.acc .sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.bxempty{text-align:center;padding:18px 6px 8px}
+.bxempty b{display:block;font-size:17px}
+.bxempty span{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
 .rows{display:flex;flex-direction:column}
 .rw{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
 .rw:first-child{border-top:none}
@@ -225,7 +240,7 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
 .hzd.red{background:#d64545}.hzd.yellow{background:#e8b93a}.hzd.green{background:#2fa866}.hzd.white{background:#fff;box-shadow:0 0 8px #fff}
 .hzd.grey,.hzd.closed{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,transparent 4px,transparent 8px)}
 .lpch .row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;margin-top:4px}
-.lpch .row div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.lpch .row div{display:flex;flex-direction:column;align-items:center;min-width:0;background:none;border:none;padding:2px}
 .lpch .row span{font-size:12px;color:var(--muted)}
 .lhelp{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
 .lold{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;font-size:13px;text-align:center}
@@ -262,6 +277,11 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
   <!-- ================= 1. BOT (S3) ================= -->
   <div class="view" data-view="bot">
     <section class="card">
+      <h2>الحساب <span class="oldtag">قديم</span></h2>
+      <div class="acc lv" id="accBox"></div>
+    </section>
+
+    <section class="card">
       <h2>البوت S3 <span class="oldtag">قديم</span></h2>
       <div class="runrow lv"><span class="runbig" id="runBig">–</span><span id="runSub" class="mut" style="font-size:13px"></span></div>
       <div class="rows lv" id="botRows" style="margin-top:8px"></div>
@@ -282,7 +302,7 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
       </div>
       <h3>اللوت <small class="cur" id="cLot"></small></h3>
       <div class="chips" id="lotChips"><button data-v="0.01">0.01</button><button data-v="0.02">0.02</button><button data-v="0.03">0.03</button><button data-v="0.05">0.05</button><button data-v="0.1">0.10</button></div>
-      <div class="edit"><div><label for="lotIn">لوت تاني (0.01 لـ 10)</label><input id="lotIn" inputmode="decimal" placeholder="0.04"></div><button id="lotSave">ابعت</button></div>
+      <div class="edit"><div><label for="lotIn">لوت تاني (اكتب رقم)</label><input id="lotIn" inputmode="decimal" placeholder="مثلاً 0.04"></div><button id="lotSave">ابعت</button></div>
       <p class="hint">اللوت للبوكسات الجديدة بس. البوكس المحفوظ بيضل على لوته.</p>
       <h3>درجة الموجة <small class="cur" id="cZz"></small></h3>
       <div class="chips" id="zzChips"><button data-v="4">ZZ4</button><button data-v="8">ZZ8</button><button data-v="16">ZZ16</button></div>
@@ -293,7 +313,10 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
       <div class="tset" id="tSet"><p class="empty">بستنّى حالة البوت…</p></div>
       <p class="hint">كل تغيير بينبعت كأمر <code>s3 set</code> وبيبيّن هون لما توصل حالة جديدة من البوت.</p>
     </section>
+  </div>
 
+  <!-- ================= 2. BOXES (v8: own tab) ================= -->
+  <div class="view" data-view="boxes" hidden>
     <section class="card">
       <h2>البوكسات <small id="boxCount"></small><span class="oldtag">قديم</span></h2>
       <div id="boxList" class="lv"><p class="empty">بستنّى حالة البوت…</p></div>
@@ -326,6 +349,7 @@ nav.tabs{grid-template-columns:repeat(3,1fr)!important}
 
 <nav class="tabs" id="tabs" role="tablist" hidden>
   <button data-tab="bot" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M17 20v-3"/></svg>البوت<span class="cnt bad" id="cBot" hidden>!</span></button>
+  <button data-tab="boxes" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>البوكسات<span class="cnt" id="cBox" hidden></span></button>
   <button data-tab="light" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>الضو</button>
   <button data-tab="log" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>التنبيهات<span class="cnt" id="cLog" hidden></span></button>
 </nav>
@@ -457,7 +481,9 @@ function renderBot(){
   const f=fresh(), ep=$("eaPill");
   if(!S){ $("runBig").textContent="–"; $("runBig").className="runbig"; $("runSub").textContent="بستنّى حالة البوت…";
     ep.className="pill"; ep.lastChild.textContent="البوت: –"; $("botRows").textContent=""; $("pendLn").hidden=true; $("faultBox").hidden=true;
-    $("boxList").innerHTML='<p class="empty">بستنّى حالة البوت…</p>'; $("boxCount").textContent=""; $("cLot").textContent=""; $("cZz").textContent=""; return; }
+    $("boxList").innerHTML='<p class="empty">بستنّى حالة البوت…</p>'; $("boxCount").textContent=""; $("cLot").textContent=""; $("cZz").textContent="";
+    $("cBox").hidden=true; renderAcct(); return; }
+  renderAcct();
   const on=S.run==="START";
   $("runBig").textContent=on?"🟢 START":"🔴 STOP"; $("runBig").className="runbig "+(on?"on":"off");
   $("runSub").textContent=(S.search?"بدوّر على بوكس جديد":"مش بدوّر")+" · "+hm(sT);
@@ -478,8 +504,12 @@ function renderBot(){
   $("cZz").textContent=S.zz?"هلأ "+S.zz:"";
   [...$("lotChips").children].forEach(b=>b.setAttribute("aria-pressed", S.lot!=null && Math.abs(Number(b.dataset.v)-Number(S.lot))<1e-9 ? "true":"false"));
   [...$("zzChips").children].forEach(b=>b.setAttribute("aria-pressed", S.zz==="ZZ"+b.dataset.v ? "true":"false"));
-  const L=$("boxList"), bx=S.boxes||[]; L.textContent=""; $("boxCount").textContent=bx.length?String(bx.length):"";
-  if(!bx.length){ L.append(el("p","empty","ما في بوكسات")); return; }
+  const L=$("boxList"), bx=Array.isArray(S.boxes)?S.boxes:[], nOpen=openBoxes(); L.textContent="";
+  $("boxCount").textContent=bx.length?(nOpen+" مفتوح"+(bx.length>nOpen?" · "+(bx.length-nOpen)+" ملغى":"")):"";
+  const cb=$("cBox"); cb.hidden=!nOpen; cb.textContent=String(nOpen);
+  if(!nOpen){ const e=el("div","bxempty"); e.append(el("b",null,"ما في بوكس مفتوح هلأ"));
+    const gb=S.gate_blocked; if(gb && gb.n!=null && !isNaN(gb.n)) e.append(el("span",null,"إشارات انرفضت بسبب الضو اليوم: "+Number(gb.n)));
+    L.append(e); }
   bx.forEach(b=>{
     const c=el("div","bx "+(b.dir==="BUY"?"buy":b.dir==="SELL"?"sell":"")), hd=el("div","hd");
     const left=el("div"); left.append(el("span","id","#"+String(b.id??"?").slice(0,6)+" "), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
@@ -496,6 +526,21 @@ function renderBot(){
     if(S.tch && !b.cx && (b.st==="ACTIVE"||b.st==="FROZEN"||b.st==="WAIT_RETURN")) c.append(boxActs(b));
     L.append(c);
   });
+}
+function openBoxes(){ return S&&Array.isArray(S.boxes) ? S.boxes.filter(b=>b&&!b.cx).length : null; }
+function renderAcct(){
+  const A=$("accBox"), ac=(S&&S.acct)||{}; A.textContent="";
+  const okN=v=>v!=null&&v!==""&&!isNaN(v);
+  const dl=(v,sign)=>{ if(!okN(v)) return "—"; const f=document.createDocumentFragment();
+    f.append(el("span","num",(sign&&v>0?"+":"")+Number(v).toFixed(2)), " دولار"); return f; };
+  const cell=(lbl,val,cls,sub)=>{ const d=el("div"); d.append(el("small",null,lbl)); const b=el("b",cls||null); b.append(val); d.append(b); if(sub) d.append(el("span","sub",sub)); A.append(d); };
+  cell("الرصيد", dl(ac.bal));
+  if(okN(ac.bal)&&okN(ac.eq)&&Math.abs(Number(ac.eq)-Number(ac.bal))>=0.005) cell("الرصيد الحالي مع الصفقات", dl(ac.eq));
+  const pnl = ("pnl" in ac) ? ac.pnl : ac.loss;      // old bridge states: acct.loss is the same number (realised + floating)
+  const lim = okN(ac.lim)&&Number(ac.lim)>0 ? "حد خسارة اليوم "+usd(ac.lim)+" دولار" : "";
+  cell("ربح / خسارة اليوم (S3)", dl(pnl,true), okN(pnl)?(pnl>0?"pos":pnl<0?"neg":""):"", lim);
+  const n=openBoxes(); cell("بوكسات مفتوحة", n==null?"—":String(n));
+  if(A.children.length===3) A.lastChild.classList.add("wide");   // no equity cell: keep the grid even
 }
 $("bStart").onclick=()=>ask({title:"🟢 START", body:"البوت بيشتغل وبيستنّى موجة خامسة W5 جديدة على الدرجة المختارة ("+(S&&S.zz||"؟")+")، وبيفتح صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ.", cmd:"s3 start", strong:true});
 $("bStop").onclick=()=>ask({title:"🔴 STOP", body:"البوت بيوقف وما بيدوّر على بوكس جديد.\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة.", cmd:"s3 stop"});
@@ -559,8 +604,7 @@ function renderTouches(){
   gl.textContent= !g.on ? "بوابة الضو: طافية (كل بوكس جديد بيفوت)" : g.ok ? "بوابة الضو: مسموح ("+(COLN_AR[g.col]||g.col)+")" : "بوابة الضو: ممنوع: "+(g.why||"؟");
   const R=$("botRows"), row=(k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); R.append(d); };
   const ac=S.acct||{};
-  row("خسارة اليوم (S3)", ac.loss==null?"ما بعرف (الحارس ساكت)":money(ac.loss)+(ac.lim?" من حد "+usd(ac.lim):" · بلا حد"),
-      ac.loss==null?"warn":(ac.lim&&-ac.loss>=ac.lim)?"bad":"");
+  if(ac.trip && ac.trip===new Date().toISOString().slice(0,10)) row("حد خسارة اليوم", "وصل الحد: البوت وقف", "bad");
   const gd=S.guard||{}; row("الحارس S3_Guard", !gd.fresh?"ساكت / مش شغّال":gd.on?"شغّال (EnableGuard)":"بيقرا بس (EnableGuard=false)", !gd.fresh?"warn":gd.on?"ok":"warn");
   box.textContent="";
   TKEYS.forEach(([k,lab,help,ty])=>{
@@ -673,7 +717,7 @@ if(TEST){ window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now(
 
 /* ================= tabs + render ================= */
 function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); }
-const TABS=["bot","light","log"];
+const TABS=["bot","boxes","light","log"];
 function showTab(name){
   tab=name; document.body.dataset.tab=name;
   document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==name);
