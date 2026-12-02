@@ -9,7 +9,10 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v8 (2026-12-01, NOT published): v7 tidied (owner): ACCOUNT card on top of the bot tab (الرصيد = acct.bal, الرصيد الحالي مع الصفقات =
+/* v9 (2026-12-02, NOT published): v8 + tab "الدرجة" = the box grade board from the shadow recorder (state topic, {"k":"grade"}):
+   letter A+..E, the clean mark, expected distance, the 30-s / minute-2 / minute-5 stay signs (a HOLD reading: the bot is in from the alert) with the trade side, minute 20, take level.
+   Read-only: the tab sends no command. Everything else = v8.
+   v8 (2026-12-01, NOT published): v7 tidied (owner): ACCOUNT card on top of the bot tab (الرصيد = acct.bal, الرصيد الحالي مع الصفقات =
    acct.eq only when it differs, ربح / خسارة اليوم = acct.pnl (old states: acct.loss, same number), open boxes; "—" when unknown);
    the boxes get their own tab (البوت · البوكسات · الضو · التنبيهات) with a count badge and an empty state + today's light-gate
    refusals (gate_blocked.n); custom lot field renamed. Box cards, actions, settings and transport = v7.
@@ -166,7 +169,41 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 .tset .tr .ed input,.tset .tr .ed select{flex:1;min-width:0}
 .tset .tr .ed button{flex:0 0 70px}
 /* ---------- v5 (S3 install 2026-11-30): bot = the partner's S3 controls, light = the simple new light ---------- */
-nav.tabs{grid-template-columns:repeat(4,1fr)!important}
+nav.tabs{grid-template-columns:repeat(5,1fr)!important}
+/* v9 box grade */
+:root{--gA:var(--ok);--gB:color-mix(in srgb,var(--ok) 55%,var(--gold));--gC:var(--gold);--gD:var(--warn);--gE:var(--muted)}
+.gnote{padding:8px 10px;border-radius:10px;font-weight:700;font-size:13px;text-align:center;border:1.5px solid var(--warn);color:var(--warn);margin-bottom:8px}
+.gnote.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.gr{margin-top:9px;border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:6px}
+.gtop{display:flex;align-items:center;gap:10px}
+.lt{flex:0 0 auto;min-width:54px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 6px;
+  font:900 22px var(--sans);direction:ltr;border:2px solid currentColor;color:var(--gE)}
+.lt.Ap,.lt.A{color:var(--gA)}.lt.B{color:var(--gB)}.lt.C{color:var(--gC)}.lt.D{color:var(--gD)}.lt.E{color:var(--gE)}
+.lt.Ap{background:color-mix(in srgb,var(--gA) 16%,transparent)}
+.lt i{font-style:normal;font-size:16px}
+.lt.sm{min-width:44px;height:30px;font-size:16px;border-width:1.5px;border-radius:9px}.lt.sm i{font-size:12px}
+.gwhat{min-width:0}.gwhat b{display:block;font-size:14px}.gwhat>span{display:block;font-size:12px;color:var(--muted)}
+.gwhat b .num,.gtake .num{font-family:inherit;font-weight:inherit}
+.gexp{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.gtl{display:flex;flex-direction:column;gap:4px}
+.gtl div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card)}
+.gtl div span{color:var(--muted);white-space:nowrap}
+.gtl div b{font-weight:700;text-align:start;min-width:0}
+.gtl .yes{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.gtl .yes b{color:var(--ok)}
+.gtl .no b{color:var(--warn)}
+.gtl .wait b{color:var(--muted);font-weight:400}
+.gtl .in{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.gtake{font-size:12.5px;font-weight:700;color:var(--info)}
+details.gold{border:1px solid var(--line);border-radius:12px;background:var(--card2);margin-top:8px;padding:0 10px}
+details.gold summary{list-style:none;display:flex;align-items:center;gap:9px;padding:8px 0;cursor:pointer;min-height:44px}
+details.gold summary::-webkit-details-marker{display:none}
+details.gold summary .tm{font:700 13px var(--mono);direction:ltr}
+details.gold summary .sm2{font-size:12.5px;color:var(--muted);min-width:0;flex:1}
+details.gold summary .sm2.ok{color:var(--ok);font-weight:700}
+details.gold[open]{padding-bottom:10px}
+details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;background:none}
+.gleg{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center;font-size:12.5px}
+.gfoot{font-size:11.5px;color:var(--muted);margin:10px 0 0}
 /* v8 account card */
 .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acc div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
@@ -323,6 +360,32 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important}
     </section>
   </div>
 
+  <!-- ================= v9: BOX GRADE (read-only) ================= -->
+  <div class="view" data-view="grade" hidden>
+    <section class="card">
+      <h2>درجة البوكس <small id="gAge"></small></h2>
+      <div class="gnote" id="gNote" hidden></div>
+      <div id="gNow"><p class="empty">بستنّى أول درجة…</p></div>
+    </section>
+    <section class="card" id="gOldCard" hidden>
+      <h2>البوكسات اللي قبله <small>اكبس على البوكس للتفاصيل</small></h2>
+      <div id="gOld"></div>
+    </section>
+    <section class="card">
+      <h2>شو يعني</h2>
+      <div class="gleg">
+        <div class="lt sm Ap">A+</div><div>سوق سريع كتير هلأ ومن ساعة، وضو أبيض أو أخضر: حوالي 20 دولار، 9 من 10 بيوصلوا 10 دولار</div>
+        <div class="lt sm A">A</div><div>حوالي 15 دولار، 7 من 10 بيوصلوا 10 دولار</div>
+        <div class="lt sm B">B</div><div>حوالي 10 دولار، 5 من 10 بيوصلوا 10 دولار</div>
+        <div class="lt sm C">C</div><div>حوالي 8 دولار، 3 من 10 بيوصلوا 10 دولار</div>
+        <div class="lt sm D">D</div><div>حوالي 6 دولار، 1 من 10 بيوصل 10 دولار</div>
+        <div class="lt sm E">E</div><div>حوالي 3 دولار، نادر يوصل 10 دولار</div>
+        <div class="lt sm A"><i>✔</i></div><div>بوكس نضيف: نفس المسافة بقلبات أقل</div>
+      </div>
+      <p class="gfoot">المسافة = أبعد نقطة برا البوكس لحد الدقيقة 20. البوت بيكون داخل من أول التنبيه. «ثابت» = بالدقيقة 5 البوكس قلب مرتين بالكتير والسعر بعد 3 دولار: يعني البوكس ماسك ومش عم يقلّب. القلبات محسوبة على تسكير شمعة الـ5 ثواني زي البوت. الأرقام من بحث على أشهر 7-2025 لـ 11-2026 (الأقل من الفترتين). اللايف لسا أيام قليلة. هاي قراءة بس، مش أمر للبوت.</p>
+    </section>
+  </div>
+
   <!-- ================= 2. LIGHT ================= -->
   <div class="view" data-view="light" hidden>
     <section class="card">
@@ -350,6 +413,7 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important}
 <nav class="tabs" id="tabs" role="tablist" hidden>
   <button data-tab="bot" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M17 20v-3"/></svg>البوت<span class="cnt bad" id="cBot" hidden>!</span></button>
   <button data-tab="boxes" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>البوكسات<span class="cnt" id="cBox" hidden></span></button>
+  <button data-tab="grade" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg>الدرجة<span class="cnt" id="cGr" hidden style="direction:ltr"></span></button>
   <button data-tab="light" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>الضو</button>
   <button data-tab="log" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>التنبيهات<span class="cnt" id="cLog" hidden></span></button>
 </nav>
@@ -376,6 +440,9 @@ const L_STALE_S = 1200;    // the light: on change + a 15-min heartbeat; > 20 mi
 let cfg=null, es=null, es2=null, conn="off", tab="bot", seen=new Set(), feedN=0, unread=0;
 let S=null, sT=0;          // last s3 state + its time (ms)
 let LT=null, lT=0;         // last light state + its time (ms)
+let GR=null, gT=0;         // v9: last box-grade board + its time (ms)
+const G_STALE_S = 720;     // the grade sender publishes on change + a 5-min heartbeat; > 12 min = old
+const gOpen=new Set();     // older boxes the user opened (kept across the 5-s re-render)
 let lastCmd=null, lastSafety=null;
 const $=id=>document.getElementById(id);
 const ST_AR={ACTIVE:"شغّال",FROZEN:"مجمّد",MANUAL:"يدوي",WAIT_RETURN:"بستنّى يرجع"};
@@ -664,12 +731,80 @@ function renderLight(){
   if(LT.news){ const m=Math.max(0, Math.round(LT.news.min - age/60)); box("newsl", "خبر", "بعد "+m+" دقيقة", LT.news.name||""); }
 }
 
+/* ================= v9: box grade (read-only board from the shadow recorder) ================= */
+const LCLS={"A+":"Ap",A:"A",B:"B",C:"C",D:"D",E:"E"};
+const LCOL={white:"أبيض",green:"أخضر",yellow:"أصفر",red:"أحمر"};
+function flw(n){ n=Number(n)||0; return n===0?"بدون قلبات":n===1?"قلبة وحدة":n===2?"قلبتين":n<=10?n+" قلبات":n+" قلبة"; }
+function d1(v){ return v==null||isNaN(v) ? "–" : Number(v).toFixed(1); }
+function hms(ms){ const d=new Date(ms); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+function gChip(b, small){ const L=b.L||"–", c=el("div","lt "+(small?"sm ":"")+(LCLS[L]||"E"), L); if(b.ck) c.append(el("i",null,"✔")); return c; }
+function gKey(b){ return b.t+"|"+b.top+"|"+b.bot; }
+function gSum(b, age){
+  if(b.d) return {t:"أبعد مسافة "+d1(b.d[0])+" دولار · "+flw(b.d[1]), ok:false};
+  if(b.c) return b.c[2] ? {t:"ثابت بالدقيقة 5 · "+d1(b.c[0])+" دولار", ok:age<=900} : {t:"مش ثابت · "+flw(b.c[1]), ok:false};
+  if(b.b) return b.b[2] ? {t:"ثابت بدري · "+d1(b.b[0])+" دولار", ok:true} : {t:"دقيقة 2: "+flw(b.b[1])+" · "+d1(b.b[0])+" دولار", ok:false};
+  return {t:"جديد", ok:false};
+}
+function gBody(b, now){
+  const age=(now-b.t)/1000, L=b.L||"–", c=el("div","bx "+(b.sd==="B"?"buy":b.sd==="S"?"sell":"")), hd=el("div","hd");
+  const left=el("div"); left.append(el("span","id num",hms(b.t)+" "), el("span","st "+(age<=1200?"ACTIVE":""), age<=1200?"شغّال":"خلص"));
+  hd.append(left, el("span","mut","قبل "+ago(now-b.t))); c.append(hd);
+  const g=el("div","grid"); const cell=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); g.append(d); };
+  cell("أول اتجاه", b.sd==="B"?"شراء":b.sd==="S"?"بيع":"–"); cell("فوق", px(b.top)); cell("تحت", px(b.bot)); c.append(g);
+  const gr=el("div","gr"), top=el("div","gtop"), what=el("div","gwhat");
+  const ttl=el("b",null,"درجة البوكس "); ttl.append(el("span","num",L+(b.ck?" ✔":"")));
+  const sub=["سرعة "+(b.u==null?"–":Number(b.u).toFixed(2))]; if(b.st) sub.push("السوق سريع من ساعة");
+  sub.push(LCOL[b.lc] ? "الضو "+LCOL[b.lc] : "ما في قراءة ضو"); if(b.sz!=null) sub.push("حجم الضو "+usd(b.sz)+" دولار"); if(b.zz) sub.push(String(b.zz));
+  what.append(ttl, el("span",null,sub.join(" · "))); top.append(gChip(b,false), what); gr.append(top);
+  const n10=b.p10==null?null:Math.floor(b.p10/10);
+  gr.append(el("div","gexp","متوقع حوالي "+(b.ex==null?"–":usd(b.ex))+" دولار لحد الدقيقة 20"+(n10==null?"":n10<1?" · نادر يوصل 10 دولار":" · "+n10+" من 10 "+(n10===1?"بيوصل":"بيوصلوا")+" 10 دولار")+(b.ck?" · ✔ قلبات أقل":"")));
+  const tl=el("div","gtl"); const row=(k,v,cls)=>{ const d=el("div",cls||null); d.append(el("span",null,k), el("b",null,v)); tl.append(d); };
+  const side=p=>p===1?"شراء":p===-1?"بيع":"", open=age<=900, lostAt5=b.c&&!b.c[2];
+  const trd=(arr)=>{ const s=side(arr[3]); return s ? " · صفقة البوت: "+s : ""; };   // the bot is in from the alert: this is a HOLD reading, never an entry
+  if(b.a) row("30 ثانية", b.a[1] ? "بداية سريعة: "+d1(b.a[0])+" دولار برا البوكس" : d1(b.a[0])+" دولار برا البوكس", b.a[1]?"yes":null);
+  else row("30 ثانية", age<90?"بستنّى…":"–", "wait");
+  if(b.b){ if(b.b[2]) row("دقيقة 2", "ثابت بدري: "+flw(b.b[1])+" · "+d1(b.b[0])+" دولار"+(lostAt5||b.c?"":trd(b.b)), "yes"+(open&&!b.c?" in":""));
+    else row("دقيقة 2", "مش ثابت: "+flw(b.b[1])+" · "+d1(b.b[0])+" دولار", "no"); }
+  else row("دقيقة 2", age<180?"بستنّى…":"–", "wait");
+  if(b.c){ if(b.c[2]) row("دقيقة 5", "ثابت، البوكس ماسك: "+flw(b.c[1])+" · "+d1(b.c[0])+" دولار"+trd(b.c), "yes"+(open?" in":""));
+    else row("دقيقة 5", "مش ثابت: "+flw(b.c[1])+" · "+d1(b.c[0])+" دولار · البوكس عم يقلّب", "no"); }
+  else row("دقيقة 5", age<360?"بستنّى علامة ثابت (قلبتين بالكتير و3 دولار)":"–", "wait");
+  if(b.d) row("دقيقة 20", "أبعد مسافة "+d1(b.d[0])+" دولار · "+flw(b.d[1])+(b.d[2]&&b.d[3]!=null?" · وصل 10 دولار بالدقيقة "+usd(b.d[3]):""), b.d[2]?"yes":null);
+  else row("دقيقة 20", age<1260?"بستنّى…":"–", "wait");
+  gr.append(tl);
+  if(b.tk!=null){ const tk=el("div","gtake","خُد عند حوالي "+usd(b.tk)+" دولار (حد درجة "); tk.append(el("span","num",L), ")"); gr.append(tk); }
+  c.append(gr); return c;
+}
+function renderGrade(){
+  const now=Date.now(), N=$("gNow"), O=$("gOld"), note=$("gNote"), cg=$("cGr");
+  if(!GR || !Array.isArray(GR.bx)){ N.innerHTML='<p class="empty">بستنّى أول درجة…</p>'; $("gOldCard").hidden=true; note.hidden=true; $("gAge").textContent=""; cg.hidden=true; return; }
+  const age=(now-gT)/1000, rec=GR.rec||{}, ts=GR.ts||gT;
+  $("gAge").textContent="آخر تحديث "+hm(gT)+" · قبل "+ago(now-gT);
+  let nt="", bad=false;
+  if(age>G_STALE_S){ nt="قديم: ما وصل تحديث للدرجة من "+ago(now-gT)+". المسجّل أو المرسِل واقف على الماك."; bad=true; }
+  else if(rec.p!=null && ts-rec.p>90000) nt="المسجّل واقف على الماك: الدرجات ما عم تتحدّث.";
+  else if(rec.tk!=null && ts-rec.tk>300000) nt="ما في أسعار جديدة (السوق مسكّر أو MT5 واقف).";
+  note.hidden=!nt; note.textContent=nt; note.className="gnote"+(bad?" bad":"");
+  const bx=GR.bx; N.textContent=""; O.textContent="";
+  if(!bx.length){ N.innerHTML='<p class="empty">ما في بوكسات بآخر 6 ساعات.</p>'; $("gOldCard").hidden=true; cg.hidden=true; return; }
+  N.append(gBody(bx[0], now));
+  const b0=bx[0], newTop=!bad && (now-b0.t)<=1200000 && (b0.L==="A+"||b0.L==="A"||b0.L==="B");
+  cg.hidden=!newTop; cg.textContent=newTop?b0.L+(b0.ck?"✔":""):"";
+  $("gOldCard").hidden=bx.length<2;
+  bx.slice(1).forEach(b=>{
+    const d=document.createElement("details"); d.className="gold"; const k=gKey(b); d.open=gOpen.has(k);
+    d.addEventListener("toggle",()=>{ if(d.open) gOpen.add(k); else gOpen.delete(k); });
+    const s=document.createElement("summary"), sm=gSum(b,(now-b.t)/1000);
+    s.append(gChip(b,true), el("span","tm",hm(b.t)), el("span","sm2"+(sm.ok?" ok":""),sm.t)); d.append(s, gBody(b, now)); O.append(d);
+  });
+}
+
 /* ================= feed ================= */
 function addFeedItem(m){
   const ul=$("feed"); if(!feedN) ul.textContent=""; feedN++;
   const t=new Date((m.time||Date.now()/1000)*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   const li=el("li"); li.append(el("b",null,(m.title||"BOX")+" "), el("time",null,t), el("br"), document.createTextNode(m.message||""));
-  ul.prepend(li); while(ul.children.length>60) ul.lastChild.remove();
+  ul.prepend(li); while(ul.children.length>120) ul.lastChild.remove();
 }
 
 /* ================= messages ================= */
@@ -679,6 +814,7 @@ function takeState(m){
   const t=(m.time||Date.now()/1000)*1000;
   if(j.k==="s3"){ const tt=j.ts||t; if(tt<sT) return false; S=j; sT=tt; return true; }
   if(j.k==="light"){ const tt=j.ts||t; if(tt<lT) return false; LT=j; lT=tt; return true; }
+  if(j.k==="grade"){ const tt=j.ts||t; if(tt<gT) return false; GR=j; gT=tt; return true; }
   return false;                                  // other boards on the topic (old v2) are ignored
 }
 function onMsg(m, bulk){
@@ -696,7 +832,7 @@ async function poll(topic, since, take){
 }
 async function connect(){
   if(TEST){ conn="live"; $("conn").className="pill live"; $("conn").lastChild.textContent="تجربة"; renderAll(); return; }
-  await poll(cfg.a, "12h", m=>onMsg(m,true)); renderAll();
+  await poll(cfg.a, Math.max(Math.floor(Date.now()/1000)-72*3600, 1796080800), m=>onMsg(m,true)); renderAll();
   if(es) es.close();
   es=new EventSource(`${NTFY}/${cfg.a}/sse`);
   es.onopen=()=>{ conn="live"; $("conn").className="pill live"; $("conn").lastChild.textContent="متصل"; renderBanner(); };
@@ -716,8 +852,8 @@ if(TEST){ window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now(
   window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); }; }
 
 /* ================= tabs + render ================= */
-function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); }
-const TABS=["bot","boxes","light","log"];
+function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); renderGrade(); }
+const TABS=["bot","boxes","grade","light","log"];
 function showTab(name){
   tab=name; document.body.dataset.tab=name;
   document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==name);
@@ -741,7 +877,7 @@ $("saveCode").onclick=()=>{
   $("code").value=""; start();
 };
 $("reset").onclick=()=>ask({title:"تغيير الإعداد", body:"الكود بينمسح من التلفون، ولازم تلصقه من جديد.", cmd:"(ما في أمر، بس مسح الإعداد)",
-  run:()=>{ try{ localStorage.removeItem("boxcfg"); }catch(e){} cfg=null; if(es) es.close(); if(es2) es2.close(); conn="off"; S=null; sT=0; LT=null; lT=0; start(); }});
+  run:()=>{ try{ localStorage.removeItem("boxcfg"); }catch(e){} cfg=null; if(es) es.close(); if(es2) es2.close(); conn="off"; S=null; sT=0; LT=null; lT=0; GR=null; gT=0; start(); }});
 setInterval(()=>{ if(cfg) renderAll(); },5000);
 start();
 </script>
