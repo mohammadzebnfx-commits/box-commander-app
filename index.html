@@ -9,7 +9,12 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v9 (2026-12-02, NOT published): v8 + tab "الدرجة" = the box grade board from the shadow recorder (state topic, {"k":"grade"}):
+/* v10 (2026-12-04, GRADE GATE, NOT published): v9 + the bot settings in four cards (مين بيفتح · الحماية · الهدف والتريل · البوكسات),
+   letters A+..E and "✔ بس" for new boxes (s3 set gate_letters / gate_check / gate_entry), choices kept while editing, old bridge =
+   letter controls disabled with a plain line; box card shows the letter at entry. Everything else = v9.
+   v10 phase 2 (2026-12-04, NOT published): per-colour rules editable (collapsed «قاعدة خاصة لكل لون»), 💪 choice shown LOCKED
+   («💪 لسا مش جاهزة») until the bot says sr = 1, one send for the card (gate_entry with rules / strong), «💪 N من 10» when b.sg exists.
+   v9 (2026-12-02, NOT published): v8 + tab "الدرجة" = the box grade board from the shadow recorder (state topic, {"k":"grade"}):
    letter A+..E, the clean mark, expected distance, the 30-s / minute-2 / minute-5 stay signs (a HOLD reading: the bot is in from the alert) with the trade side, minute 20, take level.
    Read-only: the tab sends no command. Everything else = v8.
    v8 (2026-12-01, NOT published): v7 tidied (owner): ACCOUNT card on top of the bot tab (الرصيد = acct.bal, الرصيد الحالي مع الصفقات =
@@ -160,6 +165,48 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 .bx .cx{margin-top:8px;font-size:12px;font-weight:700;color:var(--warn)}
 .bx .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .bx .acts button{min-height:40px;font-size:13px;font-weight:700;padding:4px}
+/* v10 settings cards */
+.srow{padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:none;padding-top:2px}
+.srow .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.srow .nm{font-size:13.5px;font-weight:700;min-width:0}.srow .nm small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:1px}
+.srow .cv{font:700 13px var(--sans);unicode-bidi:plaintext;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.srow .ctl2{margin-top:7px}
+.srow.chg .nm{color:var(--warn)}
+.srow.chg .cv{text-decoration:line-through}
+.srow .pend{font-size:11.5px;color:var(--warn);margin-top:4px}
+.srow input{font-size:16px;min-height:42px;padding:8px}
+.chips.ltr6 button{direction:ltr;font:800 15px var(--sans);min-width:44px}
+.chips.cols button{min-width:64px}
+.chips.seg button{min-width:72px}
+.sdis{font-size:12.5px;font-weight:700;color:var(--warn);margin-top:6px}
+.ssum{margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--card2);border:1.5px solid var(--line);font-weight:800;font-size:14px;line-height:1.5}
+.ssum.chg{border-color:var(--warn)}
+.ssum small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.sinfo{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.sinfo b{color:var(--fg)}
+.swarn{font-size:13px;font-weight:700;color:var(--bad);margin-top:8px}
+.sfoot{display:flex;gap:8px;margin-top:12px;align-items:center}
+.sfoot .primary{flex:1;font-size:15px}
+.sfoot .linkbtn{flex:0 0 auto;padding:0 10px}
+.sheet .sc code{white-space:pre-wrap;word-break:break-all;max-width:100%}
+/* v10 phase 2: per-colour rules + 💪 */
+details.rules{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);padding:0 10px}
+details.rules.chg{border-color:var(--warn)}
+details.rules summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-weight:800;font-size:13.5px}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules summary::before{content:"▸";color:var(--muted);font-size:12px}
+details.rules[open] summary::before{content:"▾"}
+details.rules summary small{font-weight:400;color:var(--muted);font-size:12px}
+details.rules[open]{padding-bottom:10px}
+.crow{padding:9px 0;border-top:1px solid var(--line)}
+.crow .nm{font-weight:800;font-size:13.5px;margin-bottom:6px}
+.crow.chg .nm{color:var(--warn)}
+.crow .cbody{margin-top:8px;display:grid;gap:6px}
+.crow .cl{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sgc{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--gold);color:var(--gold);font-weight:800;font-size:14px}
+.sgc small{font-weight:400;color:var(--muted);font-size:12px}
+.sgs{font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap}
 .tset{display:flex;flex-direction:column}
 .tset .tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
 .tset .tr:first-child{border-top:none}
@@ -213,6 +260,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .acc b .num{font-weight:800}
 .acc .sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .bxempty{text-align:center;padding:18px 6px 8px}
+.bxmore{text-align:center;padding:10px 6px;font-size:13px;color:var(--muted)}
 .bxempty b{display:block;font-size:17px}
 .bxempty span{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
 .rows{display:flex;flex-direction:column}
@@ -323,6 +371,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
       <div class="runrow lv"><span class="runbig" id="runBig">–</span><span id="runSub" class="mut" style="font-size:13px"></span></div>
       <div class="rows lv" id="botRows" style="margin-top:8px"></div>
       <div class="gate off" id="gateLn">بوابة الضو: –</div>
+      <div class="gate off" id="gradeLn" hidden>بوابة الدرجة: –</div>
       <div class="pendln" id="pendLn" hidden></div>
       <div class="fault" id="faultBox" hidden></div>
     </section>
@@ -345,11 +394,8 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
       <div class="chips" id="zzChips"><button data-v="4">ZZ4</button><button data-v="8">ZZ8</button><button data-v="16">ZZ16</button></div>
     </section>
 
-    <section class="card">
-      <h2>اللمسات <small>(كلها طافية = بوت صاحبك زي ما هو)</small></h2>
-      <div class="tset" id="tSet"><p class="empty">بستنّى حالة البوت…</p></div>
-      <p class="hint">كل تغيير بينبعت كأمر <code>s3 set</code> وبيبيّن هون لما توصل حالة جديدة من البوت.</p>
-    </section>
+    <div id="setCards"><section class="card"><h2>الإعدادات</h2><p class="empty" id="setWait">بستنّى حالة البوت…</p></section></div>
+    <p class="hint" style="margin:0 4px">كل تغيير بينبعت كأمر <code>s3 set</code> وبيبيّن هون لما توصل حالة جديدة من البوت. كلها طافية = بوت صاحبك زي ما هو.</p>
   </div>
 
   <!-- ================= 2. BOXES (v8: own tab) ================= -->
@@ -439,6 +485,7 @@ const L_STALE_S = 1200;    // the light: on change + a 15-min heartbeat; > 20 mi
 
 let cfg=null, es=null, es2=null, conn="off", tab="bot", seen=new Set(), feedN=0, unread=0;
 let S=null, sT=0;          // last s3 state + its time (ms)
+let XS={};                 // stage sets by sid: {n, p:{i:boxes}, t} = the older ended boxes the main state left out
 let LT=null, lT=0;         // last light state + its time (ms)
 let GR=null, gT=0;         // v9: last box-grade board + its time (ms)
 const G_STALE_S = 720;     // the grade sender publishes on change + a 5-min heartbeat; > 12 min = old
@@ -475,7 +522,7 @@ function renderBanner(){
   $("cBot").hidden=!(f.lvl==="stale" || (S&&S.fault));
   if(f.lvl==="none"){
     t.textContent = conn==="live" ? "⏳ متصل، بس ما وصلت ولا حالة من بوت S3" : "⏳ عم بتصل بـ ntfy…";
-    d.textContent = "ولا رقم بينعرض لحد ما توصل حالة. إذا طوّلت: الجسر الجديد مش شغّال، أو حصة ntfy اليومية خلصت (بترجع 00:00 UTC، بعد "+ago(untilUtcMidnight())+").";
+    d.textContent = "ولا رقم بينعرض لحد ما توصل حالة من الجسر. إذا طوّلت، الأسباب الممكنة: الجسر واقف أو رسالة الحالة مرفوضة، الماك نايم، النت، أو حصة الإشعارات.";
     return;
   }
   const a=ago(f.age*1000);
@@ -484,7 +531,8 @@ function renderBanner(){
   else t.textContent=`⛔ البيانات قديمة: آخر حالة قبل ${a}`;
   const lines=[];
   if(f.lvl==="stale") lines.push(`كل أرقام البوت من الساعة ${hm(sT)}، مش لايف.`,
-    "ليش؟ حصة ntfy خلصت (بترجع بعد "+ago(untilUtcMidnight())+")، أو الماك/الجسر نايم، أو النت.",
+    "ما وصلت حالة جديدة من الجسر. التنبيهات والأوامر ممكن يكونوا لسا شغّالين.",
+    "الأسباب الممكنة: الجسر واقف أو رسالة الحالة مرفوضة، الماك نايم، النت، أو حصة الإشعارات.",
     "جرّب 📊 STATUS: إذا إجا رد، الجسر شغّال.");
   else if(f.lvl==="late") lines.push("الحالة بتيجي كل 5 دقايق عادةً.");
   if(S && S.ea && S.ea.fresh===false) lines.push("MT5 / الـEA ما كتب حالته (EA قديم).");
@@ -571,11 +619,12 @@ function renderBot(){
   $("cZz").textContent=S.zz?"هلأ "+S.zz:"";
   [...$("lotChips").children].forEach(b=>b.setAttribute("aria-pressed", S.lot!=null && Math.abs(Number(b.dataset.v)-Number(S.lot))<1e-9 ? "true":"false"));
   [...$("zzChips").children].forEach(b=>b.setAttribute("aria-pressed", S.zz==="ZZ"+b.dataset.v ? "true":"false"));
-  const L=$("boxList"), bx=Array.isArray(S.boxes)?S.boxes:[], nOpen=openBoxes(); L.textContent="";
+  const L=$("boxList"), bx=allBoxes(), nOpen=openBoxes(); L.textContent="";
   $("boxCount").textContent=bx.length?(nOpen+" مفتوح"+(bx.length>nOpen?" · "+(bx.length-nOpen)+" ملغى":"")):"";
   const cb=$("cBox"); cb.hidden=!nOpen; cb.textContent=String(nOpen);
   if(!nOpen){ const e=el("div","bxempty"); e.append(el("b",null,"ما في بوكس مفتوح هلأ"));
     const gb=S.gate_blocked; if(gb && gb.n!=null && !isNaN(gb.n)) e.append(el("span",null,"إشارات انرفضت بسبب الضو اليوم: "+Number(gb.n)));
+    if(gb && Number(gb.g)>0) e.append(el("span",null,"إشارات انرفضت بسبب الدرجة اليوم: "+Number(gb.g)));
     L.append(e); }
   bx.forEach(b=>{
     const c=el("div","bx "+(b.dir==="BUY"?"buy":b.dir==="SELL"?"sell":"")), hd=el("div","hd");
@@ -585,7 +634,7 @@ function renderBot(){
     cell("الاتجاه", DIR_AR[b.dir]||b.dir||"–"); cell("فوق", px(b.top)); cell("تحت", px(b.bot));
     cell("اللوت", b.lot!=null?Number(b.lot).toFixed(2):"–"); cell("الصفقة", DIR_AR[b.pos]||b.pos||"–"); cell("magic", b.magic!=null?String(b.magic):"–");
     if(S.tch){ cell("قلبات", String(b.fl||0)); cell("ربح/خسارة محقق", b.rl==null?"–":money(b.rl)); cell("عايم", b.fp==null?"–":money(b.fp));
-      cell("الضو وقت الفتح", COLN_AR[b.lc]||"–"); const e=boxEff(b);
+      cell("الضو وقت الفتح", COLN_AR[b.lc]||"–"); if(b.gl) cell("الدرجة وقت الفتح", b.gl+(b.gc?" ✔":"")); if(sgOk(b)){ cell("💪 وقت الفتح", b.sg+" من 10"); g.lastChild.lastChild.style.direction="rtl"; } const e=boxEff(b);
       cell("حد خسارة البوكس", e.loss?usd(e.loss)+" دولار":"طافي"); cell("الهدف", e.target?usd(e.target)+" دولار · "+(e.mode==="trail"?"تريل":"تسكير"):"طافي"); }
     c.append(g);
     if(b.cx){ c.append(el("div","cx","⛔ ملغى: "+b.cx+" · البوت ما عاد يديره، الصفقة (إذا في) بإيدك/بستوبها.")); }
@@ -593,8 +642,20 @@ function renderBot(){
     if(S.tch && !b.cx && (b.st==="ACTIVE"||b.st==="FROZEN"||b.st==="WAIT_RETURN")) c.append(boxActs(b));
     L.append(c);
   });
+  const late=(S.hid>0 && !olderBoxes()) ? Number(S.hid)||0 : 0, never=Number(S.xo)||0;
+  if(late) L.append(el("div","bxmore","في "+late+" بوكسات أقدم لسا ما وصلوا (بيوصلوا برسالة تانية خلال دقايق)."));
+  else if(never) L.append(el("div","bxmore","في "+never+" بوكسات أقدم من هدول ما بينعرضوا (القائمة طويلة)."));
 }
-function openBoxes(){ return S&&Array.isArray(S.boxes) ? S.boxes.filter(b=>b&&!b.cx).length : null; }
+function openBoxes(){ return S&&Array.isArray(S.boxes) ? allBoxes().filter(b=>b&&!b.cx).length : null; }
+function olderBoxes(){               // the complete stage set that belongs to this main state, or null (old bridge / not here yet)
+  if(!S || !(S.hid>0) || typeof S.xs!=="string") return null;
+  const x=XS[S.xs]; if(!x) return null; const out=[];
+  for(let i=1;i<=x.n;i++){ if(!Array.isArray(x.p[i])) return null; out.push(...x.p[i]); }
+  return out; }
+function allBoxes(){ const main=S&&Array.isArray(S.boxes)?S.boxes:[], old=olderBoxes(); if(!old) return main;
+  const ids=new Set(main.map(b=>b&&b.id)), all=old.filter(b=>b&&typeof b==="object"&&!ids.has(b.id)).concat(main);
+  if(all.every(b=>b&&typeof b.ct==="number")) all.sort((a,b)=>a.ct-b.ct);
+  return all; }
 function renderAcct(){
   const A=$("accBox"), ac=(S&&S.acct)||{}; A.textContent="";
   const okN=v=>v!=null&&v!==""&&!isNaN(v);
@@ -663,33 +724,243 @@ function boxActs(b){
   return a;
 }
 function renderTouches(){
-  const gl=$("gateLn"), box=$("tSet");
-  if(!S||!S.tch){ gl.className="gate off"; gl.textContent= S?"بوابة الضو: البوت ما بيبعت اللمسات (نسخة قديمة)":"بوابة الضو: –";
-    box.innerHTML='<p class="empty">'+(S?"البوت ما بيبعت اللمسات":"بستنّى حالة البوت…")+'</p>'; return; }
+  const gl=$("gateLn"), grl=$("gradeLn");
+  if(!S||!S.tch){ gl.className="gate off"; gl.textContent= S?"بوابة الضو: البوت ما بيبعت اللمسات (نسخة قديمة)":"بوابة الضو: –"; grl.hidden=true;
+    renderSettings(); return; }
   const g=S.gate||{};
   gl.className="gate "+(!g.on?"off":g.ok?"ok":"bad");
   gl.textContent= !g.on ? "بوابة الضو: طافية (كل بوكس جديد بيفوت)" : g.ok ? "بوابة الضو: مسموح ("+(COLN_AR[g.col]||g.col)+")" : "بوابة الضو: ممنوع: "+(g.why||"؟");
+  if(hasGrade() && gradeOn()){ grl.hidden=false; const gg=S.gg||{};
+    grl.className="gate "+(gg.ok===false?"bad":"ok");
+    grl.textContent= gg.ok===false ? "بوابة الدرجة: الدرجة مش معروفة هلأ ("+(gg.why||"؟")+"): البوكس الجديد بينرفض" : "بوابة الدرجة: "+entrySummary(true,true); }
+  else grl.hidden=true;
   const R=$("botRows"), row=(k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); R.append(d); };
   const ac=S.acct||{};
   if(ac.trip && ac.trip===new Date().toISOString().slice(0,10)) row("حد خسارة اليوم", "وصل الحد: البوت وقف", "bad");
   const gd=S.guard||{}; row("الحارس S3_Guard", !gd.fresh?"ساكت / مش شغّال":gd.on?"شغّال (EnableGuard)":"بيقرا بس (EnableGuard=false)", !gd.fresh?"warn":gd.on?"ok":"warn");
-  box.textContent="";
-  TKEYS.forEach(([k,lab,help,ty])=>{
-    const tr=el("div","tr"), nm=el("div","nm",lab); if(help) nm.append(el("small",null,help));
-    tr.append(nm, el("div","cv",tval(k,S.tch[k])));
-    const ed=el("div","ed"); let inp;
-    if(ty==="cols"){ inp=el("select"); [["off","طافي"],["green","🟢 بس"],["green,white","🟢 + ⚪"],["green,white,yellow","🟢 + ⚪ + 🟡"],["white","⚪ بس"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; inp.append(o); }); }
-    else if(ty.startsWith("sel:")){ inp=el("select"); ty.slice(4).split(",").forEach(v=>{ const o=el("option",null,v); o.value=v; inp.append(o); });
-      inp.value= k==="auto_multi" ? (S.tch[k]?"on":"off") : S.tch[k]; }
-    else { inp=el("input"); inp.inputMode="decimal"; inp.placeholder=String(S.tch[k]); }
-    const bt=el("button",null,"ابعت");
-    bt.onclick=()=>{ const v=String(inp.value||"").trim(); if(!v){ toast("حط قيمة"); return; }
-      if(ty==="num" && !numOk(v)){ toast("رقم بس"); return; }
-      ask({title:lab, body:`${tval(k,S.tch[k])} ← ${ty==="cols"?inp.options[inp.selectedIndex].textContent:v}\n${help}`,
-           warn: RISKY.has(k)||(k.endsWith("_usd")&&Number(v)>0&&k!=="trail_step_usd") ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
-           cmd:`s3 set ${k} ${v}`, strong:RISKY.has(k)}); };
-    ed.append(inp, bt); tr.append(ed); box.append(tr);
+  renderSettings();
+}
+
+/* ================= v10: the settings in four cards ================= */
+const LETTERS=["A+","A","B","C","D","E"], GCOLS=["white","green","yellow","red"];
+const COLW={white:"أبيض",green:"أخضر",yellow:"أصفر",red:"أحمر"};
+const TK=Object.fromEntries(TKEYS.map(r=>[r[0],r]));
+TK.gate_letters=["gate_letters","الدرجات","أي درجات بيفتحوا بوكس جديد","letters"];
+TK.gate_check=["gate_check","✔ بس","بس البوكس اللي عليه ✔ (نضيف)","sel:off,on"];
+TK.gate_colours=["gate_colours","لون الضو","أي ضو بيفتح بوكس جديد","cols"];
+TK.gate_strong=["gate_strong","💪 بس","بس البوكس اللي عليه 💪 (بوكس قوي)","sel:off,on"];
+TK.gate_rules=["gate_rules","قاعدة خاصة لكل لون","","rules"];
+const STRONG_NR="💪 لسا مش جاهزة";
+const CARDS=[
+ {id:"setEntry", title:"مين بيفتح", sub:"بوكس جديد بس · البوكسات المفتوحة ما بتتأثر", keys:["gate_colours","gate_letters","gate_check","gate_strong"], more:["gate_rules"]},
+ {id:"setProt", title:"الحماية", keys:["safety_stop_usd","stop_touch","box_loss_usd","limit_stop","account_loss_usd"]},
+ {id:"setTgt", title:"الهدف والتريل", keys:["target_usd","target_mode","trail_keep_pct","trail_step_usd"]},
+ {id:"setBoxes", title:"البوكسات", keys:["manual_close","auto_multi","max_boxes"]}];
+const DRAFT={};     // key -> value being chosen; survives every re-render until sent or cancelled
+const SENT={};      // key -> {v, t}: sent, waiting for the bot's state to show it
+let SET_BUILT=null; // "new" | "old" (bridge with / without the grade gate) the cards were built for
+const hasGrade=()=>!!(S&&S.tch&&Array.isArray(S.tch.gate_letters));
+function canon(k,v){
+  if(k==="gate_colours") return GCOLS.filter(c=>Array.isArray(v)&&v.includes(c)).join(",");
+  if(k==="gate_letters") return LETTERS.filter(c=>Array.isArray(v)&&v.includes(c)).join(",");
+  if(k==="gate_check"||k==="gate_strong") return v==="on"?"on":"off";
+  if(k==="gate_rules") return rulesStr(v);
+  if(k==="auto_multi") return v?"on":"off";
+  return v==null?"":String(v); }
+function cur(k){ return canon(k, S&&S.tch ? S.tch[k] : null); }
+function val(k){ return (k in DRAFT) ? DRAFT[k] : cur(k); }
+function same(k,a,b){ return TK[k][3]==="num" ? (a!==""&&b!==""&&Number(a)===Number(b)) : a===b; }
+function gradeOn(){ return !!(cur("gate_letters")||cur("gate_check")==="on"||cur("gate_strong")==="on"||(S.tch.gate_rules&&Object.keys(S.tch.gate_rules).length)); }
+const strongOk=()=>hasGrade()&&("gate_strong" in S.tch)&&S.sr===1;     // the bot says 💪 can be chosen (absent = not ready)
+function rulesObj(v){   // the bot's map (object) or the command text (string) -> {colour: {letters:[...] ([] = all), check, strong}}
+  const out={};
+  if(v&&typeof v==="object"){ GCOLS.forEach(c=>{ const r=v[c]; if(r&&typeof r==="object")
+    out[c]={letters:LETTERS.filter(x=>Array.isArray(r.letters)&&r.letters.includes(x)), check:!!r.check, strong:!!r.strong}; }); return out; }
+  String(v||"").split(";").forEach(p=>{ const i=p.indexOf("="); if(i<1) return; const c=p.slice(0,i), t=p.slice(i+1).split(",");
+    if(GCOLS.includes(c)) out[c]={letters:LETTERS.filter(x=>t.includes(x.toLowerCase())), check:t.includes("check"), strong:t.includes("strong")}; });
+  return out; }
+function rulesStr(v){ const m=rulesObj(v); return GCOLS.filter(c=>m[c]).map(c=>{ const r=m[c], t=[];
+  t.push(r.letters.length&&r.letters.length<LETTERS.length ? r.letters.map(x=>x.toLowerCase()).join(",") : "all");
+  if(r.check) t.push("check"); if(r.strong) t.push("strong"); return c+"="+t.join(","); }).join(";"); }
+function allowedCols(c){ return c ? c.split(",") : GCOLS.slice(); }      // no colour chosen = light gate off = every colour opens
+function ruleShort(r){ return (r.letters.length?r.letters.join(" / "):"كل الدرجات")+(r.check?" مع ✔ بس":"")+(r.strong?" مع 💪 بس":""); }
+function entrySummary(useCur, short){   // the plain line; per colour as soon as one allowed colour has its own rule
+  const g=hasGrade(), V=k=>useCur?cur(k):val(k);
+  const c=V("gate_colours"), l=g?V("gate_letters"):"", ck=g?V("gate_check"):"off", sg=g&&("gate_strong" in S.tch)?V("gate_strong"):"off";
+  const m=g?rulesObj(V("gate_rules")):{}, cols=allowedCols(c);
+  if(!cols.some(x=>m[x])) return entryText(c,l,ck,short)+(sg==="on"?" · مع 💪 بس":"");
+  const gen={letters:l?l.split(","):[], check:ck==="on", strong:sg==="on"};
+  return (short?"":"بيفتح: ")+cols.map(x=>COLW[x]+": "+ruleShort(m[x]||gen)).join(" · "); }
+function sgOk(b){ return b && Number.isInteger(b.sg) && b.sg>=0 && b.sg<=10; }
+function colsText(c){ return c ? "ضو "+c.split(",").map(x=>COLW[x]).join(" أو ") : "أي ضو"; }
+function lettersText(l){ return l ? "درجة "+l.split(",").join(" / ") : "كل الدرجات"; }
+function entryText(c,l,ck,short){ return (short?"":"بيفتح: ")+colsText(c)+" · "+lettersText(l)+" · "+(ck==="on"?"مع ✔ بس":"مع ✔ أو بدون"); }
+function shown(k,v){   // a value in plain words (current-value column + the confirm sheet)
+  if(k==="gate_colours") return v?v.split(",").map(x=>COLW[x]).join(" "):"طافي";
+  if(k==="gate_letters") return v?v.split(",").join(" "):"كلهن";
+  if(k==="gate_check") return v==="on"?"✔ بس":"مع أو بدون";
+  if(k==="gate_strong") return v==="on"?"💪 بس":"مع أو بدون";
+  if(k==="gate_rules"){ const m=rulesObj(v), c=GCOLS.filter(x=>m[x]); return c.length ? c.map(x=>COLW[x]+": "+ruleShort(m[x])).join(" · ") : "ما في"; }
+  return v===""?"–":v; }
+function cmdVal(k,v){ return (k==="gate_colours"||k==="gate_letters"||k==="gate_rules") ? (v||"off") : v; }
+function ruleMap(){ return rulesObj(val("gate_rules")); }
+function putRules(m){ if(!hasGrade()) return; setDraft("gate_rules", rulesStr(m)); }
+function generalRule(){ return {letters: val("gate_letters")?val("gate_letters").split(","):[], check: val("gate_check")==="on",
+  strong: strongOk() && val("gate_strong")==="on"}; }
+function setOwn(c,own){ if(!hasGrade()) return; const m=ruleMap();
+  if(own){ if(!m[c]) m[c]=generalRule(); } else delete m[c];      // a new own rule starts as a copy of the general one
+  putRules(m); }
+function ruleLetter(c,x){ const m=ruleMap(), r=m[c]; if(!r) return;
+  const s=new Set(r.letters.length?r.letters:LETTERS); if(s.has(x)) s.delete(x); else s.add(x);
+  if(!s.size){ toast("لازم درجة وحدة على الأقل (كلهن مختارات = كل الدرجات)"); return; }
+  r.letters = s.size===LETTERS.length ? [] : LETTERS.filter(y=>s.has(y)); putRules(m); }
+function ruleSet(c,k,v){ if(k==="strong" && !strongOk()) return; const m=ruleMap(); if(!m[c]) return; m[c][k]=v; putRules(m); }
+function buildRules(){
+  const d=el("details","rules"); d.id="ruleBox"; const sm=el("summary",null,"قاعدة خاصة لكل لون"); sm.append(el("small")); d.append(sm);
+  d.append(Object.assign(el("div","sdis","قواعد الألوان: بدها تحديث البوت (الجسر الحالي ما بيعرفهن)"),{id:"ruleDis",hidden:true}));
+  d.append(el("div","sinfo","لكل لون مسموح: يا زي القاعدة العامة يا قاعدة إله لحاله (بتغلب اللي فوق تحت هاللون)."));
+  const seg=(cls,opts,fn)=>{ const ch=el("div","chips seg "+cls); opts.forEach(([v,t])=>{ const b=el("button",null,t); b.type="button"; b.dataset.v=v;
+    b.onclick=()=>{ if(!b.disabled) fn(v); }; ch.append(b); }); return ch; };
+  GCOLS.forEach(c=>{
+    const r=el("div","crow"); r.dataset.c=c; r.append(el("div","nm",COLN_AR[c]));
+    r.append(seg("mode",[["gen","زي القاعدة العامة"],["own","قاعدة خاصة"]],v=>setOwn(c,v==="own")));
+    const body=el("div","cbody"), lt=el("div","chips ltr6");
+    LETTERS.forEach(x=>{ const b=el("button",null,x); b.type="button"; b.dataset.v=x; b.onclick=()=>{ if(!b.disabled) ruleLetter(c,x); }; lt.append(b); });
+    body.append(el("div","cl","الدرجات"), lt, el("div","cl","✔"), seg("ck",[["off","مع أو بدون"],["on","✔ بس"]],v=>ruleSet(c,"check",v==="on")),
+      el("div","cl","💪"), seg("sg",[["off","مع أو بدون"],["on","💪 بس"]],v=>ruleSet(c,"strong",v==="on")));
+    r.append(body); d.append(r); });
+  d.append(Object.assign(el("div","sdis",STRONG_NR),{id:"ruleStrongNR",hidden:true}));
+  return d; }
+function renderRules(g){
+  const box=$("ruleBox"); if(!box) return;
+  const m=g?ruleMap():{}, cm=g?rulesObj(cur("gate_rules")):{}, cols=allowedCols(val("gate_colours")), sok=strongOk(), chg="gate_rules" in DRAFT;
+  box.classList.toggle("chg",chg);
+  const nOwn=cols.filter(c=>m[c]).length;
+  box.querySelector("summary small").textContent = !g ? "(بدها تحديث البوت)" :
+    "("+(nOwn ? nOwn+" "+(nOwn===1?"لون إله قاعدة":"ألوان إلهن قاعدة") : "كل الألوان زي القاعدة العامة")+(chg?" · متغيّر":"")+(SENT.gate_rules?" · ⏳ انبعت":"")+")";
+  $("ruleDis").hidden=g;
+  box.querySelectorAll(".crow").forEach(r=>{ const c=r.dataset.c, ru=m[c]; r.hidden=!cols.includes(c);
+    r.classList.toggle("chg", rulesStr(ru?{[c]:ru}:{})!==rulesStr(cm[c]?{[c]:cm[c]}:{}));
+    r.querySelectorAll(".mode button").forEach(b=>{ b.disabled=!g; b.setAttribute("aria-pressed", String(g && (b.dataset.v==="own")===!!ru)); });
+    const body=r.querySelector(".cbody"); body.hidden=!ru;
+    if(ru){ const ls=new Set(ru.letters.length?ru.letters:LETTERS);
+      body.querySelectorAll(".ltr6 button").forEach(b=>b.setAttribute("aria-pressed", String(ls.has(b.dataset.v))));
+      body.querySelectorAll(".ck button").forEach(b=>b.setAttribute("aria-pressed", String((b.dataset.v==="on")===ru.check)));
+      body.querySelectorAll(".sg button").forEach(b=>{ b.disabled=!sok; b.setAttribute("aria-pressed", String((b.dataset.v==="on")===ru.strong)); }); } });
+  $("ruleStrongNR").hidden = !g || sok || !cols.some(c=>m[c]); }
+
+function buildSettings(){
+  const host=$("setCards"); host.textContent=""; const kind=hasGrade()?"new":"old";
+  CARDS.forEach(cd=>{
+    const sec=el("section","card"); sec.id=cd.id; const h=el("h2",null,cd.title); if(cd.sub) h.append(" ", el("small",null,cd.sub)); sec.append(h);
+    cd.keys.forEach(k=>{
+      const [,lab,help,ty]=TK[k], r=el("div","srow"); r.dataset.k=k;
+      const sh=el("div","sh"), nm=el("div","nm",lab); if(help) nm.append(el("small",null,help));
+      sh.append(nm, el("span","cv")); r.append(sh);
+      const c=el("div","ctl2");
+      if(ty==="cols"||ty==="letters"){ const ch=el("div","chips "+(ty==="cols"?"cols":"ltr6"));
+        (ty==="cols"?GCOLS:LETTERS).forEach(v=>{ const b=el("button",null,ty==="cols"?COLN_AR[v]:v); b.type="button"; b.dataset.v=v;
+          b.onclick=()=>toggleChip(k,v); ch.append(b); });
+        c.append(ch); }
+      else if(ty.startsWith("sel:")){ const ch=el("div","chips seg");
+        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,k==="gate_check"?(v==="on"?"✔ بس":"مع أو بدون"):k==="gate_strong"?(v==="on"?"💪 بس":"مع أو بدون"):v); b.type="button"; b.dataset.v=v;
+          b.onclick=()=>{ if(b.disabled) return; setDraft(k,v); }; ch.append(b); });
+        c.append(ch); }
+      else { const inp=el("input"); inp.inputMode="decimal"; inp.autocomplete="off"; inp.setAttribute("aria-label",lab);
+        inp.addEventListener("input",()=>{ const v=clean(inp.value); if(v==="") delete DRAFT[k]; else DRAFT[k]=v; renderSettings(); });
+        c.append(inp); }
+      r.append(c);
+      if(k==="gate_check") r.append(Object.assign(el("div","sdis","الدرجات و✔: بدها تحديث البوت (الجسر الحالي ما بيعرفهن)"),{hidden:true}));
+      if(k==="gate_strong") r.append(Object.assign(el("div","sdis",STRONG_NR),{hidden:true}));
+      r.append(Object.assign(el("div","pend"),{hidden:true}));
+      sec.append(r);
+    });
+    if(cd.id==="setEntry"){ sec.append(Object.assign(el("div","ssum"),{id:"entrySum"}), buildRules(), Object.assign(el("div","sinfo"),{id:"entryRules"}),
+      Object.assign(el("div","swarn"),{id:"entryWarn",hidden:true}), Object.assign(el("div","sinfo"),{id:"entryInfo"})); }
+    const f=el("div","sfoot"), go=el("button","primary","ابعت"), no=el("button","linkbtn","إلغاء التغيير");
+    go.type=no.type="button"; go.dataset.card=cd.id; no.dataset.card=cd.id;
+    go.onclick=()=>sendCard(cd); no.onclick=()=>{ cd.keys.concat(cd.more||[]).forEach(k=>delete DRAFT[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderSettings(); };
+    f.append(go,no); sec.append(f); host.append(sec);
   });
+  SET_BUILT=kind;
+}
+function setDraft(k,v){ if(same(k,v,cur(k))) delete DRAFT[k]; else DRAFT[k]=v; renderSettings(); }
+function toggleChip(k,v){
+  if(k==="gate_letters" && !hasGrade()) return;
+  const all=k==="gate_colours"?GCOLS:LETTERS, now=val(k);
+  let set=new Set(now ? now.split(",") : (k==="gate_letters" ? all : []));   // letters: none chosen = all pressed
+  if(set.has(v)) set.delete(v); else set.add(v);
+  if(k==="gate_letters"){ if(!set.size){ toast("لازم درجة وحدة على الأقل (كلهن مختارات = كل الدرجات)"); return; }
+    if(set.size===all.length) set=new Set(); }
+  setDraft(k, all.filter(x=>set.has(x)).join(","));
+}
+function renderSettings(){
+  const host=$("setCards");
+  if(!S||!S.tch){ SET_BUILT=null; host.innerHTML='<section class="card"><h2>الإعدادات</h2><p class="empty">'+(S?"البوت ما بيبعت اللمسات (نسخة قديمة)":"بستنّى حالة البوت…")+'</p></section>'; return; }
+  const kind=hasGrade()?"new":"old";
+  if(SET_BUILT!==kind) buildSettings();
+  const g=kind==="new";
+  if(!g){ delete DRAFT.gate_letters; delete DRAFT.gate_check; delete DRAFT.gate_rules; }
+  if(!strongOk()) delete DRAFT.gate_strong;
+  Object.keys(DRAFT).forEach(k=>{ if(same(k,DRAFT[k],cur(k))) delete DRAFT[k]; });
+  Object.keys(SENT).forEach(k=>{ if(same(k,SENT[k].v,cur(k))||Date.now()-SENT[k].t>120000) delete SENT[k]; });
+  CARDS.forEach(cd=>{
+    const sec=$(cd.id); let n=0;
+    cd.keys.forEach(k=>{
+      const r=sec.querySelector(`.srow[data-k="${k}"]`), ty=TK[k][3], v=val(k), chg=k in DRAFT; n+=chg?1:0;
+      r.classList.toggle("chg",chg);
+      const off=((k==="gate_letters"||k==="gate_check")&&!g)||(k==="gate_strong"&&!strongOk());
+      r.querySelector(".cv").textContent= off ? "–" : shown(k,cur(k));
+      const dis=r.querySelector(".sdis"); if(dis) dis.hidden=!off;
+      if(ty==="cols"||ty==="letters"||ty.startsWith("sel:")){
+        const pressed=ty==="letters" ? new Set(v?v.split(","):LETTERS) : ty==="cols" ? new Set(v?v.split(","):[]) : new Set([v]);
+        r.querySelectorAll("button").forEach(b=>{ b.disabled=off; b.setAttribute("aria-pressed", (!off||(k==="gate_strong"&&g))&&pressed.has(b.dataset.v)?"true":"false"); });
+      } else { const inp=r.querySelector("input"); inp.placeholder=cur(k)||"0";
+        if(!chg && document.activeElement!==inp) inp.value=""; }
+      const p=r.querySelector(".pend"), s=SENT[k]; p.hidden=!s; if(s) p.textContent="⏳ انبعت: "+shown(k,s.v)+" · بستنّى البوت يأكّد";
+    });
+    n+=(cd.more||[]).filter(k=>k in DRAFT).length;
+    const go=sec.querySelector(".sfoot .primary"), no=sec.querySelector(".sfoot .linkbtn");
+    go.disabled=!n; go.textContent= n ? "ابعت ("+n+")" : "ابعت"; no.hidden=!n;
+  });
+  // the entry card: one plain line + per-colour rules + grade status + refusals
+  const EK=["gate_colours","gate_letters","gate_check","gate_strong","gate_rules"];
+  const sum=$("entrySum"), chg=EK.some(k=>k in DRAFT);
+  sum.className="ssum"+(chg?" chg":""); sum.textContent=entrySummary(false);
+  if(chg) sum.append(el("small",null,"هلأ: "+entrySummary(true)));
+  const ownCols=g?allowedCols(val("gate_colours")).filter(c=>ruleMap()[c]):[];
+  if(!val("gate_colours")) sum.append(el("small",null, ownCols.length ? "ولا لون مختار = بوابة الضو طافية، بس في قاعدة حسب اللون: إذا الضو مش معروف البوكس الجديد بينرفض"
+                                                                       : "ولا لون مختار = بوابة الضو طافية: بيفتح حتى لو الضو مش معروف"));
+  renderRules(g);
+  const rl=$("entryRules"); rl.textContent="";
+  if(g){ const m=ruleMap(), cols=allowedCols(val("gate_colours")), inert=GCOLS.filter(c=>m[c]&&!cols.includes(c));
+    if(inert.length) rl.append(el("div",null,"في قاعدة محفوظة تحت "+inert.map(c=>"الضو "+COLW[c]).join(" و")+": اللون مش مسموح هلأ، فما إلها شغل (بتضل محفوظة)."));
+    const sNeed=val("gate_strong")==="on"||Object.values(m).some(r=>r.strong);
+    if(sNeed && !strongOk()) rl.append(el("div","swarn","⚠️ "+STRONG_NR+": أي بوكس جديد تحت قاعدة 💪 بينرفض.")); }
+  const w=$("entryWarn"), gg=S.gg||{};
+  w.hidden=!(g && gradeOn() && gg.ok===false);
+  if(!w.hidden) w.textContent="⚠️ الدرجة مش معروفة هلأ ("+(gg.why||"؟")+"): أي بوكس جديد بينرفض لحد ما ترجع.";
+  const info=$("entryInfo"); info.textContent="";
+  const gb=S.gate_blocked||{}, lb=S.last_block;
+  const cnt=[]; if(gb.n!=null&&!isNaN(gb.n)) cnt.push(Number(gb.n)+" بسبب الضو"); if(g) cnt.push((Number(gb.g)||0)+" بسبب الدرجة");
+  if(cnt.length) info.append(el("div",null,"انرفضت اليوم: "+cnt.join(" · ")));
+  if(lb && lb.ms && lb.why) info.append(el("div",null,"آخر رفض "+hm(lb.ms)+": "+lb.why));
+}
+function sendCard(cd){
+  const keys=cd.keys.concat(cd.more||[]).filter(k=>k in DRAFT); if(!keys.length) return;
+  for(const k of keys){ if(TK[k][3]==="num" && !numOk(DRAFT[k])){ toast(TK[k][1]+": رقم بس"); return; } }
+  let cmds;
+  if(cd.id==="setEntry" && keys.length>1)
+    cmds=[`s3 set gate_entry ${cmdVal("gate_colours",val("gate_colours"))}/${cmdVal("gate_letters",val("gate_letters"))}/${val("gate_check")}/${"gate_rules" in DRAFT?cmdVal("gate_rules",DRAFT.gate_rules):"keep"}/${"gate_strong" in DRAFT?DRAFT.gate_strong:"keep"}`];
+  else cmds=keys.map(k=>`s3 set ${k} ${cmdVal(k,DRAFT[k])}`);
+  const lines=keys.map(k=>TK[k][1]+": "+shown(k,cur(k))+" ← "+shown(k,DRAFT[k]));
+  if(cd.id==="setEntry") lines.push("", entrySummary(false), "البوكسات المفتوحة ما بتتأثر.");
+  const risky=keys.some(k=>RISKY.has(k)), money=keys.some(k=>k.endsWith("_usd")&&Number(DRAFT[k])>0&&k!=="trail_step_usd");
+  const snap=Object.fromEntries(keys.map(k=>[k,DRAFT[k]]));
+  ask({title:cd.title, body:lines.join("\n"), cmd:cmds.join("\n"), strong:risky,
+       warn: risky||money ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
+       run: async ()=>{ for(let i=0;i<cmds.length;i++){ if(i) await new Promise(r=>setTimeout(r,600)); if(!(await send(cmds[i]))) return; }
+         keys.forEach(k=>{ SENT[k]={v:snap[k], t:Date.now()}; if(DRAFT[k]===snap[k]) delete DRAFT[k]; }); $(cd.id).querySelectorAll("input").forEach(i=>i.value=""); renderSettings(); }});
 }
 
 /* ================= 2. light ================= */
@@ -756,6 +1027,7 @@ function gBody(b, now){
   const sub=["سرعة "+(b.u==null?"–":Number(b.u).toFixed(2))]; if(b.st) sub.push("السوق سريع من ساعة");
   sub.push(LCOL[b.lc] ? "الضو "+LCOL[b.lc] : "ما في قراءة ضو"); if(b.sz!=null) sub.push("حجم الضو "+usd(b.sz)+" دولار"); if(b.zz) sub.push(String(b.zz));
   what.append(ttl, el("span",null,sub.join(" · "))); top.append(gChip(b,false), what); gr.append(top);
+  if(sgOk(b)){ const sc=el("div","sgc","💪 "+b.sg+" من 10"); sc.append(el("small",null," · 20 دولار بفليب واحد خلال ساعه: "+b.sg+" من 10")); gr.append(sc); }
   const n10=b.p10==null?null:Math.floor(b.p10/10);
   gr.append(el("div","gexp","متوقع حوالي "+(b.ex==null?"–":usd(b.ex))+" دولار لحد الدقيقة 20"+(n10==null?"":n10<1?" · نادر يوصل 10 دولار":" · "+n10+" من 10 "+(n10===1?"بيوصل":"بيوصلوا")+" 10 دولار")+(b.ck?" · ✔ قلبات أقل":"")));
   const tl=el("div","gtl"); const row=(k,v,cls)=>{ const d=el("div",cls||null); d.append(el("span",null,k), el("b",null,v)); tl.append(d); };
@@ -795,7 +1067,7 @@ function renderGrade(){
     const d=document.createElement("details"); d.className="gold"; const k=gKey(b); d.open=gOpen.has(k);
     d.addEventListener("toggle",()=>{ if(d.open) gOpen.add(k); else gOpen.delete(k); });
     const s=document.createElement("summary"), sm=gSum(b,(now-b.t)/1000);
-    s.append(gChip(b,true), el("span","tm",hm(b.t)), el("span","sm2"+(sm.ok?" ok":""),sm.t)); d.append(s, gBody(b, now)); O.append(d);
+    s.append(gChip(b,true)); if(sgOk(b)) s.append(el("span","sgs","💪"+b.sg)); s.append(el("span","tm",hm(b.t)), el("span","sm2"+(sm.ok?" ok":""),sm.t)); d.append(s, gBody(b, now)); O.append(d);
   });
 }
 
@@ -813,6 +1085,11 @@ function takeState(m){
   if(!j || typeof j!=="object") return false;
   const t=(m.time||Date.now()/1000)*1000;
   if(j.k==="s3"){ const tt=j.ts||t; if(tt<sT) return false; S=j; sT=tt; return true; }
+  if(j.k==="s3x"){ if(typeof j.sid!=="string" || !Array.isArray(j.boxes) || !(j.n>=1) || !(j.i>=1) || j.i>j.n) return false;
+    const tt=j.ts||t, x=(XS[j.sid] && XS[j.sid].n===j.n) ? XS[j.sid] : (XS[j.sid]={n:j.n,p:{},t:0});
+    x.p[j.i]=j.boxes; x.t=Math.max(x.t,tt);
+    const ks=Object.keys(XS); if(ks.length>4) ks.sort((a,b)=>XS[a].t-XS[b].t).slice(0,ks.length-4).forEach(k=>{ if(!S||k!==S.xs) delete XS[k]; });
+    return true; }
   if(j.k==="light"){ const tt=j.ts||t; if(tt<lT) return false; LT=j; lT=tt; return true; }
   if(j.k==="grade"){ const tt=j.ts||t; if(tt<gT) return false; GR=j; gT=tt; return true; }
   return false;                                  // other boards on the topic (old v2) are ignored
