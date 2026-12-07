@@ -9,7 +9,27 @@
 <meta name="theme-color" content="#0b0d0c">
 <title>BOX Commander</title>
 <style>
-/* v10 (2026-12-04, GRADE GATE, NOT published): v9 + the bot settings in four cards (مين بيفتح · الحماية · الهدف والتريل · البوكسات),
+/* v15 (2026-12-07, STAGED, NOT published): v14 (boxes tab: rail, live boxes, previous boxes) + the Elliott card + the
+   "عين السوق" card in the "الضو" tab (both hidden until their first state message). Built by S3/grade/make_app_v15.py.
+   v13 (2026-12-05, MARKET EYE, NOT published): v11 + the card "عين السوق" in the "الضو" tab under the light card and above
+   the Elliott card ({"k":"eye","v":1} from MARKET_EYE/INTEGRATOR/market_eye.py): dot + ترند / عرضي / مش واضح + arrow, strength
+   chips + ثقة, size boxes, the three targets with state / zone / cancel / percent / قوي, a grey line (تأكيدات, ثابت من).
+   Hidden until the first "eye" state. Everything else = v11.
+   v11 (2026-12-04, ELLIOTT CARD phase 2, NOT published): v10 + the friend's Elliott scanner as a card in the "الضو" tab under the
+   light card ({"k":"ell","v":2} from S3/ELLIOTT_CARD/elliott_reader.py): dot + بيع / شراء / طافي, strength word + confidence,
+   هدف 1 / 2 / 3 (✓ = reached, from elliott_record.py), الإبطال, a grey line. Hidden until the first "ell" state. Everything else = v10.
+   v14 (2026-12-06, STAGED, NOT published): v10 (app/index.html) with the "البوكسات" tab redone as one page (owner 2026-12-06):
+   A. «سكة البوكسات»: the live boxes holding a trade on the rail's side (the side of the oldest live box with a trade), the other
+      side as «السكة الجاية»; «سكّر السكة كلها» is staged DISABLED (the bridge has no command that closes a box's trade).
+      «البوكسات الحيّة»: the bot's own boxes still live to act on (a box leaves only when it has no position AND is cancelled or no
+      longer managed, and is not waiting for the guard), one compact row each (side, state, time, the tags the state carries at
+      the opening: light, letter ✔, 💪; trade side, floating, flips); tap = the row opens with v10's facts and the SAME controls as
+      v10 (boxActs, ask, send untouched: every command text, confirm and PIN path = v10).
+   B. «البوكسات السابقة: شو أعطت»: the opened boxes from the boxes board (state topic, {"k":"boxes","v":2}, sender
+      TRAPS/BOARD/boxes_sender.py, contract in TRAPS/BOARD/CARD.md): counts, a strip by day (tap = one detail panel, with how
+      the box ended in the bot when the bot's state knows it), a compact list on demand, a price map (marks tappable).
+      Read-only. Every other tab = v10, unchanged.
+   v10 (2026-12-04, GRADE GATE, NOT published): v9 + the bot settings in four cards (مين بيفتح · الحماية · الهدف والتريل · البوكسات),
    letters A+..E and "✔ بس" for new boxes (s3 set gate_letters / gate_check / gate_entry), choices kept while editing, old bridge =
    letter controls disabled with a plain line; box card shows the letter at entry. Everything else = v9.
    v10 phase 2 (2026-12-04, NOT published): per-colour rules editable (collapsed «قاعدة خاصة لكل لون»), 💪 choice shown LOCKED
@@ -329,6 +349,152 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .lpch .row span{font-size:12px;color:var(--muted)}
 .lhelp{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
 .lold{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;font-size:13px;text-align:center}
+/* v14: the boxes tab (A. active boxes, B. previous boxes) */
+.ab{border:1px solid var(--line);border-radius:12px;background:var(--card2);border-inline-start:6px solid var(--muted);margin-top:8px;overflow:hidden}
+.ab .arh{display:block;width:100%;min-height:0;text-align:start;background:none;border:none;border-radius:0;padding:8px 10px;font-weight:400}
+.ab .l1{display:flex;align-items:center;gap:8px}
+.ab .l2{font-size:13px;font-weight:700;margin-top:3px}
+.ab .l3{font-size:12px;color:var(--muted);margin-top:1px}
+.ab .chev{font-size:13px;color:var(--muted)}
+.ab.open{border-color:var(--gold)}
+.abx{padding:0 10px 10px}
+.rlnone{margin:6px 0;text-align:center;font-size:16px;font-weight:800;color:var(--muted)}
+.rlhd b{display:block;font:900 24px/1.25 var(--sans)}
+.rlhd.buy b{color:var(--ok)}.rlhd.sell b{color:var(--bad)}
+.rlfp{display:block;font-size:13px;font-weight:700;margin-top:2px}
+.rlends{font-size:11px;color:var(--muted);margin-top:8px}
+.rlsq{display:flex;flex-wrap:wrap;gap:5px;direction:ltr;margin-top:3px}
+.rlsq button{width:28px;height:30px;min-height:0;padding:0;border:none;border-radius:6px;font:800 11px var(--mono);color:#fff;background:var(--muted)}
+.rlsq.buy button{background:#2fa866}.rlsq.sell button{background:#d64545}
+.rlclose{width:100%;margin-top:10px;min-height:44px;font-weight:800}
+.rlclose:disabled{opacity:.55;cursor:not-allowed}
+.rlwhy{margin:6px 0 0;font-size:12px;color:var(--warn);text-align:center}
+.rlnext{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.rlnext b{font-size:15px;font-weight:900}.rlnext b.buy{color:var(--ok)}.rlnext b.sell{color:var(--bad)}
+.rlend{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.ab.buy{border-inline-start-color:var(--ok)}.ab.sell{border-inline-start-color:var(--bad)}
+.abh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.abside{font:900 18px/1.2 var(--sans)}
+.ab.buy .abside{color:var(--ok)}.ab.sell .abside{color:var(--bad)}
+.abt{font-size:12px;color:var(--muted)}
+.abid{margin-inline-start:auto;font:700 12px var(--mono);color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.abpnl{font:800 18px var(--sans);direction:ltr;text-align:right;margin-top:6px}
+.abpx{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.abpx div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12px;color:var(--muted);text-align:center}
+.abpx b{display:block;font:800 18px var(--mono);color:var(--fg);direction:ltr}
+.abg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.abg div{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:4px 6px;min-width:0}
+.abg b{display:block;font:700 14px var(--sans);color:var(--fg);direction:rtl;unicode-bidi:plaintext;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abg .w2{grid-column:span 2}
+.ab .cx{margin-top:8px;font-size:12px;font-weight:700;color:var(--warn)}
+.ab .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ab .acts button{min-height:42px;font-size:13px;font-weight:700;padding:4px}
+.ab .acts button.danger{grid-column:1/-1}
+.ob h2{font-size:16px}
+.obnote{margin:0 0 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:13px;font-weight:700;text-align:center}
+.obnote.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.obnote.info{color:var(--info);border-color:color-mix(in srgb,var(--info) 50%,transparent)}
+.ob.old .obcnt,.ob.old .obdays,.ob.old .obdet,.ob.old canvas{opacity:.5}
+.obcnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.obcnt div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:4px 2px;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:5px}
+.obcnt b{font:900 20px/1.2 var(--mono)}
+.obcnt span{font-size:12px;font-weight:700;color:var(--muted)}
+.obcnt .u b{color:var(--ok)}.obcnt .d b{color:var(--bad)}.obcnt .x b{color:var(--muted)}.obcnt .o b{color:var(--fg)}
+.obends{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:var(--muted);margin-top:12px}
+.obdays{display:flex;flex-wrap:wrap;gap:4px 12px;direction:ltr;margin-top:2px}
+.obday small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px;text-align:left}
+.obsq{display:flex;flex-wrap:wrap;gap:5px}
+.obsq button{width:30px;height:34px;min-height:0;padding:0;border-radius:7px;border:none;background:#8b948d;color:#fff;font:800 11px var(--mono);position:relative}
+.obsq button.u{background:#2fa866}.obsq button.d{background:#d64545}.obsq button.x{background:#8b948d}
+.obsq button.o{background:var(--card);border:2px solid var(--fg);color:var(--fg)}
+.obsq button.sel{outline:3px solid var(--gold);outline-offset:2px}
+.obsq button.act::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1.5px solid var(--card)}
+.obsay{margin:10px 0 0;font-size:14px;font-weight:800;line-height:1.5}
+.obdet{margin-top:10px;border:1px solid var(--line);border-inline-start:6px solid #8b948d;border-radius:12px;background:var(--card2);padding:10px 12px}
+.obdet.u{border-inline-start-color:#2fa866}.obdet.d{border-inline-start-color:#d64545}.obdet.o{border-inline-start-color:var(--fg)}
+.obdet .dtop{display:flex;align-items:center;gap:10px}
+.obdet .dn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);font:800 13px/26px var(--mono);text-align:center}
+.obdet .dgv{font:900 24px/1.25 var(--sans)}
+.obdet.u .dgv{color:var(--ok)}.obdet.d .dgv{color:var(--bad)}.obdet.x .dgv{color:var(--muted)}.obdet.o .dgv{color:var(--fg)}
+.obdet .dln{font-size:14px;margin-top:6px}
+.obdet .dbot{font-size:13px;font-weight:700;margin-top:6px;color:var(--warn)}
+.obdet .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.obdet .bar i{display:block;height:100%;border-radius:3px}
+.obdet.u .bar i{background:#2fa866}.obdet.d .bar i{background:#d64545}
+.obdet .dnav{direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px}
+.obdet .dnav button{min-height:38px;padding:4px 12px;font-size:13px}
+.obdet .dnav button:disabled{opacity:.35}
+.oblb{width:100%;margin-top:10px;min-height:40px;font-size:14px;font-weight:800}
+.obrows{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.obl{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:4px 8px;border-radius:9px;text-align:start;font-weight:600;font-size:13px;border-inline-start:4px solid #8b948d}
+.obl.u{border-inline-start-color:#2fa866}.obl.d{border-inline-start-color:#d64545}.obl.o{border-inline-start-color:var(--fg)}
+.obl.sel{border-color:var(--gold);border-inline-start-color:var(--gold)}
+.obl .n{flex:0 0 22px;font:800 12px var(--mono);color:var(--muted)}
+.obl .tp{color:var(--muted);white-space:nowrap}
+.obl .gv{margin-inline-start:auto;font-weight:900;white-space:nowrap}
+.obl.u .gv{color:var(--ok)}.obl.d .gv{color:var(--bad)}.obl.x .gv{color:var(--muted)}
+.obhand{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.obbot{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.obbot summary,.obmap summary{font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;min-height:32px;line-height:32px}
+.obbot .obl{min-height:30px;cursor:default}
+.obbot .obl .gv{font-weight:700;white-space:normal;text-align:end}
+.obmore{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.obmap{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.obmap canvas{display:block;width:100%;height:230px;margin-top:6px;direction:ltr;cursor:pointer}
+.obmapn{margin:6px 0 0;font-size:12px;color:var(--muted);text-align:center}
+/* ---------- v11 (ELLIOTT CARD 2026-12-04): the Elliott card under the light card ---------- */
+.ebig{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 8px 4px}
+.ebig .dot{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.ebig .dot.sell{background:#d64545}.ebig .dot.buy{background:#2fa866}
+.ebig .dot.off{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
+.ebig .ehd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.ebig .w{font:900 38px var(--sans);line-height:1.1}
+.ebig .w.off{color:var(--muted)}
+.ebig .esub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.estr{font:800 15px var(--sans);padding:2px 10px;border-radius:99px;border:1.5px solid var(--line)}
+.estr.q{color:var(--ok);border-color:var(--ok)}.estr.m{color:var(--warn);border-color:var(--warn)}.estr.k{color:var(--muted)}
+.econf{color:var(--muted);font-size:13px}.econf b{font:700 15px var(--mono);color:var(--fg);direction:ltr;unicode-bidi:isolate}
+.ewhy{font:700 15px var(--sans);color:var(--muted)}
+.etg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.etg div,.einv{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;min-width:0;position:relative}
+.etg small,.einv small{display:block;font-size:12px;color:var(--muted)}
+.etg b,.einv b{display:block;font:800 17px var(--mono);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etg div.hit{border-color:var(--ok)}.etg div.hit b{color:var(--ok)}
+.etg i{font-style:normal;font-weight:900;color:var(--ok);margin-inline-start:4px}
+.einv{margin-top:6px}.einv b{color:var(--warn)}
+.ellc.off .etg b,.ellc.off .einv b{color:var(--muted)}
+.emeta{margin-top:8px;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+/* ---------- v13 (MARKET EYE 2026-12-05): the eye card under the light card ---------- */
+.ybig{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 8px 4px}
+.ybig .dot{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font:900 34px var(--sans);color:#fff}
+.ybig .dot.tr{background:var(--info)}.ybig .dot.sw{background:var(--muted)}
+.ybig .dot.un{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
+.ybig .yhd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.ybig .w{font:900 36px var(--sans);line-height:1.1}
+.ybig .w.off{color:var(--muted)}
+.ysub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.ych{font:800 13px var(--sans);padding:2px 9px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted);white-space:nowrap}
+.ych.yq{color:var(--ok);border-color:var(--ok)}.ych.yw{color:var(--warn);border-color:var(--warn)}.ych.yi{color:var(--info);border-color:var(--info)}
+.ych b{font:800 13px var(--mono);direction:ltr;unicode-bidi:isolate}
+.ysz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.ysz div,.ytg .yt{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
+.ysz small,.ytg small{display:block;font-size:12px;color:var(--muted)}
+.ysz b{display:block;font:800 17px var(--sans);white-space:nowrap}
+.ysz span{display:block;font:600 12px var(--mono);color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.ytg{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ytg .yt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;text-align:start;padding:8px 10px}
+.ytg .yn{font:800 14px var(--sans);min-width:54px}
+.ytg .yn small{font-weight:600}
+.ytg .yz{min-width:0}
+.ytg .yz b{display:block;font:800 16px var(--mono);direction:ltr;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.ytg .yz small{direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytg .yp{font:800 18px var(--sans);text-align:center;min-width:48px}
+.ytg .yp small{font-weight:700}
+.ytg .yt.q{border-color:var(--ok)}.ytg .yt.q .yp{color:var(--ok)}
+.ytg .yt.off .yz b,.ytg .yt.off .yp{color:var(--muted)}
+.ytg .ev{font-weight:900;margin-inline-start:4px}.ytg .ev.hit{color:var(--ok)}.ytg .ev.cx{color:var(--bad)}
+.ymeta{margin-top:8px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+.eyec.old .ybig .w,.eyec.old .ysz b,.eyec.old .ytg b,.eyec.old .yp{color:var(--muted)}
 </style>
 </head>
 <body data-fresh="none">
@@ -398,11 +564,33 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
     <p class="hint" style="margin:0 4px">كل تغيير بينبعت كأمر <code>s3 set</code> وبيبيّن هون لما توصل حالة جديدة من البوت. كلها طافية = بوت صاحبك زي ما هو.</p>
   </div>
 
-  <!-- ================= 2. BOXES (v8: own tab) ================= -->
+  <!-- ================= 2. BOXES (v14: one page: A. active boxes with v10's controls, B. previous boxes, read-only) ================= -->
   <div class="view" data-view="boxes" hidden>
+    <section class="card rl" id="rlCard">
+      <h2>سكة البوكسات <span class="oldtag">قديم</span></h2>
+      <div id="rlBody" class="lv"><p class="empty">بستنّى حالة البوت…</p></div>
+      <p class="rlend" id="rlEnd" hidden></p>
+    </section>
     <section class="card">
-      <h2>البوكسات <small id="boxCount"></small><span class="oldtag">قديم</span></h2>
+      <h2>البوكسات الحيّة <small id="boxCount"></small><span class="oldtag">قديم</span></h2>
       <div id="boxList" class="lv"><p class="empty">بستنّى حالة البوت…</p></div>
+    </section>
+    <section class="card ob" id="obCard">
+      <h2>البوكسات السابقة: شو أعطت <small id="obAge"></small></h2>
+      <div class="obnote" id="obNote" hidden></div>
+      <div id="obBody">
+        <div class="obcnt" id="obCnt"></div>
+        <div class="obends"><span>الأقدم</span><span>الأحدث</span></div>
+        <div class="obdays" id="obDays"></div>
+        <p class="obsay" id="obSay"></p>
+        <div class="obdet" id="obDet"></div>
+        <button class="oblb" id="obListBtn" type="button">اعرض القائمة</button>
+        <div class="obrows" id="obRows" hidden></div>
+      </div>
+      <p class="obhand">الرقم = شو أعطى البوكس نفسه بقواعد البوت، حتى لو سكّرته بإيدك</p>
+      <details class="obbot" id="obBot" hidden><summary>خلصوا عند البوت وما إلهم مربع (<span id="obBotN"></span>)</summary><div class="obrows" id="obBotL"></div></details>
+      <p class="obmore" id="obMore" hidden></p>
+      <details class="obmap"><summary>خريطة السعر (اكبس على رقم)</summary><canvas id="obCv" aria-label="سعر الذهب والبوكسات اللي فتحناها"></canvas><p class="obmapn" id="obMapN"></p></details>
     </section>
   </div>
 
@@ -442,6 +630,24 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
       <div class="lhz" id="lHz"><small>الضو حسب الوقت</small><div class="row" id="lHzRow"></div></div>
       <div class="lnum" id="lNums"></div>
       <div class="lhelp">حوالي = نص المرات الحركة بتكون هالقد أو أكتر</div>
+    </section>
+    <section class="card eyec" id="eye" hidden>
+      <h2><span>عين السوق</span> <small id="yAge"></small></h2>
+      <div class="ybig"><div class="dot un" id="yDot" role="img"></div>
+        <div class="yhd"><div class="w off" id="yWord">–</div><div class="ysub" id="ySub"></div></div></div>
+      <div class="ysz" id="ySz"></div>
+      <div class="ytg" id="yTg"></div>
+      <div class="ymeta" id="yMeta"></div>
+      <div class="lhelp">الأرقام = كم مرة صارت هيك بـ 2025-2026، مش وعد · القرار إلك</div>
+    </section>
+    <section class="card ellc" id="ell" hidden>
+      <h2><span>إليوت <span id="eTf">M1</span></span> <small id="eAge"></small></h2>
+      <div class="ebig"><div class="dot off" id="eDot" role="img"></div>
+        <div class="ehd"><div class="w off" id="eWord">طافي</div><div class="esub" id="eSub"></div></div></div>
+      <div class="etg" id="eTg"></div>
+      <div class="einv"><small>الإبطال</small><b id="eInv">—</b></div>
+      <div class="emeta" id="eMeta"></div>
+      <div class="lhelp" id="eHelp" hidden>القوة = ملخص كلام السكانر، مش نتيجة مجرّبة</div>
     </section>
   </div>
 
@@ -488,7 +694,12 @@ let S=null, sT=0;          // last s3 state + its time (ms)
 let XS={};                 // stage sets by sid: {n, p:{i:boxes}, t} = the older ended boxes the main state left out
 let LT=null, lT=0;         // last light state + its time (ms)
 let GR=null, gT=0;         // v9: last box-grade board + its time (ms)
+let BX=null, bT=0, BOFF=0; // v14: last opened-boxes board + its time (ms); BOFF = test-mode clock offset only (0 live)
 const G_STALE_S = 720;     // the grade sender publishes on change + a 5-min heartbeat; > 12 min = old
+let EY=null, yT=0, yR=0;   // v13: last market-eye board {"k":"eye"}, its minute (ms) and the time its message arrived
+const Y_STALE_S = 420;     // the eye publishes on change + a 5-min heartbeat; > 7 min = old
+let EL=null, eT=0;         // v11: last Elliott reading {"k":"ell"} + the time its message arrived (ms)
+const E_STALE_S = 720;     // the Elliott reader publishes on change + a 5-min heartbeat; > 12 min = old
 const gOpen=new Set();     // older boxes the user opened (kept across the 5-s re-render)
 let lastCmd=null, lastSafety=null;
 const $=id=>document.getElementById(id);
@@ -619,32 +830,7 @@ function renderBot(){
   $("cZz").textContent=S.zz?"هلأ "+S.zz:"";
   [...$("lotChips").children].forEach(b=>b.setAttribute("aria-pressed", S.lot!=null && Math.abs(Number(b.dataset.v)-Number(S.lot))<1e-9 ? "true":"false"));
   [...$("zzChips").children].forEach(b=>b.setAttribute("aria-pressed", S.zz==="ZZ"+b.dataset.v ? "true":"false"));
-  const L=$("boxList"), bx=allBoxes(), nOpen=openBoxes(); L.textContent="";
-  $("boxCount").textContent=bx.length?(nOpen+" مفتوح"+(bx.length>nOpen?" · "+(bx.length-nOpen)+" ملغى":"")):"";
-  const cb=$("cBox"); cb.hidden=!nOpen; cb.textContent=String(nOpen);
-  if(!nOpen){ const e=el("div","bxempty"); e.append(el("b",null,"ما في بوكس مفتوح هلأ"));
-    const gb=S.gate_blocked; if(gb && gb.n!=null && !isNaN(gb.n)) e.append(el("span",null,"إشارات انرفضت بسبب الضو اليوم: "+Number(gb.n)));
-    if(gb && Number(gb.g)>0) e.append(el("span",null,"إشارات انرفضت بسبب الدرجة اليوم: "+Number(gb.g)));
-    L.append(e); }
-  bx.forEach(b=>{
-    const c=el("div","bx "+(b.dir==="BUY"?"buy":b.dir==="SELL"?"sell":"")), hd=el("div","hd");
-    const left=el("div"); left.append(el("span","id","#"+String(b.id??"?").slice(0,6)+" "), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
-    hd.append(left); if(b.pnl!=null) hd.append(el("span","pnl "+(b.pnl>0?"pos":b.pnl<0?"neg":""), money(b.pnl))); c.append(hd);   // the partner's EA reports no profit: pnl is always null -> hidden
-    const g=el("div","grid"); const cell=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); g.append(d); };
-    cell("الاتجاه", DIR_AR[b.dir]||b.dir||"–"); cell("فوق", px(b.top)); cell("تحت", px(b.bot));
-    cell("اللوت", b.lot!=null?Number(b.lot).toFixed(2):"–"); cell("الصفقة", DIR_AR[b.pos]||b.pos||"–"); cell("magic", b.magic!=null?String(b.magic):"–");
-    if(S.tch){ cell("قلبات", String(b.fl||0)); cell("ربح/خسارة محقق", b.rl==null?"–":money(b.rl)); cell("عايم", b.fp==null?"–":money(b.fp));
-      cell("الضو وقت الفتح", COLN_AR[b.lc]||"–"); if(b.gl) cell("الدرجة وقت الفتح", b.gl+(b.gc?" ✔":"")); if(sgOk(b)){ cell("💪 وقت الفتح", b.sg+" من 10"); g.lastChild.lastChild.style.direction="rtl"; } const e=boxEff(b);
-      cell("حد خسارة البوكس", e.loss?usd(e.loss)+" دولار":"طافي"); cell("الهدف", e.target?usd(e.target)+" دولار · "+(e.mode==="trail"?"تريل":"تسكير"):"طافي"); }
-    c.append(g);
-    if(b.cx){ c.append(el("div","cx","⛔ ملغى: "+b.cx+" · البوت ما عاد يديره، الصفقة (إذا في) بإيدك/بستوبها.")); }
-    else if(b.hold){ c.append(el("div","cx","⏳ الصفقة تسكّرت: عم بستنّى الحارس يقول ليش (ما في رجعة لهلأ)")); }
-    if(S.tch && !b.cx && (b.st==="ACTIVE"||b.st==="FROZEN"||b.st==="WAIT_RETURN")) c.append(boxActs(b));
-    L.append(c);
-  });
-  const late=(S.hid>0 && !olderBoxes()) ? Number(S.hid)||0 : 0, never=Number(S.xo)||0;
-  if(late) L.append(el("div","bxmore","في "+late+" بوكسات أقدم لسا ما وصلوا (بيوصلوا برسالة تانية خلال دقايق)."));
-  else if(never) L.append(el("div","bxmore","في "+never+" بوكسات أقدم من هدول ما بينعرضوا (القائمة طويلة)."));
+  renderBoxTab();                                    // v14: the boxes tab (active boxes only; v10 facts + controls)
 }
 function openBoxes(){ return S&&Array.isArray(S.boxes) ? allBoxes().filter(b=>b&&!b.cx).length : null; }
 function olderBoxes(){               // the complete stage set that belongs to this main state, or null (old bridge / not here yet)
@@ -1002,6 +1188,290 @@ function renderLight(){
   if(LT.news){ const m=Math.max(0, Math.round(LT.news.min - age/60)); box("newsl", "خبر", "بعد "+m+" دقيقة", LT.news.name||""); }
 }
 
+/* ================= v14: the boxes tab as ONE page (STAGED; TRAPS/BOARD/CARD.md) =================
+   A. «البوكسات الفعّالة» = the bot's own boxes (S.boxes + the stage sets, v10's allBoxes()) that are still live to act on.
+      A box leaves this list ONLY when it is clearly over: no position (pos "NONE") AND cancelled (cx) or no longer managed (MANUAL),
+      and not waiting for the guard (hold). Everything else stays: a position, ACTIVE / FROZEN / WAIT_RETURN, an unknown state,
+      an old bridge without pos. Each card shows v10's facts; the controls are v10's boxActs(b) under v10's own condition, unchanged.
+   B. «البوكسات السابقة: شو أعطت» = the opened boxes from the boxes board ({"k":"boxes","v":2}): "what it gave" = the bot's own
+      replayed life of that box (traps ledger): e 1 = left up (the bot's trade reached +20 dollars, buy side), 2 = left down,
+      3 = hit (box loss / safety stop), 0 = still undecided; f = how far that trade went so far (dollars).
+      A strip by day (tap = one detail panel), a compact list on demand, a price map. Read-only: nothing computed but counting,
+      matching a board box to the bot's own box (same side, created within the birth minute) and drawing. */
+const OB_B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_.~!*+=:;@#";
+const OB_LET=["A+","A","B","C","D","E"], OB_LIG=["white","green","yellow","red"];
+const OB_LCN={white:"أبيض",green:"أخضر",yellow:"أصفر",red:"أحمر"};
+const OB_FIELDS=[["m",13],["lv",14],["s",1],["L",3],["c",1],["l",3],["e",2],["me",13],["f",10]];
+const OB_COL={1:"#2fa866",2:"#d64545",3:"#8b948d"};
+const OB_DAY=["الأحد","الاتنين","التلاتا","الأربعا","الخميس","الجمعة","السبت"];
+const OB_STALE_S=1200;     // live: a board on every change + a keep-alive every 15 min; > 20 min = old (as the light)
+let obSel=null, obList=false, obMarks=[];
+function obNow(){ return Date.now()-BOFF; }
+
+/* ---------- A. the rail + the live boxes ---------- */
+/* «سكة البوكسات»: the live boxes that hold a trade (pos BUY / SELL). The rail's side = the trade side of the OLDEST live box that
+   holds a trade; every live box holding that side is on the rail, in the order they opened; live boxes holding the other side
+   are «السكة الجاية». Nothing is computed but grouping, counting and (only when every rail box carries fp) the sum of the bot's
+   own floating numbers. The rail sends NOTHING: «سكّر السكة كلها» is staged DISABLED because the bridge has no command that
+   closes a box's trade (s3 box <id> cancel leaves the trade open; see TRAPS/BOARD/CARD.md). */
+let abOpen=null;
+function boxOver(b){ return !!b && b.pos==="NONE" && (!!b.cx || b.st==="MANUAL") && !b.hold; }
+function nBox(n){ return n===1?"بوكس":n===2?"بوكسين":n<=10?n+" بوكسات":n+" بوكس"; }
+function mnum(v){ const f=document.createDocumentFragment(); f.append(el("span","num",(v>0?"+":"")+Number(v).toFixed(2)), " دولار"); return f; }
+function sideAr(p){ return p==="BUY"?"شراء":p==="SELL"?"بيع":"–"; }
+function railOf(act){
+  const held=act.filter(b=>b.pos==="BUY"||b.pos==="SELL");
+  if(!held.length) return null;
+  const side=held[0].pos;
+  return {side, on:held.filter(b=>b.pos===side), next:held.filter(b=>b.pos!==side)};
+}
+function railTrack(r){   // the phone remembers the rail it saw; when that rail's boxes are all gone, one line says so (localStorage only)
+  if(!S || fresh().lvl==="stale") return;
+  let was=null; try{ was=JSON.parse(localStorage.getItem("rail14")||"null"); }catch(e){}
+  const ids=r?r.on.map(b=>String(b.id)):[];
+  if(was && (!r || r.side!==was.side || !ids.some(i=>was.ids.includes(i)))){
+    try{ localStorage.setItem("railEnd14", JSON.stringify({side:was.side, n:was.ids.length, t:sT})); }catch(e){}
+    was=null; }
+  const now=r ? {side:r.side, ids:[...new Set([...(was?was.ids:[]), ...ids])]} : null;
+  try{ if(now) localStorage.setItem("rail14", JSON.stringify(now)); else localStorage.removeItem("rail14"); }catch(e){}
+}
+function railSquares(list, cls){
+  const row=el("div","rlsq "+cls);
+  list.forEach((b,i)=>{ const s=el("button",null,String(i+1)); s.type="button";
+    s.setAttribute("aria-label", sideAr(b.pos)+" "+(typeof b.ct==="number"?hm(b.ct):"")+" #"+String(b.id??"").slice(0,6));
+    s.onclick=()=>{ abOpen=String(b.id); renderBoxTab(); const r=document.querySelector('#boxList [data-id="'+CSS.escape(String(b.id))+'"]'); if(r) r.scrollIntoView({block:"center"}); };
+    row.append(s); });
+  return row;
+}
+function renderRail(act){
+  const R=$("rlBody"), r=railOf(act); R.textContent="";
+  railTrack(r);
+  let end=null; try{ end=JSON.parse(localStorage.getItem("railEnd14")||"null"); }catch(e){}
+  $("rlEnd").hidden=!end; $("rlEnd").textContent=end ? "انسكرت سكة ال"+sideAr(end.side)+": "+nBox(end.n)+" · "+obDay(end.t,Date.now())+hm(end.t) : "";
+  if(!r){ R.append(el("p","rlnone","ما في سكة هسا")); return; }
+  const k=r.side==="BUY"?"buy":"sell", hd=el("div","rlhd "+k);
+  hd.append(el("b",null,"سكة "+sideAr(r.side)+": "+nBox(r.on.length)));
+  if(r.on.every(b=>b.fp!=null && !isNaN(b.fp))){ const v=r.on.reduce((s,b)=>s+Number(b.fp),0);
+    const fp=el("span","rlfp "+(v>0?"pos":v<0?"neg":""), "عايم السكة (مجموع عايم البوت): "); fp.append(mnum(v)); hd.append(fp); }
+  R.append(hd, el("div","rlends","1 = أقدم بوكس بالسكة · اكبس على مربع بيفتحلك البوكس"));
+  R.append(railSquares(r.on, k));
+  const cb=el("button","rlclose","🔒 سكّر السكة كلها"); cb.type="button"; cb.disabled=true; R.append(cb);
+  R.append(el("p","rlwhy","مش جاهز: الجسر ما فيه أمر بيسكّر صفقة بوكس («إلغاء البوكس» بيترك الصفقة مفتوحة). بدّه أمر تسكير جديد بالجسر وموافقتك. سكّر من MT5 هسا."));
+  if(r.next.length){ const k2=r.side==="BUY"?"sell":"buy", nx=el("div","rlnext");
+    nx.append(el("b",k2,"السكة الجاية: "+sideAr(r.next[0].pos)+" · "+nBox(r.next.length)), railSquares(r.next, k2)); R.append(nx); }
+}
+function boxTags(b){
+  const t=[];
+  if(b.lc) t.push("فتح والضو "+(COLN_AR[b.lc]||b.lc));
+  if(b.gl) t.push(b.gl+(b.gc?" ✔":""));
+  if(sgOk(b)) t.push("💪 "+b.sg+" من 10");
+  return t;
+}
+function boxFull(b){   // v10's facts + notes + controls, shown when the row is open
+  const c=el("div","abx");
+  const pxr=el("div","abpx"), pc=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); pxr.append(d); };
+  pc("فوق", px(b.top)); pc("تحت", px(b.bot)); c.append(pxr);
+  if(b.pnl!=null) c.append(el("div","abpnl "+(b.pnl>0?"pos":b.pnl<0?"neg":""), money(b.pnl)));
+  const g=el("div","abg"); const cell=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); g.append(d); };
+  cell("الاتجاه", DIR_AR[b.dir]||b.dir||"–"); cell("اللوت", b.lot!=null?Number(b.lot).toFixed(2):"–"); cell("الصفقة", DIR_AR[b.pos]||b.pos||"–");
+  if(S.tch){ cell("قلبات", String(b.fl||0)); cell("ربح/خسارة محقق", b.rl==null?"–":money(b.rl)); cell("عايم", b.fp==null?"–":money(b.fp));
+    cell("الضو وقت الفتح", COLN_AR[b.lc]||"–"); if(b.gl) cell("الدرجة وقت الفتح", b.gl+(b.gc?" ✔":"")); if(sgOk(b)){ cell("💪 وقت الفتح", b.sg+" من 10"); g.lastChild.lastChild.style.direction="rtl"; } const e=boxEff(b);
+    cell("حد خسارة البوكس", e.loss?usd(e.loss)+" دولار":"طافي"); cell("الهدف", e.target?usd(e.target)+" دولار · "+(e.mode==="trail"?"تريل":"تسكير"):"طافي"); g.lastChild.classList.add("w2"); }
+  cell("magic", b.magic!=null?String(b.magic):"–");
+  c.append(g);
+  if(b.cx){ c.append(el("div","cx","⛔ ملغى: "+b.cx+" · البوت ما عاد يديره، الصفقة (إذا في) بإيدك/بستوبها.")); }
+  else if(b.hold){ c.append(el("div","cx","⏳ الصفقة تسكّرت: عم بستنّى الحارس يقول ليش (ما في رجعة لهلأ)")); }
+  if(S.tch && !b.cx && (b.st==="ACTIVE"||b.st==="FROZEN"||b.st==="WAIT_RETURN")) c.append(boxActs(b));
+  return c;
+}
+function boxRow(b){
+  const id=String(b.id), open=abOpen===id, r=el("div","ab "+(b.dir==="BUY"?"buy":b.dir==="SELL"?"sell":"")+(open?" open":""));
+  r.dataset.id=id;
+  const h=el("button","arh"); h.type="button"; h.setAttribute("aria-expanded", open?"true":"false");
+  const l1=el("div","l1"); l1.append(el("span","abside", DIR_AR[b.dir]||b.dir||"–"), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
+  if(typeof b.ct==="number") l1.append(el("span","abt",obDay(b.ct,Date.now())+hm(b.ct)));
+  l1.append(el("span","abid","#"+String(b.id??"?").slice(0,6)), el("span","chev",open?"▴":"▾"));
+  const tg=boxTags(b), l2=el("div","l2", tg.length?tg.join(" · "):"ما في علامات وقت الفتح");
+  const l3=el("div","l3", "الصفقة "+(DIR_AR[b.pos]||b.pos||"–"));
+  if(b.fp!=null && !isNaN(b.fp)){ l3.append(" · عايم "); l3.append(mnum(b.fp)); }
+  if(S.tch) l3.append(" · "+flw(b.fl));
+  if(b.cx) l3.append(" · ⛔ ملغى"); else if(b.hold) l3.append(" · ⏳ بستنّى الحارس");
+  h.append(l1, l2, l3);
+  h.onclick=()=>{ abOpen=open?null:id; renderBoxTab(); };
+  r.append(h);
+  if(open) r.append(boxFull(b));
+  return r;
+}
+function renderBoxTab(){
+  const L=$("boxList"), act=allBoxes().filter(b=>b && typeof b==="object" && !boxOver(b)); L.textContent="";
+  $("boxCount").textContent=act.length?String(act.length):"";
+  const cb=$("cBox"); cb.hidden=!act.length; cb.textContent=String(act.length);
+  renderRail(act);
+  if(abOpen && !act.some(b=>String(b.id)===abOpen)) abOpen=null;
+  if(!act.length){ const e=el("div","bxempty"); e.append(el("b",null,"ما في بوكسات حيّة هسا"));
+    const gb=S.gate_blocked; if(gb && gb.n!=null && !isNaN(gb.n)) e.append(el("span",null,"إشارات انرفضت بسبب الضو اليوم: "+Number(gb.n)));
+    if(gb && Number(gb.g)>0) e.append(el("span",null,"إشارات انرفضت بسبب الدرجة اليوم: "+Number(gb.g)));
+    L.append(e); }
+  act.slice().reverse().forEach(b=>L.append(boxRow(b)));     // newest first
+}
+
+/* ---------- B. previous boxes ---------- */
+function obDecode(J){
+  const out=[], s=String(J.b||"");
+  for(let i=0;i+10<=s.length;i+=10){
+    const v=[]; for(let k=0;k<10;k++) v.push(OB_B64.indexOf(s[i+k]));
+    if(v.some(x=>x<0)) continue;
+    let pos=0; const rd=n=>{ let x=0; for(let q=0;q<n;q++){ x=x*2+((v[(pos/6)|0]>>(5-pos%6))&1); pos++; } return x; };
+    const r={}; OB_FIELDS.forEach(([k,n])=>{ r[k]=rd(n); });
+    out.push({t:J.t0+r.m*60000, px:(J.pb+r.lv-8192)/10, sd:r.s?1:-1, L:r.L<6?OB_LET[r.L]:null, ck:!!r.c,
+              lc:r.l<4?OB_LIG[r.l]:null, e:r.e, te:r.me===8191?null:J.t0+r.me*60000, f:r.f});
+  }
+  return out;                                     // oldest first
+}
+function obPrices(J){
+  const out=[], step=(J.ps||180)*1000, P0=Math.ceil(J.pt/step)*step; let last=J.pb;
+  (Array.isArray(J.p)?J.p:[]).forEach((d,i)=>{ if(d==null) out.push([P0+i*step,null]); else { last+=d; out.push([P0+i*step,last/10]); } });
+  return out;
+}
+function obK(b){ return b.e===1?"u":b.e===2?"d":b.e===3?"x":"o"; }
+function obGave(b){ return b.e===1 ? "طلع "+b.f+" دولار" : b.e===2 ? "نزل "+b.f+" دولار" : b.e===3 ? "انضرب" : "لسا"; }
+function obKey(b){ return b.t+"|"+b.sd+"|"+b.px; }
+function obSameDay(a,n){ return a.getFullYear()===n.getFullYear() && a.getMonth()===n.getMonth() && a.getDate()===n.getDate(); }
+function obDay(ms, now){ const a=new Date(ms), n=new Date(now); return obSameDay(a,n) ? "" : OB_DAY[a.getDay()]+" "; }
+function obDayName(ms, now){ const a=new Date(ms), n=new Date(now), y=new Date(now); y.setDate(y.getDate()-1);
+  return obSameDay(a,n) ? "اليوم" : obSameDay(a,y) ? "مبارح ("+OB_DAY[a.getDay()]+")" : OB_DAY[a.getDay()]; }
+function obSay(list){   // one plain sentence of facts about the strip
+  const N=list.length, c={u:0,d:0,x:0,o:0}; list.forEach(b=>c[obK(b)]++);
+  const head = N===1 ? "آخر بوكس فتحناه" : N<=10 ? "آخر "+N+" بوكسات فتحناها" : "آخر "+N+" بوكس فتحناها";
+  const p=[]; if(c.u) p.push(c.u+" "+(c.u===1?"طلع":"طلعوا")); if(c.d) p.push(c.d+" "+(c.d===1?"نزل":"نزلوا"));
+  if(c.x) p.push(c.x+" "+(c.x===1?"انضرب":"انضربوا")); if(c.o) p.push(c.o+" "+(c.o===1?"لسا ما خلص":"لسا ما خلصوا"));
+  return head+": "+p.join("، ");
+}
+function obMatch(list){   // board box -> the bot's own box: same side, created 15 s before .. 75 s after the birth minute; each once, nearest first
+  const bots=(S?allBoxes():[]).filter(x=>x && typeof x.ct==="number" && (x.dir==="BUY"||x.dir==="SELL")), pairs=[];
+  list.forEach(b=>bots.forEach(x=>{ if((x.dir==="BUY")===(b.sd>0)){ const d=x.ct-b.t; if(d>=-15000 && d<=75000) pairs.push([Math.abs(d-30000),b,x]); } }));
+  pairs.sort((p,q)=>p[0]-q[0]); const m=new Map(), used=new Set();
+  pairs.forEach(([_,b,x])=>{ if(!m.has(b) && !used.has(x)){ m.set(b,x); used.add(x); } });
+  return m;
+}
+function obBotEnd(x){     // how this box ended in the bot, in the bot's own words (cx = its cancel reason)
+  if(!x) return "";
+  if(!boxOver(x)) return "لسا فعّال عند البوت: شوفه فوق بالبوكسات الفعّالة";
+  const p=[x.cx ? "عند البوت: "+x.cx : "عند البوت: صار يدوي، البوت ما عاد يديره"];
+  if(x.fl) p.push(flw(x.fl)); if(x.rl!=null) p.push("محقق "+money(x.rl));
+  return p.join(" · ");
+}
+function obDraw(J, list, nOf, sel){
+  const cv=$("obCv"), w=cv.clientWidth; obMarks=[]; if(!w) return;            // hidden tab / closed map: drawn when shown
+  const h=230, dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const css=getComputedStyle(document.documentElement), C=k=>css.getPropertyValue(k).trim()||"#888";
+  const mono='11px ui-monospace,"SF Mono",Menlo,monospace';
+  if(!J || J.h==null){ g.fillStyle=C("--muted"); g.font='13px -apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif'; g.textAlign="center"; g.fillText("—", w/2, h/2); return; }
+  const inMap=list.filter(b=>b.t>=J.pt && b.t<=J.h);
+  const from=inMap.length ? Math.max(J.pt, Math.min(...inMap.map(b=>b.t))-30*60000) : J.pt, to=J.h;
+  const Lp=4, Rp=44, Tp=12, Bp=20, pw=w-Lp-Rp, ph=h-Tp-Bp;
+  const pr=obPrices(J).filter(p=>p[0]>=from);
+  const ys=pr.filter(p=>p[1]!=null).map(p=>p[1]).concat(inMap.map(b=>b.px));
+  let lo=ys.length?Math.min(...ys):J.pb/10, hi=ys.length?Math.max(...ys):J.pb/10;
+  const pad=Math.max(1,(hi-lo)*0.08); lo-=pad; hi+=pad;
+  const X=t=>Lp+(t-from)/Math.max(1,to-from)*pw, Y=v=>Tp+(hi-v)/(hi-lo)*ph;
+  const raw=(hi-lo)/4, mag=Math.pow(10,Math.floor(Math.log10(raw))); let st=mag; for(const m of [1,2,2.5,5,10]){ if(m*mag>=raw){ st=m*mag; break; } }
+  g.lineWidth=1; g.font=mono; g.textBaseline="middle"; g.textAlign="left";
+  for(let v=Math.ceil(lo/st)*st; v<=hi; v+=st){ const y=Math.round(Y(v))+.5; g.strokeStyle=C("--line"); g.beginPath(); g.moveTo(Lp,y); g.lineTo(Lp+pw,y); g.stroke();
+    g.fillStyle=C("--muted"); g.fillText(st%1?v.toFixed(1):String(Math.round(v)), Lp+pw+5, y); }
+  const span=to-from, iv=span>8*3600000?3*3600000:span>3*3600000?3600000:1800000, tz=-new Date(from).getTimezoneOffset()*60000;
+  g.textAlign="center"; g.textBaseline="alphabetic";
+  for(let t=Math.ceil((from+tz)/iv)*iv-tz; t<=to; t+=iv){ const x=Math.round(X(t))+.5; g.strokeStyle=C("--line"); g.beginPath(); g.moveTo(x,Tp); g.lineTo(x,Tp+ph); g.stroke();
+    g.fillStyle=C("--muted"); g.fillText(hm(t), Math.min(Math.max(x,16),Lp+pw-16), h-5); }
+  g.strokeStyle=C("--line"); g.strokeRect(Lp+.5,Tp+.5,pw,ph);
+  g.strokeStyle=C("--info"); g.lineWidth=1.5; g.lineJoin="round"; g.beginPath(); let on=false;
+  pr.forEach(p=>{ if(p[1]==null){ on=false; return; } const x=X(p[0]), y=Y(p[1]); if(on) g.lineTo(x,y); else { g.moveTo(x,y); on=true; } });
+  g.stroke();
+  g.font='bold 11px ui-monospace,"SF Mono",Menlo,monospace'; g.textAlign="center"; g.textBaseline="middle";
+  const order=inMap.slice().sort((a,b)=>nOf.get(b)-nOf.get(a)).filter(b=>b!==sel); if(inMap.includes(sel)) order.push(sel);
+  order.forEach(b=>{   // oldest first, the newest on top, the selected one last
+    const x=X(b.t), y=Y(b.px), r=b===sel?11:9;
+    g.beginPath(); g.arc(x,y,r,0,7);
+    if(b.e===0){ g.fillStyle=C("--card"); g.fill(); g.strokeStyle=C("--fg"); g.lineWidth=1.8; g.stroke(); g.fillStyle=C("--fg"); }
+    else { g.fillStyle=OB_COL[b.e]; g.fill(); g.strokeStyle=C("--card"); g.lineWidth=1; g.stroke(); g.fillStyle="#fff"; }
+    if(b.ck){ g.beginPath(); g.arc(x,y,r+3,0,7); g.strokeStyle=C("--gold"); g.lineWidth=1.6; g.stroke(); }
+    if(b===sel){ g.beginPath(); g.arc(x,y,r+(b.ck?6:4),0,7); g.strokeStyle=C("--fg"); g.lineWidth=2; g.stroke(); }
+    g.fillStyle=b.e===0?C("--fg"):"#fff"; g.fillText(String(nOf.get(b)), x, y+.5);
+    obMarks.push({x,y,b});
+  });
+}
+function obPick(b){ obSel=obKey(b); renderOpened(); }
+function renderOpened(){
+  const card=$("obCard"), note=$("obNote"), age=$("obAge"), cnt=$("obCnt"), days=$("obDays"), say=$("obSay"), det=$("obDet"),
+        lb=$("obListBtn"), rows=$("obRows"), mn=$("obMapN"), ed=$("obBot"), edl=$("obBotL"), more=$("obMore"), body=$("obBody");
+  cnt.textContent=""; days.textContent=""; rows.textContent=""; say.textContent=""; det.textContent=""; mn.textContent=""; edl.textContent="";
+  card.classList.remove("old");
+  const now=obNow(), list=BX?obDecode(BX):[], nOf=new Map(), match=obMatch(list);
+  list.slice().reverse().forEach((b,i)=>nOf.set(b,i+1));            // 1 = the newest
+  /* the bot's ended boxes that have no square (older than the board, or the board is missing) + v10's notes on older boxes */
+  const inBoard=new Set(match.values()), over=(S?allBoxes():[]).filter(x=>x && typeof x==="object" && boxOver(x) && !inBoard.has(x));
+  ed.hidden=!over.length; $("obBotN").textContent=String(over.length);
+  over.slice().reverse().forEach(x=>{ const r=el("div","obl x");
+    r.append(el("span","tp",(typeof x.ct==="number"?obDay(x.ct,Date.now())+hm(x.ct):"–")+" · "+(DIR_AR[x.dir]||x.dir||"–")), el("span","gv",obBotEnd(x).replace("عند البوت: ",""))); edl.append(r); });
+  const late=(S && S.hid>0 && !olderBoxes()) ? Number(S.hid)||0 : 0, never=S ? Number(S.xo)||0 : 0;
+  more.hidden=!(late||never);
+  more.textContent= late ? "في "+late+" بوكسات أقدم لسا ما وصلوا (بيوصلوا برسالة تانية خلال دقايق)." : never ? "في "+never+" بوكسات أقدم من هدول ما بينعرضوا (القائمة طويلة)." : "";
+  if(!BX){ note.hidden=false; note.className="obnote"; note.textContent="ما وصلت لوحة البوكسات لسا"; age.textContent=""; body.hidden=true; obDraw(null,[],nOf,null); return; }
+  const a=Math.max(0,(now-bT)/1000), H=BX.h;
+  age.textContent=H!=null ? "لحد "+obDay(H,now)+hm(H) : "";
+  let nt="", cls="obnote";
+  if(BX.st==="closed"){ nt="السوق مسكّر هلأ (استراحة أو ويكند)"; cls+=" info"; }
+  else if(BX.st==="stale"){ nt="الفيد مش لايف هلأ (MT5 أو الفيد واقف): هاي آخر حالة"+(H!=null?" لحد "+hm(H):""); cls+=" bad"; card.classList.add("old"); }
+  else if(a>OB_STALE_S){ nt="آخر تحديث قبل "+ago(a*1000)+": مش لايف"; cls+=" bad"; card.classList.add("old"); }
+  else if(BX.rs){ nt="مسجّل البوكسات ساكت من ربع ساعة: ممكن يكون في بوكس ناقص"; }
+  if(H!=null && !list.length) nt=(nt?nt+" · ":"")+"ما فتحنا بوكسات لسا (آخر 3 أيام)";
+  note.hidden=!nt; note.className=cls; note.textContent=nt;
+  body.hidden=!list.length;
+  if(!list.length){ obDraw(BX,[],nOf,null); return; }
+  const c={u:0,d:0,x:0,o:0}; list.forEach(b=>c[obK(b)]++);
+  [["u","طلع"],["d","نزل"],["x","انضرب"],["o","لسا"]].forEach(([k,l])=>{ const d=el("div",k); d.append(el("b",null,String(c[k])), el("span",null,l)); cnt.append(d); });
+  const sel=list.find(b=>obKey(b)===obSel) || list[list.length-1];
+  /* the strip, oldest -> newest, one group per day */
+  let grp=null;
+  list.forEach(b=>{
+    const dn=obDayName(b.t,now);
+    if(!grp || grp.dn!==dn){ grp={dn, box:el("div","obday"), row:el("div","obsq")}; grp.box.append(el("small",null,dn), grp.row); days.append(grp.box); }
+    const x=match.get(b), s=el("button",obK(b)+(b===sel?" sel":"")+(x && !boxOver(x)?" act":""), String(nOf.get(b)));
+    s.type="button"; s.setAttribute("aria-label", obDay(b.t,now)+hm(b.t)+" "+(b.sd>0?"شراء":"بيع")+" "+obGave(b)); s.setAttribute("aria-pressed", b===sel?"true":"false");
+    s.onclick=()=>obPick(b); grp.row.append(s);
+  });
+  say.textContent=obSay(list);
+  /* one detail panel for the selected box */
+  const k=obK(sel), i=list.indexOf(sel), x=match.get(sel);
+  det.className="obdet "+k;
+  const top=el("div","dtop"); top.append(el("span","dn",String(nOf.get(sel))), el("b","dgv",obGave(sel))); det.append(top);
+  const l1=el("div","dln"); l1.append(document.createTextNode(obDayName(sel.t,now)+" "+hm(sel.t)+" · "+(sel.sd>0?"شراء":"بيع")+" · "),
+    el("span","num",(sel.L||"–")+(sel.ck?" ✔":"")), document.createTextNode(" · "+(sel.lc?"ضو "+OB_LCN[sel.lc]:"ما في ضو"))); det.append(l1);
+  if(k==="u"||k==="d"){ const bar=el("div","bar"), q=el("i"); q.style.width=Math.min(100,sel.f)+"%"; bar.append(q); det.append(bar); }
+  if(sel.te!=null && sel.e!==0) det.append(el("div","dln mut", (k==="x"?"انضرب ":"قرّر ")+obDay(sel.te,now)+hm(sel.te)));
+  if(x) det.append(el("div","dbot", obBotEnd(x)));
+  const nav=el("div","dnav"), pb=el("button",null,"الأقدم"), nb=el("button",null,"الأحدث");
+  pb.type=nb.type="button"; pb.disabled=i<=0; nb.disabled=i>=list.length-1;
+  pb.onclick=()=>obPick(list[i-1]); nb.onclick=()=>obPick(list[i+1]);
+  const ct=el("span","mut",nOf.get(sel)+" من "+list.length); ct.dir="rtl"; nav.append(pb, ct, nb); det.append(nav);
+  /* the compact list (on demand) */
+  lb.textContent= obList ? "خبّي القائمة" : "اعرض القائمة ("+list.length+")";
+  rows.hidden=!obList;
+  if(obList) list.slice().reverse().forEach(b=>{ const r=el("button","obl "+obK(b)+(b===sel?" sel":"")); r.type="button";
+    r.append(el("span","n",String(nOf.get(b))), el("span","tp",obDay(b.t,now)+hm(b.t)+" · "+(b.sd>0?"شراء":"بيع")+" · "), el("span","num",(b.L||"–")+(b.ck?"✔":"")), el("span","gv",obGave(b)));
+    r.onclick=()=>obPick(b); rows.append(r); });
+  const old=list.filter(b=>b.t<BX.pt).length, inMap=list.length-old;
+  mn.textContent = inMap===0 ? "ما فتحنا بوكس بآخر 12 ساعة: البوكسات الأقدم بالشريط بس" : old ? old+" من الشريط أقدم من 12 ساعة: مش على الخريطة" : "";
+  obDraw(BX, list, nOf, sel);
+}
+$("obListBtn").onclick=()=>{ obList=!obList; renderOpened(); };
+$("obCv").addEventListener("click",e=>{ const r=$("obCv").getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  let best=null, bd=22*22; obMarks.forEach(m=>{ const d=(m.x-x)**2+(m.y-y)**2; if(d<bd){ bd=d; best=m; } }); if(best) obPick(best.b); });
+document.querySelector(".obmap").addEventListener("toggle",()=>{ if(cfg) renderOpened(); });
+window.addEventListener("resize",()=>{ if(cfg) renderOpened(); });
+
 /* ================= v9: box grade (read-only board from the shadow recorder) ================= */
 const LCLS={"A+":"Ap",A:"A",B:"B",C:"C",D:"D",E:"E"};
 const LCOL={white:"أبيض",green:"أخضر",yellow:"أصفر",red:"أحمر"};
@@ -1092,6 +1562,11 @@ function takeState(m){
     return true; }
   if(j.k==="light"){ const tt=j.ts||t; if(tt<lT) return false; LT=j; lT=tt; return true; }
   if(j.k==="grade"){ const tt=j.ts||t; if(tt<gT) return false; GR=j; gT=tt; return true; }
+  if(j.k==="boxes"){ if(j.v!==2) return false; const tt=j.ts||t; if(tt<bT) return false; BX=j; bT=tt; return true; }
+  if(j.k==="eye"){ if(j.v!==1 || !Array.isArray(j.tg) || !(j.ts>0)) return false;   // v13: the market eye
+    if(j.ts<yT) return false; EY=j; yT=j.ts; yR=t; return true; }
+  if(j.k==="ell"){ if((j.v!==1 && j.v!==2) || !Array.isArray(j.t) || !["S","B",""].includes(j.d)) return false;   // v11: the Elliott reader
+    if(t<eT) return false; EL=j; eT=t; return true; }
   return false;                                  // other boards on the topic (old v2) are ignored
 }
 function onMsg(m, bulk){
@@ -1126,16 +1601,96 @@ async function connectV(){
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && cfg){ renderAll(); connect(); connectV(); } });
 if(TEST){ window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(obj)}); renderAll(); };
   window.__alert=(title,msg,ageS)=>{ onMsg({event:"message",id:"t"+Math.random(),time:Date.now()/1000-(ageS||0),title,message:msg}); };
-  window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); }; }
+  window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); };
+  /* v14 test: a replayed boxes JSON shown as if it had arrived ageS seconds ago (the card's clock is moved to obj.ts + ageS) */
+  window.__boxes=(obj,ageS)=>{ BX=null; bT=0; if(takeState({event:"message",time:Date.now()/1000,message:JSON.stringify(obj)})) BOFF=Date.now()-(obj.ts+(ageS||0)*1000); renderAll(); }; }
+
+/* ================= v11: the Elliott card (only the reader's words and numbers; nothing computed here) ================= */
+const E_WAVE={c:"اكتملت", f:"لسا عم تتكوّن"};
+const E_STR={"قوي":"q","وسط":"m","ضعيف":"k"};
+function renderEll(){
+  const sec=$("ell");
+  if(!EL){ sec.hidden=true; return; }
+  const r=EL, age=(Date.now()-eT)/1000, old=r.st===1 || age>E_STALE_S, ok=!old && r.why==="ok" && (r.d==="S"||r.d==="B");
+  sec.hidden=false; sec.className="card ellc"+(ok?"":" off");
+  $("eTf").textContent=r.tf||"M1"; $("eAge").textContent="قبل "+ago(age*1000);
+  const dot=$("eDot"), w=$("eWord"), sub=$("eSub"); sub.textContent="";
+  if(ok){ dot.className="dot "+(r.d==="S"?"sell":"buy"); w.className="w"; w.textContent=r.d==="S"?"بيع":"شراء";
+    if(r.s){ sub.append(el("span","estr "+(E_STR[r.s]||"k"), r.s)); }
+    if(r.c!=null){ const c=el("span","econf","ثقة "); c.append(el("b",null,String(r.c))); sub.append(c); } }
+  else { dot.className="dot off"; w.className="w off"; w.textContent="طافي";
+    sub.append(el("span","ewhy", old ? "قديم" : r.why==="recount" ? "بيعيد العد" : r.why==="stopped" ? "السكانر واقف" : "ما في اتجاه")); }
+  dot.setAttribute("aria-label", w.textContent);
+  const T=$("eTg"); T.textContent="";
+  [0,1,2].forEach(i=>{ const v=ok ? r.t[i] : null, hit=ok && Array.isArray(r.h) && r.h[i]===1 && v!=null;
+    const d=el("div", hit?"hit":null), s=el("small",null,"هدف "+(i+1)); if(hit) s.append(el("i",null,"✓"));
+    d.append(s, el("b",null, v==null||isNaN(v) ? "—" : Number(v).toFixed(2))); T.append(d); });
+  $("eInv").textContent= ok && r.inv!=null && !isNaN(r.inv) ? Number(r.inv).toFixed(2) : "—";
+  const rt=r.ts||eT, m=[r.tf||"M1"];
+  if(ok && E_WAVE[r.w]) m.push(E_WAVE[r.w]);
+  m.push((old?"آخر قراءة ":"")+hm(rt));
+  if(ok && r.fl) m.push(r.fl);
+  $("eMeta").textContent=m.join(" · ");
+  $("eHelp").hidden=!(ok && r.s);
+}
+
+/* ================= v13: the market eye card (only the eye's words and numbers; nothing computed here) ================= */
+const Y_ARW={"1":"↑","-1":"↓","0":""};
+const Y_SZ={N:"القريب",D:"اليوم",W:"البعيد"};
+function yRg(a,b){ return "⁦"+usd(a)+"-"+usd(b)+"⁩"; }   // a price range stays left-to-right inside Arabic text
+function yPct(v){ return v==null||isNaN(v) ? "—" : Math.round(v)+"٪"; }
+function yChip(cls,txt,num){ const c=el("span","ych"+(cls?" "+cls:""),txt); if(num!=null){ c.append(" "); c.append(el("b",null,yPct(num))); } return c; }
+function renderEye(){
+  const sec=$("eye");
+  if(!EY){ sec.hidden=true; return; }
+  const b=EY, age=(Date.now()-yR)/1000, old=age>Y_STALE_S, rg=b.rg;
+  sec.hidden=false; sec.className="card eyec"+(old?" old":"");
+  $("yAge").textContent=(old?"آخر قراءة ":"")+hm(b.ts)+" · قبل "+ago(age*1000);
+  const dot=$("yDot"), w=$("yWord"), sub=$("ySub"); sub.textContent="";
+  if(rg){ dot.className="dot "+(rg.f===1?"tr":rg.f===-1?"sw":"un"); dot.textContent=rg.f===1?(Y_ARW[String(rg.sd)]||""):"";
+    w.className="w"; w.textContent=rg.w+(rg.f===1&&rg.sd?" "+Y_ARW[String(rg.sd)]:"");
+    if(rg.sub) sub.append(yChip(rg.c==="TW"||rg.c==="SW"?"yw":(rg.c==="T3"||rg.c==="S3"?"yq":"yi"), rg.sub));
+    if(rg.pc!=null) sub.append(yChip("", "ثقة", rg.pc));
+    if(rg.burst!=null) sub.append(yChip("yw", "قرب يفقع", rg.burst));
+    if(rg.end!=null) sub.append(yChip("yw", "قرب يخلص", rg.end));
+    if(b.yt) sub.append(yChip("yi", "ضو أصفر بس ترند"));
+    if(b.rel) sub.append(yChip("yw", "متقلّب")); }
+  else { dot.className="dot un"; dot.textContent=""; w.className="w off"; w.textContent="ناقص"; }
+  dot.setAttribute("aria-label", w.textContent);
+  const Z=$("ySz"); Z.textContent=""; const z=b.sz;
+  [["h1","ساعة"],["h3","3 ساعات"],["dy","باقي اليوم"]].forEach(([k,lbl])=>{ const d=el("div"), v=z&&z[k];
+    d.append(el("small",null,lbl), el("b",null, v&&v[0]!=null ? "~"+usd(v[0])+" دولار" : "—"), el("span",null, v&&v[1]!=null ? usd(v[1])+"-"+usd(v[2]) : ""));
+    Z.append(d); });
+  const T=$("yTg"); T.textContent="";
+  (b.tg||[]).forEach(o=>{ if(!o) return;
+    const on=o.st==="on", wt=o.st==="wait", row=el("div","yt"+(on&&o.q?" q":"")+(!on&&!wt?" off":""));
+    const n=el("div","yn",Y_SZ[o.n]||o.n); n.append(el("small",null, on ? (Y_ARW[String(o.sd)]+" اشتغل") : wt ? "بيستنى" : "ما في"));
+    if(o.ev){ n.append(el("span","ev "+(o.ev[0]==="hit"?"hit":"cx"), (o.ev[0]==="hit"?"✓ ":"✗ ")+hm(o.ev[1]))); }
+    const zc=el("div","yz");
+    if(on){ zc.append(el("b",null, usd(o.z[0])+"-"+usd(o.z[1])), el("small",null,"بيلغى "+usd(o.cx)+(o.nx?" · بعدها "+yRg(o.nx[0],o.nx[1]):""))); }
+    else if(wt && Array.isArray(o.w)){ const ws=o.w.filter(x=>x&&x.tr!=null);
+      zc.append(el("b",null, ws.map(x=>Y_ARW[String(x.sd)]+" "+yRg(x.z[0],x.z[1])).join("  ")),
+                el("small",null, ws.map(x=>(x.sd>0?"فوق ":"تحت ")+usd(x.tr)+(x.fr==="H1"?" ساعة":" ربع")).join(" · "))); }
+    else { zc.append(el("b",null,"—")); }
+    const p=el("div","yp", yPct(o.pc)); if(on&&o.q) p.append(el("small",null," قوي")); if(wt) p.prepend(el("small",null,"يشتغل؟ "));
+    row.append(n, zc, p); T.append(row); });
+  const m=[]; const v=b.vt;
+  if(v&&v.n) m.push("تأكيدات "+v.k+" من "+v.n+" "+(Y_ARW[String(v.sd)]||"تعادل")+(v.pc!=null?" ("+yPct(v.pc)+")":""));
+  if(rg) m.push("ثابت من "+(rg.since>=1440?"يوم":rg.since+" د")+(rg.mk!=null?" · يضل هيك 30 د "+yPct(rg.mk):""));
+  if(b.px) m.push("الذهب "+Number(b.px).toFixed(2));
+  if(Array.isArray(b.miss)&&b.miss.length) m.push("ناقص: "+b.miss.map(k=>({rg:"عرضي/ترند",sz:"الحركة",vt:"التأكيدات"})[k]||k).join("، "));
+  $("yMeta").textContent=m.join(" · ");
+}
 
 /* ================= tabs + render ================= */
-function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); renderGrade(); }
+function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); renderGrade(); renderEye(); renderEll(); renderOpened(); }
 const TABS=["bot","boxes","grade","light","log"];
 function showTab(name){
   tab=name; document.body.dataset.tab=name;
   document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==name);
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===name?"true":"false"));
   if(name==="log"){ unread=0; $("cLog").hidden=true; }
+  if(name==="boxes" && cfg) renderOpened();         // v14: the price map is drawn only while visible
   try{ localStorage.setItem("boxtab5", name); }catch(e){}
   window.scrollTo(0,0);
 }
@@ -1154,7 +1709,7 @@ $("saveCode").onclick=()=>{
   $("code").value=""; start();
 };
 $("reset").onclick=()=>ask({title:"تغيير الإعداد", body:"الكود بينمسح من التلفون، ولازم تلصقه من جديد.", cmd:"(ما في أمر، بس مسح الإعداد)",
-  run:()=>{ try{ localStorage.removeItem("boxcfg"); }catch(e){} cfg=null; if(es) es.close(); if(es2) es2.close(); conn="off"; S=null; sT=0; LT=null; lT=0; GR=null; gT=0; start(); }});
+  run:()=>{ try{ localStorage.removeItem("boxcfg"); }catch(e){} cfg=null; if(es) es.close(); if(es2) es2.close(); conn="off"; S=null; sT=0; BX=null; bT=0; LT=null; lT=0; GR=null; gT=0; EL=null; eT=0; EY=null; yT=0; yR=0; start(); }});
 setInterval(()=>{ if(cfg) renderAll(); },5000);
 start();
 </script>
