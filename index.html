@@ -6,10 +6,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BOX">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0d0c">
+<meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v16 (2026-12-11, STAGED in BOX-COMMANDER/APP_V16, NOT published): v15 + (A) the 🎯 Elliott mark on a box («🎯 هدف 1»,
+/* v18 (2026-12-13, STAGED, NOT published): v17 with colours only: the dark theme in MT5 night colours (black, neutral
+   greys, one blue accent for the chrome; data colours keep their meaning), the light theme with the same blue accent, and two
+   labels of the line box tab.
+   v17 (2026-12-13, STAGED in BOX-COMMANDER/APP_V17, NOT published): v16 + the line box tab «بوكس الخط»: on / off with
+   the lock, the detector line, today's counts + refusals + last three, the family's own settings (s3 set line_*), the line boxes
+   with their line and the mark «بوكس الخط» in the boxes tab. Nothing changes while the bot sends no line family state.
+   Built by APP_V17/make_app_v17.py.
+   v16 (2026-12-11, STAGED in BOX-COMMANDER/APP_V16, NOT published): v15 + (A) the 🎯 Elliott mark on a box («🎯 هدف 1»,
    «🎯🎯» with 3+ signs) wherever «💪» is shown, legend row only while present; (B) the bot gate choice «🎯 بس» beside «💪 بس»
    (offered only when the bot state says it is unlocked: er / sr), one honest line, refusal mark + wait; (C) four lights
    (الدهب · بتكوين · ناسداك · داو) in the light tab after the first {"k":"lightm"} message. Built by APP_V16/make_app_v16.py.
@@ -53,18 +60,27 @@
    tab "الضو" = the new simple light, tab "التنبيهات" = the alert feed. Shell, transport, setup code, freshness banner and confirm sheets from v4.
    No secrets in this file: topics and PIN live in the phone's localStorage. */
 :root{
-  --bg:#0b0d0c; --card:#141816; --card2:#1a1f1c; --fg:#eef1ec; --muted:#8b948d; --line:#262c28;
-  --gold:#e0b341; --gold-ink:#16130a; --ok:#3ccf8e; --warn:#f0a23b; --bad:#ff6b5e; --info:#6aa9ff;
+  --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --fg:#ffffff; --muted:#98989d; --line:#38383a;
+  --gold:#e0b341; --gold-ink:#16130a; --ok:#30d158; --warn:#ff9f0a; --bad:#ff5a50; --info:#6aa9ff;
+  --acc:#4da3ff; --acc-fill:#1a6fe0; --acc-ink:#ffffff; --bad-fill:#d1281e; --warn-fill:#b35900; --info-fill:#2d6fd0; --grey-fill:#636366;
+  --c-green:#30d158; --c-yellow:#ffd60a; --c-red:#ff453a; --c-grey:#8e8e93; --c-yellow-ink:#ffd60a;
+  --c-green-fill:#1f7a36; --c-red-fill:#d1281e; --c-grey-fill:#636366;
   --mono:ui-monospace,"SF Mono",Menlo,monospace;
   --sans:-apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif;
   --tabh:60px; color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
   --bg:#f1f2ef; --card:#ffffff; --card2:#f6f7f4; --fg:#1b1f1c; --muted:#646c66; --line:#dde1da;
-  --gold:#a87a06; --gold-ink:#ffffff; --ok:#1a7a4a; --warn:#b45309; --bad:#c0261b; --info:#2563c9; color-scheme:light}}
+  --gold:#a87a06; --gold-ink:#ffffff; --ok:#1a7a4a; --warn:#b45309; --bad:#c0261b; --info:#2563c9;
+  --acc:#0a60cc; --acc-fill:#0a60cc; --acc-ink:#ffffff; --bad-fill:#c0261b; --warn-fill:#b45309; --info-fill:#2563c9; --grey-fill:#646c66;
+  --c-green:#2fa866; --c-yellow:#e8b93a; --c-red:#d64545; --c-grey:#8b948d; --c-yellow-ink:#b8860b;
+  --c-green-fill:#2fa866; --c-red-fill:#d64545; --c-grey-fill:#8b948d; color-scheme:light}}
 :root[data-theme="light"]{
   --bg:#f1f2ef; --card:#ffffff; --card2:#f6f7f4; --fg:#1b1f1c; --muted:#646c66; --line:#dde1da;
-  --gold:#a87a06; --gold-ink:#ffffff; --ok:#1a7a4a; --warn:#b45309; --bad:#c0261b; --info:#2563c9; color-scheme:light}
+  --gold:#a87a06; --gold-ink:#ffffff; --ok:#1a7a4a; --warn:#b45309; --bad:#c0261b; --info:#2563c9;
+  --acc:#0a60cc; --acc-fill:#0a60cc; --acc-ink:#ffffff; --bad-fill:#c0261b; --warn-fill:#b45309; --info-fill:#2563c9; --grey-fill:#646c66;
+  --c-green:#2fa866; --c-yellow:#e8b93a; --c-red:#d64545; --c-grey:#8b948d; --c-yellow-ink:#b8860b;
+  --c-green-fill:#2fa866; --c-red-fill:#d64545; --c-grey-fill:#8b948d; color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--sans);overflow-x:hidden;
@@ -82,21 +98,21 @@ main{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .top .in{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
 .r1{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .brand{font-weight:800;font-size:17px;letter-spacing:.5px;white-space:nowrap}
-.brand b{color:var(--gold)}
+.brand b{color:var(--acc)}
 .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .pill{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
-.pill.live{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 60%,transparent)}.pill.live i{background:var(--ok)}
+.pill.live{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 60%,transparent)}.pill.live i{background:var(--acc)}
 .pill.warn{color:var(--warn);border-color:var(--warn)}.pill.warn i{background:var(--warn)}
-.pill.bad{color:#fff;background:var(--bad);border-color:var(--bad)}.pill.bad i{background:#fff}
+.pill.bad{color:#fff;background:var(--bad-fill);border-color:var(--bad-fill)}.pill.bad i{background:#fff}
 
 .banner{border-radius:12px;padding:8px 11px;font-size:13px;border:1px solid var(--line);background:var(--card)}
 .banner .bt{font-weight:800;font-size:14px}
 .banner .bd{margin-top:3px;color:var(--muted);font-size:12px;white-space:pre-line}
-.banner.b-live{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}.banner.b-live .bt{color:var(--ok)}
+.banner.b-live{border-color:color-mix(in srgb,var(--acc) 45%,transparent)}.banner.b-live .bt{color:var(--acc)}
 .banner.b-closed .bt{color:var(--info)}
 .banner.b-late{background:color-mix(in srgb,var(--warn) 14%,var(--card));border-color:var(--warn)}.banner.b-late .bt{color:var(--warn)}
-.banner.b-stale{background:var(--bad);border-color:var(--bad);color:#fff;padding:12px}
+.banner.b-stale{background:var(--bad-fill);border-color:var(--bad-fill);color:#fff;padding:12px}
 .banner.b-stale .bt{font-size:17px;color:#fff}
 .banner.b-stale .bd{color:#fff;opacity:.95;font-size:13px}
 .banner.b-none .bt{color:var(--muted)}
@@ -106,15 +122,15 @@ body:not([data-tab="status"]) .banner.b-stale .bd,body:not([data-tab="status"]) 
 .ack .grow{flex:1;min-width:0;overflow-wrap:anywhere}
 .ack code{font:12px var(--mono);direction:ltr;unicode-bidi:isolate;background:var(--card2);padding:1px 5px;border-radius:5px}
 .ack .res{display:block;margin-top:2px;white-space:pre-line}
-.ack.ok{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+.ack.ok{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
 .ack.err{border-color:var(--bad)}
 .ack.wait{border-color:var(--warn)}
 .ack button{min-height:28px;padding:2px 8px;font-size:12px;border-radius:8px}
 
 /* stale data: every live number is greyed and every data card says it is old */
-.oldtag{display:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--bad);color:#fff;white-space:nowrap}
+.oldtag{display:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--bad-fill);color:#fff;white-space:nowrap}
 body[data-fresh="stale"] .oldtag{display:inline-block}
-body[data-fresh="late"] .oldtag{display:inline-block;background:var(--warn)}
+body[data-fresh="late"] .oldtag{display:inline-block;background:var(--warn-fill)}
 body[data-fresh="stale"] .lv,body[data-fresh="stale"] .lv *{color:var(--muted)!important}
 body[data-fresh="stale"] .lv{opacity:.6}
 body[data-fresh="none"] .lv{opacity:.4}
@@ -129,49 +145,49 @@ h3:first-child{margin-top:0}
 .grp{font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
 .grp:first-child{margin-top:0}
 .grp::after{content:"";flex:1;height:1px;background:var(--line)}
-.grp.main{color:var(--gold)}
+.grp.main{color:var(--acc)}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
 .empty{font-size:13px;color:var(--muted);padding:10px 0;margin:0;text-align:center}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 input{width:100%;font:600 17px var(--mono);padding:10px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);direction:ltr;text-align:center}
 textarea{width:100%;font:13px var(--mono);padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);direction:ltr;min-height:70px}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button{font:600 14px var(--sans);border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:12px;padding:10px 8px;min-height:44px;cursor:pointer}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.4;cursor:default}
-button.primary{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-size:16px}
+button.primary{background:var(--acc-fill);color:var(--acc-ink);border-color:var(--acc-fill);font-size:16px}
 button.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 70%,transparent)}
-button.solid-danger{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:800}
+button.solid-danger{background:var(--bad-fill);color:#fff;border-color:var(--bad-fill);font-weight:800}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{padding:8px 10px;flex:1;min-width:58px;min-height:40px}
-.chips button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);font-weight:800}
+.chips button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);font-weight:800}
 .chips button[data-pend="1"]{border-style:dashed;border-color:var(--warn);color:var(--warn)}
-.cur{font:700 12px var(--sans);color:var(--gold)}
+.cur{font:700 12px var(--sans);color:var(--acc)}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .switch button{min-width:84px;font-weight:800}
-.switch button[aria-pressed="true"]{background:var(--ok);color:#06140c;border-color:var(--ok)}
+.switch button[aria-pressed="true"]{background:var(--acc-fill);color:var(--acc-ink);border-color:var(--acc-fill)}
 .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--muted);display:inline-block}
-.badge.on{color:var(--ok);border-color:var(--ok)}
+.badge.on{color:var(--acc);border-color:var(--acc)}
 .badge.paused{color:var(--warn);border-color:var(--warn)}
-.badge.hold{background:var(--bad);color:#fff;border-color:var(--bad)}
+.badge.hold{background:var(--bad-fill);color:#fff;border-color:var(--bad-fill)}
 .badge.scalp{color:var(--ok);border-color:var(--ok)}
-.badge.main{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.badge.main{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
 .badge.used{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info);border-color:color-mix(in srgb,var(--info) 50%,transparent)}
 .badge.dead{color:var(--muted);border-style:dashed}
 .badges{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 
 /* ---------- tabs, toast, sheet ---------- */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);
   background:color-mix(in srgb,var(--card) 95%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left))}
 nav.tabs button{background:none;border:none;border-radius:10px;min-height:var(--tabh);padding:6px 1px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
 nav.tabs button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav.tabs button[aria-selected="true"]{color:var(--gold)}
-nav.tabs .cnt{position:absolute;top:4px;left:calc(50% + 5px);min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:var(--gold-ink);font:700 11px/18px var(--mono);padding:0 4px}
-nav.tabs .cnt.bad{background:var(--bad);color:#fff}
+nav.tabs button[aria-selected="true"]{color:var(--acc)}
+nav.tabs .cnt{position:absolute;top:4px;left:calc(50% + 5px);min-width:18px;height:18px;border-radius:9px;background:var(--acc-fill);color:var(--acc-ink);font:700 11px/18px var(--mono);padding:0 4px}
+nav.tabs .cnt.bad{background:var(--bad-fill);color:#fff}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw;z-index:9;text-align:center}
 .linkbtn{background:none;border:none;color:var(--muted);font-size:12px;min-height:36px}
 .sheetbg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -185,7 +201,7 @@ nav.tabs .cnt.bad{background:var(--bad);color:#fff}
 .sheet.strong{border-top:4px solid var(--bad)}
 /* ---------- v6 (TOUCHES 2026-11-30): box card + actions, settings sheet, light gate line, account loss today ---------- */
 .gate{margin-top:10px;padding:8px 10px;border-radius:10px;font-weight:800;font-size:14px;border:1.5px solid var(--line)}
-.gate.ok{color:var(--ok);border-color:var(--ok)}.gate.bad{color:var(--bad);border-color:var(--bad)}.gate.off{color:var(--muted)}
+.gate.ok{color:var(--acc);border-color:var(--acc)}.gate.bad{color:var(--bad);border-color:var(--bad)}.gate.off{color:var(--muted)}
 .bx .cx{margin-top:8px;font-size:12px;font-weight:700;color:var(--warn)}
 .bx .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .bx .acts button{min-height:40px;font-size:13px;font-weight:700;padding:4px}
@@ -233,12 +249,29 @@ details.rules[open]{padding-bottom:10px}
 .sgs{font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap}
 /* v16: 🎯 Elliott mark + the four-market row */
 .ezc{margin-inline-start:6px}
+/* v17: the line box tab */
+.lnst{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lnst b{font-size:22px;font-weight:800;color:var(--muted)}
+.lnst b.on{color:var(--acc)}
+.lnst span{font-size:13px;color:var(--muted);min-width:0}
+.lnsw button[data-v="on"][aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.lnpend{font-size:11.5px;color:var(--warn);margin-top:6px}
+.lnhd{font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 2px}
+.lnlast{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
+.lnlast .tm{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;color:var(--muted);flex:0 0 auto}
+.lnlast .yes{color:var(--acc);font-weight:700}.lnlast .no{min-width:0}
+.lnoff .srow{opacity:.55}.lnoff .sfoot{display:none}
+.lnbx{display:block;width:100%;text-align:right;margin-top:8px;padding:9px 10px;border-radius:12px}
+.lnbx .lb1{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600}
+.lnbx .lb2{font-size:14.5px;font-weight:800;margin-top:2px;color:var(--acc)}
+.lnbx .lb3{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.abln{margin-top:6px;font-size:13px;font-weight:800;color:var(--acc)}
 .ezl{font-size:17px;text-align:center;min-width:44px}
 .mksw{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 6px}
 .mksw button{font:700 13px var(--sans);padding:7px 2px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}
-.mksw button[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mksw button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .mksw button .md{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-start:4px;vertical-align:middle;background:var(--line)}
-.mksw .md.red{background:#d64545}.mksw .md.yellow{background:#e8b93a}.mksw .md.green{background:#2fa866}.mksw .md.white{background:#fff;box-shadow:0 0 0 1px var(--muted)}
+.mksw .md.red{background:var(--c-red)}.mksw .md.yellow{background:var(--c-yellow)}.mksw .md.green{background:var(--c-green)}.mksw .md.white{background:#fff;box-shadow:0 0 0 1px var(--muted)}
 .tset{display:flex;flex-direction:column}
 .tset .tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
 .tset .tr:first-child{border-top:none}
@@ -248,11 +281,11 @@ details.rules[open]{padding-bottom:10px}
 .tset .tr .ed input,.tset .tr .ed select{flex:1;min-width:0}
 .tset .tr .ed button{flex:0 0 70px}
 /* ---------- v5 (S3 install 2026-11-30): bot = the partner's S3 controls, light = the simple new light ---------- */
-nav.tabs{grid-template-columns:repeat(5,1fr)!important}
+nav.tabs{grid-template-columns:repeat(6,1fr)!important}
 /* v9 box grade */
 :root{--gA:var(--ok);--gB:color-mix(in srgb,var(--ok) 55%,var(--gold));--gC:var(--gold);--gD:var(--warn);--gE:var(--muted)}
 .gnote{padding:8px 10px;border-radius:10px;font-weight:700;font-size:13px;text-align:center;border:1.5px solid var(--warn);color:var(--warn);margin-bottom:8px}
-.gnote.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.gnote.bad{background:var(--bad-fill);border-color:var(--bad-fill);color:#fff}
 .gr{margin-top:9px;border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:6px}
 .gtop{display:flex;align-items:center;gap:10px}
 .lt{flex:0 0 auto;min-width:54px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 6px;
@@ -300,15 +333,15 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .rw:first-child{border-top:none}
 .rw span:first-child{color:var(--muted);white-space:nowrap}
 .rw b{text-align:start;font-weight:700}
-.rw b.ok{color:var(--ok)}.rw b.warn{color:var(--warn)}.rw b.bad{color:var(--bad)}
+.rw b.ok{color:var(--acc)}.rw b.warn{color:var(--warn)}.rw b.bad{color:var(--bad)}
 #feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 #feed li{border-top:1px solid var(--line);padding:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 #feed li:first-child{border-top:none}
 #feed time{font:12px var(--mono);color:var(--muted);margin-inline-start:6px}
 .runrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .runbig{font:800 26px var(--sans)}
-.runbig.on{color:var(--ok)}.runbig.off{color:var(--bad)}
-.fault{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bad);color:#fff;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.runbig.on{color:var(--acc)}.runbig.off{color:var(--bad)}
+.fault{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bad-fill);color:#fff;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
 .pendln{margin-top:10px;padding:8px 10px;border-radius:10px;border:1px dashed var(--warn);color:var(--warn);font-size:13px;font-weight:700}
 .bx{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card2);border-inline-start:5px solid var(--muted);margin-top:8px}
 .bx.buy{border-inline-start-color:var(--ok)}.bx.sell{border-inline-start-color:var(--bad)}
@@ -323,7 +356,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .st.MANUAL{color:var(--warn);border-color:var(--warn)}.st.WAIT_RETURN{color:var(--muted);border-style:dashed}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ctl button{min-height:52px;font-size:15px;font-weight:800}
-.ctl button.go{background:var(--ok);color:#06140c;border-color:var(--ok)}
+.ctl button.go{background:var(--acc-fill);color:var(--acc-ink);border-color:var(--acc-fill)}
 .ctl button.full{grid-column:1 / -1}
 .edit{display:flex;gap:6px;margin-top:8px;align-items:end}
 .edit>div{flex:1;min-width:0}
@@ -331,7 +364,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 /* light */
 .lbig{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 6px}
 .lbig .dot{width:84px;height:84px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
-.lbig .dot.red{background:#d64545}.lbig .dot.yellow{background:#e8b93a}.lbig .dot.green{background:#2fa866}
+.lbig .dot.red{background:var(--c-red)}.lbig .dot.yellow{background:var(--c-yellow)}.lbig .dot.green{background:var(--c-green)}
 .lbig .dot.white{background:#fff;box-shadow:0 0 24px #fff}
 .lbig .dot.grey{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
 .lbig .w{font:900 40px var(--sans);line-height:1.1}
@@ -346,21 +379,21 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .newsl{border-color:var(--warn)!important}.newsl b{color:var(--warn)}
 /* v7 light: plain banner, per-horizon dots, help line */
 .lban{margin-top:8px;padding:10px 12px;border-radius:12px;font:800 17px var(--sans);text-align:center;border:1.5px solid var(--line)}
-.lban.red{background:var(--bad);color:#fff;border-color:var(--bad);font-size:19px}
-.lban.yellow{color:#b8860b;border-color:#e8b93a}.lban.green{color:var(--ok);border-color:var(--ok)}
+.lban.red{background:var(--bad-fill);color:#fff;border-color:var(--bad-fill);font-size:19px}
+.lban.yellow{color:var(--c-yellow-ink);border-color:var(--c-yellow)}.lban.green{color:var(--ok);border-color:var(--ok)}
 .lban.white{background:#fff;color:#111;border-color:#fff}
 .lhz{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .lhz small{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .lhz .row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
 .lhz .row div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0}
 .hzd{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
-.hzd.red{background:#d64545}.hzd.yellow{background:#e8b93a}.hzd.green{background:#2fa866}.hzd.white{background:#fff;box-shadow:0 0 8px #fff}
+.hzd.red{background:var(--c-red)}.hzd.yellow{background:var(--c-yellow)}.hzd.green{background:var(--c-green)}.hzd.white{background:#fff;box-shadow:0 0 8px #fff}
 .hzd.grey,.hzd.closed{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,transparent 4px,transparent 8px)}
 .lpch .row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;margin-top:4px}
 .lpch .row div{display:flex;flex-direction:column;align-items:center;min-width:0;background:none;border:none;padding:2px}
 .lpch .row span{font-size:12px;color:var(--muted)}
 .lhelp{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
-.lold{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;font-size:13px;text-align:center}
+.lold{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad-fill);color:#fff;font-weight:700;font-size:13px;text-align:center}
 /* v14: the boxes tab (A. active boxes, B. previous boxes) */
 .ab{border:1px solid var(--line);border-radius:12px;background:var(--card2);border-inline-start:6px solid var(--muted);margin-top:8px;overflow:hidden}
 .ab .arh{display:block;width:100%;min-height:0;text-align:start;background:none;border:none;border-radius:0;padding:8px 10px;font-weight:400}
@@ -368,7 +401,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .ab .l2{font-size:13px;font-weight:700;margin-top:3px}
 .ab .l3{font-size:12px;color:var(--muted);margin-top:1px}
 .ab .chev{font-size:13px;color:var(--muted)}
-.ab.open{border-color:var(--gold)}
+.ab.open{border-color:var(--acc)}
 .abx{padding:0 10px 10px}
 .rlnone{margin:6px 0;text-align:center;font-size:16px;font-weight:800;color:var(--muted)}
 .rlhd b{display:block;font:900 24px/1.25 var(--sans)}
@@ -376,8 +409,8 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .rlfp{display:block;font-size:13px;font-weight:700;margin-top:2px}
 .rlends{font-size:11px;color:var(--muted);margin-top:8px}
 .rlsq{display:flex;flex-wrap:wrap;gap:5px;direction:ltr;margin-top:3px}
-.rlsq button{width:28px;height:30px;min-height:0;padding:0;border:none;border-radius:6px;font:800 11px var(--mono);color:#fff;background:var(--muted)}
-.rlsq.buy button{background:#2fa866}.rlsq.sell button{background:#d64545}
+.rlsq button{width:28px;height:30px;min-height:0;padding:0;border:none;border-radius:6px;font:800 11px var(--mono);color:#fff;background:var(--grey-fill)}
+.rlsq.buy button{background:var(--c-green-fill)}.rlsq.sell button{background:var(--c-red-fill)}
 .rlclose{width:100%;margin-top:10px;min-height:44px;font-weight:800}
 .rlclose:disabled{opacity:.55;cursor:not-allowed}
 .rlwhy{margin:6px 0 0;font-size:12px;color:var(--warn);text-align:center}
@@ -404,7 +437,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .ab .acts button.danger{grid-column:1/-1}
 .ob h2{font-size:16px}
 .obnote{margin:0 0 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:13px;font-weight:700;text-align:center}
-.obnote.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.obnote.bad{background:var(--bad-fill);border-color:var(--bad-fill);color:#fff}
 .obnote.info{color:var(--info);border-color:color-mix(in srgb,var(--info) 50%,transparent)}
 .ob.old .obcnt,.ob.old .obdays,.ob.old .obdet,.ob.old canvas{opacity:.5}
 .obcnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
@@ -416,14 +449,14 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .obdays{display:flex;flex-wrap:wrap;gap:4px 12px;direction:ltr;margin-top:2px}
 .obday small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px;text-align:left}
 .obsq{display:flex;flex-wrap:wrap;gap:5px}
-.obsq button{width:30px;height:34px;min-height:0;padding:0;border-radius:7px;border:none;background:#8b948d;color:#fff;font:800 11px var(--mono);position:relative}
-.obsq button.u{background:#2fa866}.obsq button.d{background:#d64545}.obsq button.x{background:#8b948d}
+.obsq button{width:30px;height:34px;min-height:0;padding:0;border-radius:7px;border:none;background:var(--c-grey-fill);color:#fff;font:800 11px var(--mono);position:relative}
+.obsq button.u{background:var(--c-green-fill)}.obsq button.d{background:var(--c-red-fill)}.obsq button.x{background:var(--c-grey-fill)}
 .obsq button.o{background:var(--card);border:2px solid var(--fg);color:var(--fg)}
-.obsq button.sel{outline:3px solid var(--gold);outline-offset:2px}
-.obsq button.act::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:1.5px solid var(--card)}
+.obsq button.sel{outline:3px solid var(--acc);outline-offset:2px}
+.obsq button.act::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:1.5px solid var(--card)}
 .obsay{margin:10px 0 0;font-size:14px;font-weight:800;line-height:1.5}
-.obdet{margin-top:10px;border:1px solid var(--line);border-inline-start:6px solid #8b948d;border-radius:12px;background:var(--card2);padding:10px 12px}
-.obdet.u{border-inline-start-color:#2fa866}.obdet.d{border-inline-start-color:#d64545}.obdet.o{border-inline-start-color:var(--fg)}
+.obdet{margin-top:10px;border:1px solid var(--line);border-inline-start:6px solid var(--c-grey);border-radius:12px;background:var(--card2);padding:10px 12px}
+.obdet.u{border-inline-start-color:var(--c-green)}.obdet.d{border-inline-start-color:var(--c-red)}.obdet.o{border-inline-start-color:var(--fg)}
 .obdet .dtop{display:flex;align-items:center;gap:10px}
 .obdet .dn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--line);font:800 13px/26px var(--mono);text-align:center}
 .obdet .dgv{font:900 24px/1.25 var(--sans)}
@@ -432,15 +465,15 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .obdet .dbot{font-size:13px;font-weight:700;margin-top:6px;color:var(--warn)}
 .obdet .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .obdet .bar i{display:block;height:100%;border-radius:3px}
-.obdet.u .bar i{background:#2fa866}.obdet.d .bar i{background:#d64545}
+.obdet.u .bar i{background:var(--c-green)}.obdet.d .bar i{background:var(--c-red)}
 .obdet .dnav{direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px}
 .obdet .dnav button{min-height:38px;padding:4px 12px;font-size:13px}
 .obdet .dnav button:disabled{opacity:.35}
 .oblb{width:100%;margin-top:10px;min-height:40px;font-size:14px;font-weight:800}
 .obrows{margin-top:6px;display:flex;flex-direction:column;gap:4px}
-.obl{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:4px 8px;border-radius:9px;text-align:start;font-weight:600;font-size:13px;border-inline-start:4px solid #8b948d}
-.obl.u{border-inline-start-color:#2fa866}.obl.d{border-inline-start-color:#d64545}.obl.o{border-inline-start-color:var(--fg)}
-.obl.sel{border-color:var(--gold);border-inline-start-color:var(--gold)}
+.obl{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:4px 8px;border-radius:9px;text-align:start;font-weight:600;font-size:13px;border-inline-start:4px solid var(--c-grey)}
+.obl.u{border-inline-start-color:var(--c-green)}.obl.d{border-inline-start-color:var(--c-red)}.obl.o{border-inline-start-color:var(--fg)}
+.obl.sel{border-color:var(--acc);border-inline-start-color:var(--acc)}
 .obl .n{flex:0 0 22px;font:800 12px var(--mono);color:var(--muted)}
 .obl .tp{color:var(--muted);white-space:nowrap}
 .obl .gv{margin-inline-start:auto;font-weight:900;white-space:nowrap}
@@ -457,7 +490,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 /* ---------- v11 (ELLIOTT CARD 2026-12-04): the Elliott card under the light card ---------- */
 .ebig{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 8px 4px}
 .ebig .dot{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
-.ebig .dot.sell{background:#d64545}.ebig .dot.buy{background:#2fa866}
+.ebig .dot.sell{background:var(--c-red)}.ebig .dot.buy{background:var(--c-green)}
 .ebig .dot.off{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
 .ebig .ehd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .ebig .w{font:900 38px var(--sans);line-height:1.1}
@@ -479,7 +512,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 /* ---------- v13 (MARKET EYE 2026-12-05): the eye card under the light card ---------- */
 .ybig{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 8px 4px}
 .ybig .dot{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font:900 34px var(--sans);color:#fff}
-.ybig .dot.tr{background:var(--info)}.ybig .dot.sw{background:var(--muted)}
+.ybig .dot.tr{background:var(--info-fill)}.ybig .dot.sw{background:var(--grey-fill)}
 .ybig .dot.un{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px)}
 .ybig .yhd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .ybig .w{font:900 36px var(--sans);line-height:1.1}
@@ -604,6 +637,27 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
       <p class="obmore" id="obMore" hidden></p>
       <details class="obmap"><summary>خريطة السعر (اكبس على رقم)</summary><canvas id="obCv" aria-label="سعر الذهب والبوكسات اللي فتحناها"></canvas><p class="obmapn" id="obMapN"></p></details>
     </section>
+  </div><div class="view" data-view="line" hidden><!-- v17: LINE BOX «بوكس الخط» -->
+    <section class="card" id="lnTop">
+      <h2>بوكس الخط <span class="oldtag">قديم</span></h2>
+      <div class="lnst lv"><b id="lnWord">–</b><span id="lnSub"></span></div>
+      <div class="chips seg lnsw" id="lnSw" role="group" aria-label="بوكس الخط"><button type="button" data-v="off">طافي</button><button type="button" data-v="on">شغّال</button></div>
+      <div class="sdis" id="lnLock" hidden>بوكس الخط لسا مش جاهز</div>
+      <div class="lnpend" id="lnPend" hidden></div>
+      <div class="gate off" id="lnDet" hidden></div>
+    </section>
+    <section class="card" id="lnToday">
+      <h2>اليوم</h2>
+      <div class="rows lv" id="lnRows"></div>
+      <div class="lnhd">الرفض اليوم</div><div class="rows lv" id="lnRef"></div>
+      <div class="lnhd">آخر 3 مرات</div><div class="lv" id="lnLast"></div>
+    </section>
+    <div id="lnSet"></div>
+    <p class="hint" id="lnShare" style="margin:0 4px">الدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات</p>
+    <section class="card" id="lnBoxCard">
+      <h2>بوكسات الخط <small id="lnBoxN"></small></h2>
+      <div id="lnBoxes" class="lv"></div>
+    </section>
   </div>
 
   <!-- ================= v9: BOX GRADE (read-only) ================= -->
@@ -676,7 +730,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 
 <nav class="tabs" id="tabs" role="tablist" hidden>
   <button data-tab="bot" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M17 20v-3"/></svg>البوت<span class="cnt bad" id="cBot" hidden>!</span></button>
-  <button data-tab="boxes" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>البوكسات<span class="cnt" id="cBox" hidden></span></button>
+  <button data-tab="boxes" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>البوكسات<span class="cnt" id="cBox" hidden></span></button><button data-tab="line" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M2 12h20"/><rect x="8" y="6.5" width="8" height="11" rx="1.5"/></svg>بوكس الخط</button>
   <button data-tab="grade" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg>الدرجة<span class="cnt" id="cGr" hidden style="direction:ltr"></span></button>
   <button data-tab="light" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>الضو</button>
   <button data-tab="log" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>التنبيهات<span class="cnt" id="cLog" hidden></span></button>
@@ -1290,7 +1344,7 @@ const OB_B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_.~!*+=:;@#";
 const OB_LET=["A+","A","B","C","D","E"], OB_LIG=["white","green","yellow","red"];
 const OB_LCN={white:"أبيض",green:"أخضر",yellow:"أصفر",red:"أحمر"};
 const OB_FIELDS=[["m",13],["lv",14],["s",1],["L",3],["c",1],["l",3],["e",2],["me",13],["f",10]];
-const OB_COL={1:"#2fa866",2:"#d64545",3:"#8b948d"};
+const OB_COL={1:"--c-green-fill",2:"--c-red-fill",3:"--c-grey-fill"};
 const OB_DAY=["الأحد","الاتنين","التلاتا","الأربعا","الخميس","الجمعة","السبت"];
 const OB_STALE_S=1200;     // live: a board on every change + a keep-alive every 15 min; > 20 min = old (as the light)
 let obSel=null, obList=false, obMarks=[];
@@ -1350,6 +1404,7 @@ function renderRail(act){
 }
 function boxTags(b){
   const t=[];
+  if(b.fm==="L") t.push("بوكس الخط");     // v17: a line box
   if(b.lc) t.push("فتح والضو "+(COLN_AR[b.lc]||b.lc));
   if(b.gl) t.push(b.gl+(b.gc?" ✔":""));
   if(sgOk(b)) t.push("💪 "+b.sg+" من 10");
@@ -1360,6 +1415,7 @@ function boxFull(b){   // v10's facts + notes + controls, shown when the row is 
   const c=el("div","abx");
   const pxr=el("div","abpx"), pc=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); pxr.append(d); };
   pc("فوق", px(b.top)); pc("تحت", px(b.bot)); c.append(pxr);
+  if(b.fm==="L") c.append(el("div","abln","بوكس الخط · "+lnLineTxt(b)));     // v17
   if(b.pnl!=null) c.append(el("div","abpnl "+(b.pnl>0?"pos":b.pnl<0?"neg":""), money(b.pnl)));
   const g=el("div","abg"); const cell=(k,v)=>{ const d=el("div"); d.append(k, el("b",null,v)); g.append(d); };
   cell("الاتجاه", DIR_AR[b.dir]||b.dir||"–"); cell("اللوت", b.lot!=null?Number(b.lot).toFixed(2):"–"); cell("الصفقة", DIR_AR[b.pos]||b.pos||"–");
@@ -1484,7 +1540,7 @@ function obDraw(J, list, nOf, sel){
     const x=X(b.t), y=Y(b.px), r=b===sel?11:9;
     g.beginPath(); g.arc(x,y,r,0,7);
     if(b.e===0){ g.fillStyle=C("--card"); g.fill(); g.strokeStyle=C("--fg"); g.lineWidth=1.8; g.stroke(); g.fillStyle=C("--fg"); }
-    else { g.fillStyle=OB_COL[b.e]; g.fill(); g.strokeStyle=C("--card"); g.lineWidth=1; g.stroke(); g.fillStyle="#fff"; }
+    else { g.fillStyle=C(OB_COL[b.e]); g.fill(); g.strokeStyle=C("--card"); g.lineWidth=1; g.stroke(); g.fillStyle="#fff"; }
     if(b.ck){ g.beginPath(); g.arc(x,y,r+3,0,7); g.strokeStyle=C("--gold"); g.lineWidth=1.6; g.stroke(); }
     if(b===sel){ g.beginPath(); g.arc(x,y,r+(b.ck?6:4),0,7); g.strokeStyle=C("--fg"); g.lineWidth=2; g.stroke(); }
     g.fillStyle=b.e===0?C("--fg"):"#fff"; g.fillText(String(nOf.get(b)), x, y+.5);
@@ -1775,9 +1831,219 @@ function renderEye(){
   $("yMeta").textContent=m.join(" · ");
 }
 
+/* ================= v17: the line box tab «بوكس الخط» =================
+   State key `ln` (the bot layer's line family, only while on or a record / line box exists): on, rd (1 = unlocked), set (the
+   family's settings without the line_ prefix), t / f / n (today: touches seen / passed the form / boxes opened), r (refusals by
+   reason word), last (last three: ms, ok, why, b), det (detector ok / why, only while on). Per box: fm "L" + ln {k, p, id}.
+   Nothing is computed here but counting and showing; every command is `s3 set line_<key> <value>` through v16's send(). */
+const LN_DEF={kinds:["inv"],min_usd:3,box_u:1,colours:[],max_day:5,max_open:1,loss_usd:0,target_usd:0,target_mode:"close",lot:0};
+const LN_KIND=["inv","t1","t2","t3"], LN_KW={inv:"الإبطال",t1:"هدف 1",t2:"هدف 2",t3:"هدف 3"};
+const LN_TK={ // key -> [label, help, type]
+  kinds:["أي خطوط","البوكس بيفتح على هالخطوط بس","kinds"],
+  min_usd:["أقل حجم للشمعة","دولار (0 لـ 20)","num"],
+  box_u:["عرض البوكس","مضروب بحجم الشمعة العادي (0.25 لـ 3)","num"],
+  colours:["لون الضو","ولا لون مختار = أي ضو","cols"],
+  max_day:["كم بوكس باليوم","1 لـ 200","int"],
+  max_open:["كم بوكس مفتوح سوا","1 لـ 5","int"],
+  loss_usd:["حد خسارة البوكس","دولار (0 = طافي)","num"],
+  target_usd:["الهدف","دولار من سعر الفتح (0 = طافي)","num"],
+  target_mode:["نوع الهدف","close = تيك بروفت · trail = بيلحق","sel:close,trail"],
+  lot:["اللوت","0 = لوت البوت","num"]};
+const LN_CARDS=[
+  {id:"lnSetForm", title:"شكل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["kinds","min_usd","box_u","colours"]},
+  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_day","max_open","loss_usd","target_usd","target_mode","lot"]}];
+const LN_MONEY=new Set(["loss_usd","target_usd","target_mode","lot"]);
+const DRAFT_L={}, SENT_L={};
+let LN_BUILT=false;
+function lnObj(){ const x=S&&S.ln; return x&&typeof x==="object"&&!Array.isArray(x) ? x : null; }
+function lnBad(){ return !!(S && Object.prototype.hasOwnProperty.call(S,"ln") && !lnObj()); }
+function lnOk(k,s){   // typed text -> allowed by the bot (same ranges as the layer)
+  s=String(s);
+  if(k==="kinds"){ const a=s.split(","); return a.length>0 && a.every(x=>LN_KIND.includes(x)); }
+  if(k==="colours") return s==="" || s.split(",").every(x=>GCOLS.includes(x));
+  if(k==="target_mode") return s==="close"||s==="trail";
+  if(!/^\d+(\.\d{1,2})?$/.test(s)) return false; const x=Number(s);
+  if(k==="min_usd") return x<=20;
+  if(k==="box_u") return x>=0.25 && x<=3;
+  if(k==="max_day") return /^\d+$/.test(s) && x>=1 && x<=200;
+  if(k==="max_open") return /^\d+$/.test(s) && x>=1 && x<=5;
+  if(k==="loss_usd"||k==="target_usd") return x<=10000;
+  if(k==="lot") return x===0 || (x>=0.01 && x<=10);
+  return false; }
+function lnCanon(k,v){   // a stored value -> the command text, or null when it is not understood
+  if(k==="kinds"){ if(!Array.isArray(v) || !v.length || v.some(x=>!LN_KIND.includes(x))) return null; return LN_KIND.filter(x=>v.includes(x)).join(","); }
+  if(k==="colours"){ if(!Array.isArray(v) || v.some(x=>!GCOLS.includes(x))) return null; return GCOLS.filter(x=>v.includes(x)).join(","); }
+  if(k==="target_mode") return v==="close"||v==="trail" ? v : null;
+  if(typeof v!=="number" || !isFinite(v)) return null;
+  const s=String(v); return lnOk(k,s) ? s : null; }
+function lnCur(k){ const L=lnObj(); if(!L) return lnCanon(k, LN_DEF[k]);
+  const st=L.set&&typeof L.set==="object"&&!Array.isArray(L.set) ? L.set : {}; return lnCanon(k, st[k]); }
+function lnVal(k){ return (k in DRAFT_L) ? DRAFT_L[k] : lnCur(k); }
+function lnSame(k,a,b){ if(a==null||b==null) return false; const t=LN_TK[k][2]; return (t==="num"||t==="int") ? (a!==""&&b!==""&&Number(a)===Number(b)) : a===b; }
+function lnShown(k,v){   // a value in plain words
+  if(v==null) return "؟";
+  if(k==="kinds") return v.split(",").map(x=>LN_KW[x]||x).join(" · ");
+  if(k==="colours") return v ? v.split(",").map(x=>COLW[x]||x).join(" ") : "أي ضو";
+  if(k==="target_mode") return v==="trail" ? "تريل" : "تسكير";
+  if(k==="lot") return Number(v)===0 ? "لوت البوت" : Number(v).toFixed(2);
+  if(k==="loss_usd"||k==="target_usd") return Number(v)===0 ? "طافي" : v+" دولار";
+  if(k==="min_usd") return v+" دولار";
+  if(k==="box_u") return "× "+v;
+  return String(v); }
+function lnCmdVal(k,v){ return k==="colours" ? (v||"off") : v; }
+function lnNum(v){ return Number.isInteger(v) && v>=0 ? v : null; }
+function lnFmtP(p){ const s=(Math.round(p*100)/100).toFixed(2).replace(/\.?0+$/,""), i=s.indexOf("."), a=i<0?s:s.slice(0,i), b=i<0?"":s.slice(i);
+  return a.replace(/\B(?=(\d{3})+(?!\d))/g,",")+b; }
+function lnLineTxt(b){ const z=b&&b.ln;
+  if(z && typeof z==="object" && Object.prototype.hasOwnProperty.call(LN_KW,z.k) && typeof z.p==="number" && isFinite(z.p) && z.p>0)
+    return "على خط "+LN_KW[z.k]+" \u2066"+lnFmtP(z.p)+"\u2069";     // the price stays left-to-right after «هدف 1»
+  return "على خط ؟"; }
+const LN_WHY={opened:"انفتح بوكس", locked:"مقفول", det:"شمعة الكاشف متأخرة", bad:"البوكس طلع مش مزبوط", late:"اللمسة وصلت متأخرة",
+  det_silent:"الكاشف ساكت", cap_day:"خلص عدد بوكسات اليوم", cap_open:"في بوكس خط مفتوح (وصل الحد)", light:"الضو مش من المسموح",
+  engine:"البوت ما قبله", form:"ما عدّت الشكل", contract:"نسخة الكاشف مش مطابقة", dup:"نفس اللمسة مرتين"};
+const LN_ENG={stopped:"البوت واقف", busy:"البوت مشغول بأمر", not_armed:"البوت مش عم يدوّر", ignores:"البوت ما قبله"};
+const LN_FORM={small:"الشمعة أصغر من الحد", kind:"مش من الخطوط المختارة", contract:"نسخة الكاشف مش مطابقة", no_U:"ما في حجم شمعة",
+  same_candle:"نفس الشمعة فتحت بوكس"};
+function lnWhy(w){   // a reason word from the bot -> plain words (one refusal or one of the last three)
+  w=String(w==null?"":w); const i=w.indexOf(":"), k=i<0?w:w.slice(0,i), rest=i<0?"":w.slice(i+1);
+  if(k==="engine") return LN_ENG[rest] || "البوت ما فتحه";
+  if(k==="form") return LN_FORM[rest] || LN_WHY.form;
+  if(k==="late"){ const ms=Number(rest); return LN_WHY.late+(rest!==""&&isFinite(ms)&&ms>=0 ? " ("+Math.round(ms/1000)+" ث)" : ""); }
+  if(k==="det_silent") return rest ? rest : LN_WHY.det_silent;
+  if(k==="light") return rest&&rest!=="?" ? "الضو "+rest+" مش من المسموح" : LN_WHY.light;
+  return Object.prototype.hasOwnProperty.call(LN_WHY,k) ? LN_WHY[k] : "سبب تاني"; }
+function lnRefWord(k){ return k==="engine" ? LN_WHY.engine : k==="form" ? LN_WHY.form : Object.prototype.hasOwnProperty.call(LN_WHY,k) ? LN_WHY[k] : "سبب تاني"; }
+
+function lnBuild(){
+  const host=$("lnSet"); host.textContent="";
+  LN_CARDS.forEach(cd=>{
+    const sec=el("section","card"); sec.id=cd.id; const h=el("h2",null,cd.title); if(cd.sub) h.append(" ", el("small",null,cd.sub)); sec.append(h);
+    if(cd.id==="lnSetForm") sec.append(Object.assign(el("div","sdis"),{id:"lnSetNote",hidden:true}));
+    cd.keys.forEach(k=>{
+      const [lab,help,ty]=LN_TK[k], r=el("div","srow"); r.dataset.k="line_"+k;
+      const sh=el("div","sh"), nm=el("div","nm",lab); if(help) nm.append(el("small",null,help));
+      sh.append(nm, el("span","cv")); r.append(sh);
+      const c=el("div","ctl2");
+      if(ty==="kinds"||ty==="cols"){ const ch=el("div","chips "+(ty==="cols"?"cols":"lnk"));
+        (ty==="cols"?GCOLS:LN_KIND).forEach(v=>{ const b=el("button",null,ty==="cols"?COLN_AR[v]:LN_KW[v]); b.type="button"; b.dataset.v=v;
+          b.onclick=()=>{ if(!b.disabled) lnToggle(k,v); }; ch.append(b); });
+        c.append(ch); }
+      else if(ty.startsWith("sel:")){ const ch=el("div","chips seg");
+        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,v); b.type="button"; b.dataset.v=v; b.onclick=()=>{ if(!b.disabled) lnSetDraft(k,v); }; ch.append(b); });
+        c.append(ch); }
+      else { const inp=el("input"); inp.inputMode="decimal"; inp.autocomplete="off"; inp.setAttribute("aria-label",lab);
+        inp.addEventListener("input",()=>{ const v=clean(inp.value); if(v==="") delete DRAFT_L[k]; else DRAFT_L[k]=v; renderLine(); });
+        c.append(inp); }
+      r.append(c, Object.assign(el("div","pend"),{hidden:true}));
+      sec.append(r); });
+    const f=el("div","sfoot"), go=el("button","primary","ابعت"), no=el("button","linkbtn","إلغاء التغيير");
+    go.type=no.type="button"; go.onclick=()=>lnSend(cd);
+    no.onclick=()=>{ cd.keys.forEach(k=>delete DRAFT_L[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderLine(); };
+    f.append(go,no); sec.append(f); host.append(sec); });
+  $("lnSw").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(!b.disabled) lnSwitch(b.dataset.v); });
+  LN_BUILT=true; }
+function lnSetDraft(k,v){ if(lnSame(k,v,lnCur(k))) delete DRAFT_L[k]; else DRAFT_L[k]=v; renderLine(); }
+function lnToggle(k,v){
+  const all=k==="kinds"?LN_KIND:GCOLS, now=lnVal(k), set=new Set(now ? now.split(",") : []);
+  if(set.has(v)) set.delete(v); else set.add(v);
+  if(k==="kinds" && !set.size){ toast("لازم خط واحد على الأقل"); return; }
+  lnSetDraft(k, all.filter(x=>set.has(x)).join(",")); }
+function lnSwitch(v){
+  const L=lnObj(); if(!L) return;
+  const now=L.on===true ? "on" : "off"; if(v===now) return;
+  if(v==="on"){ if(L.rd!==1) return;
+    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط لما تلمسه شمعة الـ5 ثواني، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات.",
+         cmd:"s3 set line_on on", strong:true, warn:"⚠️ هاد بيفتح صفقات حقيقية.", run:async ()=>{ if(await send("s3 set line_on on")){ SENT_L.on={v:"on",t:Date.now()}; renderLine(); } }}); }
+  else ask({title:"بوكس الخط: طفي", body:"ما بيفتح بوكسات خط جديدة.\nبوكسات الخط المفتوحة بتضل زي ما هي.", cmd:"s3 set line_on off",
+         run:async ()=>{ if(await send("s3 set line_on off")){ SENT_L.on={v:"off",t:Date.now()}; renderLine(); } }}); }
+function lnSend(cd){
+  const keys=cd.keys.filter(k=>k in DRAFT_L); if(!keys.length || !lnObj()) return;
+  for(const k of keys){ if(!lnOk(k,DRAFT_L[k])){ toast(LN_TK[k][0]+": قيمة مش مقبولة ("+LN_TK[k][1]+")"); return; } }
+  const cmds=keys.map(k=>`s3 set line_${k} ${lnCmdVal(k,DRAFT_L[k])}`);
+  const lines=keys.map(k=>LN_TK[k][0]+": "+lnShown(k,lnCur(k))+" ← "+lnShown(k,DRAFT_L[k]));
+  lines.push("", "لبوكسات الخط الجديدة بس. البوكسات المفتوحة ما بتتأثر.");
+  const snap=Object.fromEntries(keys.map(k=>[k,DRAFT_L[k]]));
+  ask({title:cd.title, body:lines.join("\n"), cmd:cmds.join("\n"),
+       warn: keys.some(k=>LN_MONEY.has(k)) ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
+       run: async ()=>{ for(let i=0;i<cmds.length;i++){ if(i) await new Promise(r=>setTimeout(r,600)); if(!(await send(cmds[i]))) return; }
+         keys.forEach(k=>{ SENT_L[k]={v:snap[k], t:Date.now()}; if(DRAFT_L[k]===snap[k]) delete DRAFT_L[k]; });
+         $(cd.id).querySelectorAll("input").forEach(i=>i.value=""); renderLine(); }}); }
+
+function lnRenderTop(L){
+  const w=$("lnWord"), sub=$("lnSub"), lock=$("lnLock"), det=$("lnDet"), pend=$("lnPend"), on=!!(L&&L.on===true), rd=!!(L&&L.rd===1);
+  w.className=on?"on":""; det.hidden=true; lock.hidden=true;
+  if(!S){ w.textContent="–"; sub.textContent="بستنّى حالة البوت…"; }
+  else if(lnBad()){ w.textContent="؟"; sub.textContent="حالة بوكس الخط مش مفهومة"; }
+  else if(!L){ w.textContent="طافي"; sub.textContent="🔒 مقفول أو طافي: البوت ما بيبعت تفاصيل بوكس الخط وهو طافي"; }
+  else { w.textContent=on?"شغّال":"طافي"; sub.textContent=rd ? (on?"بيفتح بوكس على الخط لما تلمسه شمعة":"جاهز، بس طافي") : "";
+    lock.hidden=rd;
+    if(on){ det.hidden=false; const d=L.det;
+      if(d && typeof d==="object" && d.ok===true){ det.className="gate ok"; det.textContent="الكاشف شغّال"; }
+      else if(d && typeof d==="object" && d.ok===false){ det.className="gate bad"; det.textContent="⛔ "+(d.why?String(d.why):"الكاشف ساكت")+": ما في بوكسات خط هلأ"; }
+      else { det.className="gate off"; det.textContent="الكاشف: ما بعرف"; } } }
+  const cur=on?"on":"off";
+  $("lnSw").querySelectorAll("button").forEach(b=>{ const v=b.dataset.v;
+    b.disabled = !L || (v==="on" && !rd && !on);
+    b.setAttribute("aria-pressed", String(!!S && !lnBad() && v===cur)); });
+  if(SENT_L.on && ((L && SENT_L.on.v===cur) || Date.now()-SENT_L.on.t>120000)) delete SENT_L.on;
+  pend.hidden=!SENT_L.on; pend.textContent=SENT_L.on ? "⏳ انبعت: "+(SENT_L.on.v==="on"?"شغّال":"طافي")+" · بستنّى البوت يأكّد" : ""; }
+function lnRenderToday(L){
+  const R=$("lnRows"), F=$("lnRef"), T=$("lnLast"); R.textContent=""; F.textContent=""; T.textContent="";
+  const row=(host,k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); host.append(d); };
+  if(!L){ R.append(el("p","empty", !S ? "بستنّى حالة البوت…" : lnBad() ? "حالة بوكس الخط مش مفهومة" : "ما في أرقام: بوكس الخط طافي"));
+    F.append(el("p","empty","–")); T.append(el("p","empty","–")); return; }
+  const t=lnNum(L.t), f=lnNum(L.f), n=lnNum(L.n), md=lnCur("max_day");
+  row(R,"لمسات شافها اليوم", t==null?"–":String(t));
+  row(R,"بتستاهل بوكس", f==null?"–":String(f));
+  if(t!=null && f!=null && t>=f) row(R,"ما بتستاهل بوكس", String(t-f));
+  row(R,"بوكسات انفتحت", n==null?"–":String(n)+(md!=null?" من "+md:""), n?"ok":null);
+  const grp=new Map(), r=L.r;
+  if(r && typeof r==="object" && !Array.isArray(r)) Object.keys(r).forEach(k=>{ const c=lnNum(r[k]); if(!c) return; const w=lnRefWord(k); grp.set(w,(grp.get(w)||0)+c); });
+  if(!grp.size) F.append(el("p","empty","ما في رفض اليوم"));
+  else [...grp.entries()].sort((a,b)=>b[1]-a[1]).forEach(([w,c])=>row(F,w,String(c),"warn"));
+  const last=Array.isArray(L.last) ? L.last.filter(x=>x && typeof x==="object" && typeof x.ms==="number" && isFinite(x.ms)).slice(-3).reverse() : [];
+  if(!last.length){ T.append(el("p","empty","ما في لسا")); return; }
+  last.forEach(x=>{ const d=el("div","lnlast"); d.append(el("span","tm",hm(x.ms)));
+    d.append(x.ok===true ? el("span","yes","✅ "+LN_WHY.opened) : el("span","no","❌ ما انفتح: "+lnWhy(x.why))); T.append(d); }); }
+function lnRenderSet(L){
+  if(!LN_BUILT) lnBuild();
+  const edit=!!L;
+  if(!edit) Object.keys(DRAFT_L).forEach(k=>delete DRAFT_L[k]);
+  Object.keys(DRAFT_L).forEach(k=>{ if(lnSame(k,DRAFT_L[k],lnCur(k))) delete DRAFT_L[k]; });
+  Object.keys(SENT_L).forEach(k=>{ if(k!=="on" && (lnSame(k,SENT_L[k].v,lnCur(k)) || Date.now()-SENT_L[k].t>120000)) delete SENT_L[k]; });
+  const note=$("lnSetNote"); note.hidden=edit;
+  note.textContent= !S ? "بستنّى حالة البوت…" : lnBad() ? "حالة بوكس الخط مش مفهومة: هاي القيم الأصلية، ما بتنبعت" : "هاي القيم الأصلية: البوت ما بيبعت المحفوظ وهو طافي، فما في تعديل من هون هلأ";
+  LN_CARDS.forEach(cd=>{
+    const sec=$(cd.id); let n=0; sec.classList.toggle("lnoff",!edit);
+    cd.keys.forEach(k=>{
+      const r=sec.querySelector(`.srow[data-k="line_${k}"]`), ty=LN_TK[k][2], cur=lnCur(k), v=lnVal(k), chg=k in DRAFT_L; n+=chg?1:0;
+      r.classList.toggle("chg",chg); r.querySelector(".cv").textContent=lnShown(k,cur);
+      if(ty==="kinds"||ty==="cols"||ty.startsWith("sel:")){ const p=new Set(v==null?[]:ty.startsWith("sel:")?[v]:(v?v.split(","):[]));
+        r.querySelectorAll("button").forEach(b=>{ b.disabled=!edit; b.setAttribute("aria-pressed", String(p.has(b.dataset.v))); }); }
+      else { const inp=r.querySelector("input"); inp.disabled=!edit; inp.placeholder=cur==null?"؟":cur; if(!chg && document.activeElement!==inp) inp.value=""; }
+      const p=r.querySelector(".pend"), s=SENT_L[k]; p.hidden=!s; if(s) p.textContent="⏳ انبعت: "+lnShown(k,s.v)+" · بستنّى البوت يأكّد"; });
+    const go=sec.querySelector(".sfoot .primary"), no=sec.querySelector(".sfoot .linkbtn");
+    go.disabled=!n||!edit; go.textContent= n ? "ابعت ("+n+")" : "ابعت"; no.hidden=!n; }); }
+function lnRenderBoxes(){
+  const H=$("lnBoxes"); H.textContent="";
+  const all=S ? allBoxes().filter(b=>b && typeof b==="object" && b.fm==="L") : [];
+  const list=all.slice().reverse().slice(0,10);           // newest first
+  $("lnBoxN").textContent=all.length?String(all.length):"";
+  if(!list.length){ H.append(el("p","empty", S ? "ما في بوكسات خط" : "بستنّى حالة البوت…")); return; }
+  list.forEach(b=>{ const over=boxOver(b), x=el("button","lnbx"); x.type="button";
+    const l1=el("div","lb1"); l1.append(el("span",null,DIR_AR[b.dir]||b.dir||"–"), el("span",null, over?"خلص":(ST_AR[b.st]||b.st||"–")));
+    if(typeof b.ct==="number") l1.append(el("span",null,obDay(b.ct,Date.now())+hm(b.ct)));
+    const l3=el("div","lb3","الصفقة "+(DIR_AR[b.pos]||b.pos||"–"));
+    if(b.fp!=null && !isNaN(b.fp)){ l3.append(" · عايم "); l3.append(mnum(b.fp)); }
+    if(b.cx) l3.append(" · ⛔ ملغى"); else if(!over) l3.append(" · اكبس للتفاصيل");
+    x.append(l1, el("div","lb2",lnLineTxt(b)), l3);
+    if(over) x.disabled=true; else x.onclick=()=>{ abOpen=String(b.id); showTab("boxes"); renderBoxTab(); };
+    H.append(x); }); }
+function renderLine(){ const L=lnObj(); lnRenderTop(L); lnRenderToday(L); lnRenderSet(L); lnRenderBoxes(); }
+
 /* ================= tabs + render ================= */
-function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); renderGrade(); renderEye(); renderEll(); renderOpened(); }
-const TABS=["bot","boxes","grade","light","log"];
+function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); renderGrade(); renderEye(); renderEll(); renderOpened(); renderLine(); }
+const TABS=["bot","boxes","line","grade","light","log"];
 function showTab(name){
   tab=name; document.body.dataset.tab=name;
   document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==name);
