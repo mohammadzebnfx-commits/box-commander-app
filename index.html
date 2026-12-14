@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v22 (2026-12-14, STAGED, NOT published): v21 + the lines list: per line its state, a tap = that line's sheet
+/* v23 (2026-12-14, STAGED, NOT published): v22 + in the lines list, per line the time frames it came out on
+   (quiet chips «1د» «5د» «15د» «ساعة» «4س»; the same labels in the line's sheet as «طالع على: …»).
+   v22 (2026-12-14, STAGED, NOT published): v21 + the lines list: per line its state, a tap = that line's sheet
    (cancel / switch on / after its box closes), and «الخط بعد ما يسكر بوكسه» in the limits card.
    v21 (2026-12-14): v19 + the card «خطوط الإبطال» in the line box tab (the waiting lines, shown as sent).
    v19 (2026-12-13, STAGED, NOT published): v18 with the line box tab's width row removed and the candle size
@@ -281,6 +283,12 @@ details.rules[open]{padding-bottom:10px}
 .ivl .ivs small{font-weight:400;color:var(--muted);font-size:11.5px}
 .ivl .ivs i{font-style:normal;color:var(--warn)}
 .ivl.tap .ivs::after{content:" \2039";color:var(--muted)}
+/* v23: the frames a line came out on (quiet chips, the neutral badge) */
+.ivl.fr{flex-wrap:wrap;justify-content:flex-start;row-gap:3px}
+.ivl.fr > span{margin-inline-start:auto}
+.ivl .ivf{display:inline-flex;flex-wrap:wrap;gap:3px;align-self:center;min-width:0}
+.ivl .ivf .badge{font-style:normal;font-size:10.5px;padding:0 6px;line-height:16px}
+.sheet .shx .shf{font-size:12.5px;color:var(--muted)}
 .sheet .shx{margin-top:12px;display:grid;gap:8px}
 .sheet .shx .nm{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
 .lnlast{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
@@ -2100,12 +2108,15 @@ function ivKey(p){ return String(Math.round(p*100)); }
 function ivA(f){ const a=f&24; return a===8 ? "keep" : a===16 ? "cancel" : ""; }
 function ivDone(s,f){ if(s.f==="x") return s.v==="off" ? !!(f&1) : !(f&3); return ivA(f)===(s.v==="default" ? "" : s.v); }
 function ivWord(f){ const w=[f&1 ? "ملغي" : f&2 ? "انلغى لحاله" : "شغّال"]; if(f&4) w.push("بوكسه مفتوح"); return w.join(" · "); }
+const IV_FRW=[[1,"1د"],[2,"5د"],[4,"15د"],[8,"ساعة"],[16,"4س"]];   // v23: frames bitmask -> labels, fixed order
+function ivFr(x){ return Number.isInteger(x) && x>=1 && x<=31 ? x : 0; }
+function ivFrW(fr){ return IV_FRW.filter(([b])=>fr&b).map(([,w])=>w); }
 function ivTag(f){ const a=ivA(f); return a==="keep" ? "بيضل" : a==="cancel" ? "بينلغى بعد التسكير" : ""; }
 function ivGo(p,kind,v,label){
   const ps=p.toFixed(2), k=ivKey(p), cmd="s3 line "+ps+" "+(kind==="x" ? v : "after "+v), L=lnObj();
   ask({title:"الخط "+ps, body:label, cmd, warn: kind==="x" && v==="on" && L && L.on===true ? "⚠️ هاد بيفتح صفقات حقيقية." : "",
        run:async ()=>{ if(await send(cmd)){ IV_SENT[k]={f:kind, v, t:Date.now()}; renderLine(); } }}); }
-function ivSheet(p,f){
+function ivSheet(p,f,fr){
   const ps=p.toFixed(2), on=!(f&3), a=ivA(f)||"default", X=$("shX"); X.textContent="";
   $("shT").textContent="الخط "+ps; const tg=ivTag(f); $("shB").textContent=ivWord(f)+(tg ? " · "+tg : "");
   $("shW").hidden=true; $("shS").hidden=true; $("shYes").hidden=true; $("sheet").classList.remove("strong"); clearInterval(sheetTimer); sheetRun=null;
@@ -2114,12 +2125,13 @@ function ivSheet(p,f){
   const ch=el("div","chips seg");
   [["keep","بيضل شغّال"],["cancel","بينلغى لحاله"],["default","زي الإعداد العام"]].forEach(([v,w])=>{ const c=el("button",null,w); c.type="button"; c.dataset.v=v;
     c.setAttribute("aria-pressed",String(v===a)); c.disabled=v===a; c.onclick=()=>{ if(!c.disabled) ivGo(p,"a",v,"بعد ما يسكر بوكسه: "+w); }; ch.append(c); });
+  if(fr) X.append(el("div","shf","طالع على: "+ivFrW(fr).join(" · ")));   // v23
   X.append(b, el("div","nm","بعد ما يسكر بوكسه"), ch); X.hidden=false; $("sheetBg").hidden=false; }
 function renderInv(){
   const R=$("ivRows"), N=$("ivN"), note=$("ivNote"), P=$("ivP"); R.textContent=""; N.textContent=""; note.hidden=true; P.hidden=true; P.textContent="";
   if(!IV){ R.append(el("p","empty","بستنّى قائمة الخطوط…")); return; }
   const age=(Date.now()-ivT)/1000, old=age>IV_STALE_S;
-  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null, ivFl(x[2])])
+  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null, ivFl(x[2]), ivFr(x[3])])
     .sort((a,b)=>a[1]==null&&b[1]==null ? b[0]-a[0] : a[1]==null ? 1 : b[1]==null ? -1 : b[1]-a[1] || b[0]-a[0]);   // newest first; no time = last
   const n=typeof IV.n==="number"&&IV.n>=rows.length ? IV.n : rows.length;
   const cx=IV.c===1, can=cx && !old && IV.ok===1;
@@ -2138,7 +2150,8 @@ function renderInv(){
       if(tg) st.append(" ", el("small",null,tg)); if(s) st.append(el("i",null," · ⏳ انبعت"));
       d.classList.add("cx"); d.append(st);
       if(can && x[0]<100000){ d.classList.add("tap"); d.setAttribute("role","button"); d.tabIndex=0;
-        d.onclick=()=>ivSheet(x[0],f); d.onkeydown=e=>{ if(e.key==="Enter") ivSheet(x[0],f); }; } }
+        d.onclick=()=>ivSheet(x[0],f,x[3]); d.onkeydown=e=>{ if(e.key==="Enter") ivSheet(x[0],f,x[3]); }; } }
+    if(x[3]){ const fc=el("div","ivf"); ivFrW(x[3]).forEach(t=>fc.append(el("i","badge",t))); d.classList.add("fr"); d.append(fc); }   // v23
     d.append(el("span",null,w.join(" · "))); R.append(d); });
   if(n>rows.length) R.append(el("p","empty","وفي "+(n-rows.length)+" خط أبعد عن السعر"));
 }
