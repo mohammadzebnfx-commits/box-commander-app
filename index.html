@@ -9,7 +9,8 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v19 (2026-12-13, STAGED, NOT published): v18 with the line box tab's width row removed and the candle size
+/* v21 (2026-12-14): v19 + the card «خطوط الإبطال» in the line box tab (the waiting lines, shown as sent).
+   v19 (2026-12-13, STAGED, NOT published): v18 with the line box tab's width row removed and the candle size
    default 0 («أي شمعة»).
    v18 (2026-12-13, STAGED, NOT published): v17 with colours only: the dark theme in MT5 night colours (black, neutral
    greys, one blue accent for the chrome; data colours keep their meaning), the light theme with the same blue accent, and two
@@ -259,6 +260,14 @@ details.rules[open]{padding-bottom:10px}
 .lnsw button[data-v="on"][aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .lnpend{font-size:11.5px;color:var(--warn);margin-top:6px}
 .lnhd{font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 2px}
+.ivl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.ivl:first-child{border-top:none}
+.ivl b{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-weight:800}
+.ivl span{color:var(--muted);font-size:12px}
+.ivl.cur b{color:var(--acc)}
+.ivl.px{border-top:1px dashed var(--acc);border-bottom:1px dashed var(--acc);padding:5px 0}
+.ivl.px + .ivl{border-top:none}
+.ivl.px b,.ivl.px span{color:var(--acc);font-size:12px}
 .lnlast{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
 .lnlast .tm{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;color:var(--muted);flex:0 0 auto}
 .lnlast .yes{color:var(--acc);font-weight:700}.lnlast .no{min-width:0}
@@ -648,6 +657,11 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
       <div class="lnpend" id="lnPend" hidden></div>
       <div class="gate off" id="lnDet" hidden></div>
     </section>
+    <section class="card" id="ivCard">
+      <h2>خطوط الإبطال <small id="ivN"></small></h2>
+      <div class="gate off" id="ivNote" hidden></div>
+      <div class="lv" id="ivRows"></div>
+    </section>
     <section class="card" id="lnToday">
       <h2>اليوم</h2>
       <div class="rows lv" id="lnRows"></div>
@@ -770,6 +784,8 @@ let BX=null, bT=0, BOFF=0; // v14: last opened-boxes board + its time (ms); BOFF
 const G_STALE_S = 720;     // the grade sender publishes on change + a 5-min heartbeat; > 12 min = old
 let EY=null, yT=0, yR=0;   // v13: last market-eye board {"k":"eye"}, its minute (ms) and the time its message arrived
 const Y_STALE_S = 420;     // the eye publishes on change + a 5-min heartbeat; > 7 min = old
+let IV=null, ivT=0;        // v21: the waiting invalidation lines {"k":"invl"} + the time the message arrived (ms)
+const IV_STALE_S = 420;    // the lines sender publishes on change + a 2-min heartbeat; > 7 min = old
 let EL=null, eT=0;         // v11: last Elliott reading {"k":"ell"} + the time its message arrived (ms)
 const E_STALE_S = 720;     // the Elliott reader publishes on change + a 5-min heartbeat; > 12 min = old
 const gOpen=new Set();     // older boxes the user opened (kept across the 5-s re-render)
@@ -1716,6 +1732,8 @@ function takeState(m){
   if(j.k==="boxes"){ if(j.v!==2) return false; const tt=j.ts||t; if(tt<bT) return false; BX=j; bT=tt; return true; }
   if(j.k==="eye"){ if(j.v!==1 || !Array.isArray(j.tg) || !(j.ts>0)) return false;   // v13: the market eye
     if(j.ts<yT) return false; EY=j; yT=j.ts; yR=t; return true; }
+  if(j.k==="invl"){ if(j.v!==1 || !Array.isArray(j.l)) return false;   // v21: the waiting invalidation lines
+    const tt=(typeof j.ts==="number"&&j.ts>0)?j.ts:t; if(tt<ivT) return false; IV=j; ivT=tt; return true; }
   if(j.k==="ell"){ if((j.v!==1 && j.v!==2) || !Array.isArray(j.t) || !["S","B",""].includes(j.d)) return false;   // v11: the Elliott reader
     if(t<eT) return false; EL=j; eT=t; return true; }
   return false;                                  // other boards on the topic (old v2) are ignored
@@ -1750,7 +1768,8 @@ async function connectV(){
   es2=new EventSource(`${NTFY}/${cfg.v}/sse`); es2.onmessage=e=>{ try{ if(takeState(JSON.parse(e.data))) renderAll(); }catch(x){} };
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && cfg){ renderAll(); connect(); connectV(); } });
-if(TEST){ window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(obj)}); renderAll(); };
+if(TEST){ window.__invl=(obj,ageS)=>{ IV=null; ivT=0; takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(Object.assign({k:"invl",v:1,ts:Date.now()-(ageS||0)*1000},obj))}); renderAll(); };
+  window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(obj)}); renderAll(); };
   window.__alert=(title,msg,ageS)=>{ onMsg({event:"message",id:"t"+Math.random(),time:Date.now()/1000-(ageS||0),title,message:msg}); };
   window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); };
   /* v14 test: a replayed boxes JSON shown as if it had arrived ageS seconds ago (the card's clock is moved to obj.ts + ageS) */
@@ -2038,7 +2057,31 @@ function lnRenderBoxes(){
     x.append(l1, el("div","lb2",lnLineTxt(b)), l3);
     if(over) x.disabled=true; else x.onclick=()=>{ abOpen=String(b.id); showTab("boxes"); renderBoxTab(); };
     H.append(x); }); }
-function renderLine(){ const L=lnObj(); lnRenderTop(L); lnRenderToday(L); lnRenderSet(L); lnRenderBoxes(); }
+/* v21: the invalidation lines the detector holds now (shown as sent; nothing computed here but the price's place) */
+function ivWhen(s){ const d=new Date(s*1000), n=new Date(Date.now()), p=x=>String(x).padStart(2,"0");
+  const same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
+  return (same?"":p(d.getDate())+"/"+p(d.getMonth()+1)+" ")+hm(s*1000); }
+function renderInv(){
+  const R=$("ivRows"), N=$("ivN"), note=$("ivNote"); R.textContent=""; N.textContent=""; note.hidden=true;
+  if(!IV){ R.append(el("p","empty","بستنّى قائمة الخطوط…")); return; }
+  const age=(Date.now()-ivT)/1000, old=age>IV_STALE_S;
+  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null]).sort((a,b)=>b[0]-a[0]);
+  const n=typeof IV.n==="number"&&IV.n>=rows.length ? IV.n : rows.length;
+  N.textContent=n+" · قبل "+ago(age*1000);
+  if(old){ note.hidden=false; note.className="gate bad"; note.textContent="⛔ القائمة قديمة: آخر تحديث "+hm(ivT); }
+  else if(IV.ok!==1){ note.hidden=false; note.className="gate bad"; note.textContent="⛔ الكاشف ساكت: الخطوط مش مراقبة هلأ"; }
+  if(!rows.length){ R.append(el("p","empty","ما في خطوط مستنية هلأ")); return; }
+  const bid=(!old && typeof IV.bid==="number" && isFinite(IV.bid)) ? IV.bid : null, cur=typeof IV.cur==="number" ? IV.cur : null;
+  let put=bid==null;
+  const price=()=>{ const d=el("div","ivl px"); d.append(el("span",null,"السعر هلأ"), el("b",null,bid.toFixed(2))); R.append(d); put=true; };
+  rows.forEach(x=>{ if(!put && bid>=x[0]) price();
+    const d=el("div","ivl"+(cur!=null && Math.abs(cur-x[0])<0.005?" cur":""));
+    const w=[]; if(cur!=null && Math.abs(cur-x[0])<0.005) w.push("إبطال السكانر هلأ"); if(x[1]!=null) w.push("انحط "+ivWhen(x[1]));
+    d.append(el("b",null,x[0].toFixed(2)), el("span",null,w.join(" · "))); R.append(d); });
+  if(!put) price();
+  if(n>rows.length) R.append(el("p","empty","وفي "+(n-rows.length)+" خط أبعد عن السعر"));
+}
+function renderLine(){ const L=lnObj(); lnRenderTop(L); renderInv(); lnRenderToday(L); lnRenderSet(L); lnRenderBoxes(); }
 
 /* ================= tabs + render ================= */
 function renderAll(){ renderBanner(); renderAck(); renderBot(); renderTouches(); renderLight(); renderGrade(); renderEye(); renderEll(); renderOpened(); renderLine(); }
