@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v21 (2026-12-14): v19 + the card «خطوط الإبطال» in the line box tab (the waiting lines, shown as sent).
+/* v22 (2026-12-14, STAGED, NOT published): v21 + the lines list: per line its state, a tap = that line's sheet
+   (cancel / switch on / after its box closes), and «الخط بعد ما يسكر بوكسه» in the limits card.
+   v21 (2026-12-14): v19 + the card «خطوط الإبطال» in the line box tab (the waiting lines, shown as sent).
    v19 (2026-12-13, STAGED, NOT published): v18 with the line box tab's width row removed and the candle size
    default 0 («أي شمعة»).
    v18 (2026-12-13, STAGED, NOT published): v17 with colours only: the dark theme in MT5 night colours (black, neutral
@@ -268,6 +270,19 @@ details.rules[open]{padding-bottom:10px}
 .ivl.px{border-top:1px dashed var(--acc);border-bottom:1px dashed var(--acc);padding:5px 0}
 .ivl.px + .ivl{border-top:none}
 .ivl.px b,.ivl.px span{color:var(--acc);font-size:12px}
+/* v22: the lines list (newest first, the price once at the top, one state word per line) */
+.ivp{font-size:12px;color:var(--acc);margin:0 0 4px}
+.ivp b{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-weight:800}
+.ivl.cx{flex-wrap:wrap;justify-content:flex-start;row-gap:2px;padding:7px 0}
+.ivl.cx span{margin-inline-start:auto}
+.ivl.tap{cursor:pointer}
+.ivl .ivs{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ok)}
+.ivl .ivs.x{color:var(--bad)}
+.ivl .ivs small{font-weight:400;color:var(--muted);font-size:11.5px}
+.ivl .ivs i{font-style:normal;color:var(--warn)}
+.ivl.tap .ivs::after{content:" \2039";color:var(--muted)}
+.sheet .shx{margin-top:12px;display:grid;gap:8px}
+.sheet .shx .nm{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
 .lnlast{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
 .lnlast .tm{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;color:var(--muted);flex:0 0 auto}
 .lnlast .yes{color:var(--acc);font-weight:700}.lnlast .no{min-width:0}
@@ -660,6 +675,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
     <section class="card" id="ivCard">
       <h2>خطوط الإبطال <small id="ivN"></small></h2>
       <div class="gate off" id="ivNote" hidden></div>
+      <p class="ivp" id="ivP" hidden></p>
       <div class="lv" id="ivRows"></div>
     </section>
     <section class="card" id="lnToday">
@@ -757,7 +773,8 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
     <h4 id="shT"></h4>
     <div class="sb" id="shB"></div>
     <div class="sw" id="shW" hidden></div>
-    <div class="sc">الأمر اللي رح ينبعت:<br><code id="shC"></code></div>
+    <div class="shx" id="shX" hidden></div>
+    <div class="sc" id="shS">الأمر اللي رح ينبعت:<br><code id="shC"></code></div>
     <div class="grid2"><button id="shNo">لأ، رجوع</button><button id="shYes" class="primary">أكّد وابعت</button></div>
   </div>
 </div>
@@ -875,6 +892,7 @@ async function send(text){
 /* ================= confirmation sheet (same as v4) ================= */
 let sheetRun=null, sheetTimer=null;
 function ask(o){   // {title, body, cmd, strong, warn, run}
+  $("shX").hidden=true; $("shX").textContent=""; $("shS").hidden=false; $("shYes").hidden=false;   // v22: back from a line's choices
   $("shT").textContent=o.title; $("shB").textContent=o.body||""; $("shC").textContent=o.cmd;
   const w=$("shW"), warn=[o.warn, usable()?"":"⛔ البيانات قديمة: الحالة اللي شايفها مش لايف."].filter(Boolean).join("\n");
   w.hidden=!warn; w.textContent=warn;
@@ -1769,6 +1787,7 @@ async function connectV(){
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && cfg){ renderAll(); connect(); connectV(); } });
 if(TEST){ window.__invl=(obj,ageS)=>{ IV=null; ivT=0; takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(Object.assign({k:"invl",v:1,ts:Date.now()-(ageS||0)*1000},obj))}); renderAll(); };
+  window.__ivSent=()=>IV_SENT; window.__draftL=()=>DRAFT_L;   // v22 tests
   window.__state=(obj,ageS)=>{ takeState({event:"message",time:Date.now()/1000-(ageS||0),message:JSON.stringify(obj)}); renderAll(); };
   window.__alert=(title,msg,ageS)=>{ onMsg({event:"message",id:"t"+Math.random(),time:Date.now()/1000-(ageS||0),title,message:msg}); };
   window.__rawState=(title,msg)=>{ if(takeState({event:"message",time:Date.now()/1000,title,message:msg})) renderAll(); };
@@ -1868,10 +1887,14 @@ const LN_TK={ // key -> [label, help, type]
   loss_usd:["حد خسارة البوكس","دولار (0 = طافي)","num"],
   target_usd:["الهدف","دولار من سعر الفتح (0 = طافي)","num"],
   target_mode:["نوع الهدف","close = تيك بروفت · trail = بيلحق","sel:close,trail"],
-  lot:["اللوت","0 = لوت البوت","num"]};
+  lot:["اللوت","0 = لوت البوت","num"],
+  after_close:["الخط بعد ما يسكر بوكسه","","sel:keep,cancel"]};   // v22: shown only while the bot sends set.after_close
+const LN_SELW={keep:"بيضل شغّال", cancel:"بينلغى لحاله"};
+let LN_ACROW=null;
+function lnHasAC(L){ return !!(L && L.set && typeof L.set==="object" && !Array.isArray(L.set) && Object.prototype.hasOwnProperty.call(L.set,"after_close")); }
 const LN_CARDS=[
   {id:"lnSetForm", title:"شكل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["kinds","min_usd","colours"]},
-  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_day","max_open","loss_usd","target_usd","target_mode","lot"]}];
+  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_day","max_open","loss_usd","target_usd","target_mode","lot","after_close"]}];
 const LN_MONEY=new Set(["loss_usd","target_usd","target_mode","lot"]);
 const DRAFT_L={}, SENT_L={};
 let LN_BUILT=false;
@@ -1882,6 +1905,7 @@ function lnOk(k,s){   // typed text -> allowed by the bot (same ranges as the la
   if(k==="kinds"){ const a=s.split(","); return a.length>0 && a.every(x=>LN_KIND.includes(x)); }
   if(k==="colours") return s==="" || s.split(",").every(x=>GCOLS.includes(x));
   if(k==="target_mode") return s==="close"||s==="trail";
+  if(k==="after_close") return s==="keep"||s==="cancel";
   if(!/^\d+(\.\d{1,2})?$/.test(s)) return false; const x=Number(s);
   if(k==="min_usd") return x<=20;
   if(k==="max_day") return /^\d+$/.test(s) && x>=1 && x<=200;
@@ -1893,6 +1917,7 @@ function lnCanon(k,v){   // a stored value -> the command text, or null when it 
   if(k==="kinds"){ if(!Array.isArray(v) || !v.length || v.some(x=>!LN_KIND.includes(x))) return null; return LN_KIND.filter(x=>v.includes(x)).join(","); }
   if(k==="colours"){ if(!Array.isArray(v) || v.some(x=>!GCOLS.includes(x))) return null; return GCOLS.filter(x=>v.includes(x)).join(","); }
   if(k==="target_mode") return v==="close"||v==="trail" ? v : null;
+  if(k==="after_close") return v==="keep"||v==="cancel" ? v : null;
   if(typeof v!=="number" || !isFinite(v)) return null;
   const s=String(v); return lnOk(k,s) ? s : null; }
 function lnCur(k){ const L=lnObj(); if(!L) return lnCanon(k, LN_DEF[k]);
@@ -1904,6 +1929,7 @@ function lnShown(k,v){   // a value in plain words
   if(k==="kinds") return v.split(",").map(x=>LN_KW[x]||x).join(" · ");
   if(k==="colours") return v ? v.split(",").map(x=>COLW[x]||x).join(" ") : "أي ضو";
   if(k==="target_mode") return v==="trail" ? "تريل" : "تسكير";
+  if(k==="after_close") return LN_SELW[v]||"؟";
   if(k==="lot") return Number(v)===0 ? "لوت البوت" : Number(v).toFixed(2);
   if(k==="loss_usd"||k==="target_usd") return Number(v)===0 ? "طافي" : v+" دولار";
   if(k==="min_usd") return Number(v)===0 ? "أي شمعة" : v+" دولار";
@@ -1947,13 +1973,13 @@ function lnBuild(){
           b.onclick=()=>{ if(!b.disabled) lnToggle(k,v); }; ch.append(b); });
         c.append(ch); }
       else if(ty.startsWith("sel:")){ const ch=el("div","chips seg");
-        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,v); b.type="button"; b.dataset.v=v; b.onclick=()=>{ if(!b.disabled) lnSetDraft(k,v); }; ch.append(b); });
+        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,LN_SELW[v]||v); b.type="button"; b.dataset.v=v; b.onclick=()=>{ if(!b.disabled) lnSetDraft(k,v); }; ch.append(b); });
         c.append(ch); }
       else { const inp=el("input"); inp.inputMode="decimal"; inp.autocomplete="off"; inp.setAttribute("aria-label",lab);
         inp.addEventListener("input",()=>{ const v=clean(inp.value); if(v==="") delete DRAFT_L[k]; else DRAFT_L[k]=v; renderLine(); });
         c.append(inp); }
       r.append(c, Object.assign(el("div","pend"),{hidden:true}));
-      sec.append(r); });
+      if(k==="after_close") LN_ACROW=r; else sec.append(r); });
     const f=el("div","sfoot"), go=el("button","primary","ابعت"), no=el("button","linkbtn","إلغاء التغيير");
     go.type=no.type="button"; go.onclick=()=>lnSend(cd);
     no.onclick=()=>{ cd.keys.forEach(k=>delete DRAFT_L[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderLine(); };
@@ -1979,7 +2005,7 @@ function lnSend(cd){
   for(const k of keys){ if(!lnOk(k,DRAFT_L[k])){ toast(LN_TK[k][0]+": قيمة مش مقبولة ("+LN_TK[k][1]+")"); return; } }
   const cmds=keys.map(k=>`s3 set line_${k} ${lnCmdVal(k,DRAFT_L[k])}`);
   const lines=keys.map(k=>LN_TK[k][0]+": "+lnShown(k,lnCur(k))+" ← "+lnShown(k,DRAFT_L[k]));
-  lines.push("", "لبوكسات الخط الجديدة بس. البوكسات المفتوحة ما بتتأثر.");
+  if(keys.some(k=>k!=="after_close")) lines.push("", "لبوكسات الخط الجديدة بس. البوكسات المفتوحة ما بتتأثر.");
   const snap=Object.fromEntries(keys.map(k=>[k,DRAFT_L[k]]));
   ask({title:cd.title, body:lines.join("\n"), cmd:cmds.join("\n"),
        warn: keys.some(k=>LN_MONEY.has(k)) ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
@@ -2034,6 +2060,10 @@ function lnRenderSet(L){
   LN_CARDS.forEach(cd=>{
     const sec=$(cd.id); let n=0; sec.classList.toggle("lnoff",!edit);
     cd.keys.forEach(k=>{
+      if(k==="after_close"){ const has=lnHasAC(L);   // v22: the row exists only while the bot sends it
+        if(has && !LN_ACROW.isConnected) sec.insertBefore(LN_ACROW, sec.querySelector(".sfoot"));
+        else if(!has && LN_ACROW.isConnected) LN_ACROW.remove();
+        if(!has){ delete DRAFT_L[k]; return; } }
       const r=sec.querySelector(`.srow[data-k="line_${k}"]`), ty=LN_TK[k][2], cur=lnCur(k), v=lnVal(k), chg=k in DRAFT_L; n+=chg?1:0;
       r.classList.toggle("chg",chg); r.querySelector(".cv").textContent=lnShown(k,cur);
       if(ty==="kinds"||ty==="cols"||ty.startsWith("sel:")){ const p=new Set(v==null?[]:ty.startsWith("sel:")?[v]:(v?v.split(","):[]));
@@ -2061,24 +2091,55 @@ function lnRenderBoxes(){
 function ivWhen(s){ const d=new Date(s*1000), n=new Date(Date.now()), p=x=>String(x).padStart(2,"0");
   const same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
   return (same?"":p(d.getDate())+"/"+p(d.getMonth()+1)+" ")+hm(s*1000); }
+/* v22: the lines list. flags from the bot: 1 cancelled by him · 2 cancelled by itself · 4 its box is open · 8 / 16 its own
+   after-close keep / cancel. Commands: s3 line <price> off|on|after keep|cancel|default (through send(), as every setting).
+   Order (owner 17:27): by put-down time, newest first; the price once at the top of the card. */
+const IV_SENT={};          // line key (cents) -> {f:"x"|"a", v, t}: sent, waiting for the list to show it (120 s)
+function ivFl(x){ return Number.isInteger(x) && x>=0 && x<1024 ? x : 0; }
+function ivKey(p){ return String(Math.round(p*100)); }
+function ivA(f){ const a=f&24; return a===8 ? "keep" : a===16 ? "cancel" : ""; }
+function ivDone(s,f){ if(s.f==="x") return s.v==="off" ? !!(f&1) : !(f&3); return ivA(f)===(s.v==="default" ? "" : s.v); }
+function ivWord(f){ const w=[f&1 ? "ملغي" : f&2 ? "انلغى لحاله" : "شغّال"]; if(f&4) w.push("بوكسه مفتوح"); return w.join(" · "); }
+function ivTag(f){ const a=ivA(f); return a==="keep" ? "بيضل" : a==="cancel" ? "بينلغى بعد التسكير" : ""; }
+function ivGo(p,kind,v,label){
+  const ps=p.toFixed(2), k=ivKey(p), cmd="s3 line "+ps+" "+(kind==="x" ? v : "after "+v), L=lnObj();
+  ask({title:"الخط "+ps, body:label, cmd, warn: kind==="x" && v==="on" && L && L.on===true ? "⚠️ هاد بيفتح صفقات حقيقية." : "",
+       run:async ()=>{ if(await send(cmd)){ IV_SENT[k]={f:kind, v, t:Date.now()}; renderLine(); } }}); }
+function ivSheet(p,f){
+  const ps=p.toFixed(2), on=!(f&3), a=ivA(f)||"default", X=$("shX"); X.textContent="";
+  $("shT").textContent="الخط "+ps; const tg=ivTag(f); $("shB").textContent=ivWord(f)+(tg ? " · "+tg : "");
+  $("shW").hidden=true; $("shS").hidden=true; $("shYes").hidden=true; $("sheet").classList.remove("strong"); clearInterval(sheetTimer); sheetRun=null;
+  const b=el("button",on?"danger":"primary",on?"الغِ الخط":"فعّل الخط"); b.type="button"; b.dataset.v=on?"off":"on";
+  b.onclick=()=>ivGo(p,"x",on?"off":"on",on?"الغِ الخط":"فعّل الخط");
+  const ch=el("div","chips seg");
+  [["keep","بيضل شغّال"],["cancel","بينلغى لحاله"],["default","زي الإعداد العام"]].forEach(([v,w])=>{ const c=el("button",null,w); c.type="button"; c.dataset.v=v;
+    c.setAttribute("aria-pressed",String(v===a)); c.disabled=v===a; c.onclick=()=>{ if(!c.disabled) ivGo(p,"a",v,"بعد ما يسكر بوكسه: "+w); }; ch.append(c); });
+  X.append(b, el("div","nm","بعد ما يسكر بوكسه"), ch); X.hidden=false; $("sheetBg").hidden=false; }
 function renderInv(){
-  const R=$("ivRows"), N=$("ivN"), note=$("ivNote"); R.textContent=""; N.textContent=""; note.hidden=true;
+  const R=$("ivRows"), N=$("ivN"), note=$("ivNote"), P=$("ivP"); R.textContent=""; N.textContent=""; note.hidden=true; P.hidden=true; P.textContent="";
   if(!IV){ R.append(el("p","empty","بستنّى قائمة الخطوط…")); return; }
   const age=(Date.now()-ivT)/1000, old=age>IV_STALE_S;
-  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null]).sort((a,b)=>b[0]-a[0]);
+  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null, ivFl(x[2])])
+    .sort((a,b)=>a[1]==null&&b[1]==null ? b[0]-a[0] : a[1]==null ? 1 : b[1]==null ? -1 : b[1]-a[1] || b[0]-a[0]);   // newest first; no time = last
   const n=typeof IV.n==="number"&&IV.n>=rows.length ? IV.n : rows.length;
+  const cx=IV.c===1, can=cx && !old && IV.ok===1;
+  Object.keys(IV_SENT).forEach(k=>{ const r=rows.find(x=>ivKey(x[0])===k); if(Date.now()-IV_SENT[k].t>120000 || (r && ivDone(IV_SENT[k],r[2]))) delete IV_SENT[k]; });
   N.textContent=n+" · قبل "+ago(age*1000);
   if(old){ note.hidden=false; note.className="gate bad"; note.textContent="⛔ القائمة قديمة: آخر تحديث "+hm(ivT); }
   else if(IV.ok!==1){ note.hidden=false; note.className="gate bad"; note.textContent="⛔ الكاشف ساكت: الخطوط مش مراقبة هلأ"; }
+  const bid=(!old && typeof IV.bid==="number" && isFinite(IV.bid) && IV.bid>0) ? IV.bid : null, cur=typeof IV.cur==="number" ? IV.cur : null;
+  if(bid!=null){ P.hidden=false; P.append("السعر هلأ ", el("b",null,bid.toFixed(2))); }
   if(!rows.length){ R.append(el("p","empty","ما في خطوط مستنية هلأ")); return; }
-  const bid=(!old && typeof IV.bid==="number" && isFinite(IV.bid)) ? IV.bid : null, cur=typeof IV.cur==="number" ? IV.cur : null;
-  let put=bid==null;
-  const price=()=>{ const d=el("div","ivl px"); d.append(el("span",null,"السعر هلأ"), el("b",null,bid.toFixed(2))); R.append(d); put=true; };
-  rows.forEach(x=>{ if(!put && bid>=x[0]) price();
+  rows.forEach(x=>{
     const d=el("div","ivl"+(cur!=null && Math.abs(cur-x[0])<0.005?" cur":""));
     const w=[]; if(cur!=null && Math.abs(cur-x[0])<0.005) w.push("إبطال السكانر هلأ"); if(x[1]!=null) w.push("انحط "+ivWhen(x[1]));
-    d.append(el("b",null,x[0].toFixed(2)), el("span",null,w.join(" · "))); R.append(d); });
-  if(!put) price();
+    d.append(el("b",null,x[0].toFixed(2)));
+    if(cx){ const f=x[2], s=IV_SENT[ivKey(x[0])], st=el("em","ivs"+(f&3?" x":""),ivWord(f)), tg=ivTag(f);
+      if(tg) st.append(" ", el("small",null,tg)); if(s) st.append(el("i",null," · ⏳ انبعت"));
+      d.classList.add("cx"); d.append(st);
+      if(can && x[0]<100000){ d.classList.add("tap"); d.setAttribute("role","button"); d.tabIndex=0;
+        d.onclick=()=>ivSheet(x[0],f); d.onkeydown=e=>{ if(e.key==="Enter") ivSheet(x[0],f); }; } }
+    d.append(el("span",null,w.join(" · "))); R.append(d); });
   if(n>rows.length) R.append(el("p","empty","وفي "+(n-rows.length)+" خط أبعد عن السعر"));
 }
 function renderLine(){ const L=lnObj(); lnRenderTop(L); renderInv(); lnRenderToday(L); lnRenderSet(L); lnRenderBoxes(); }
