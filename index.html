@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v18 (2026-12-13, STAGED, NOT published): v17 with colours only: the dark theme in MT5 night colours (black, neutral
+/* v19 (2026-12-13, STAGED, NOT published): v18 with the line box tab's width row removed and the candle size
+   default 0 («أي شمعة»).
+   v18 (2026-12-13, STAGED, NOT published): v17 with colours only: the dark theme in MT5 night colours (black, neutral
    greys, one blue accent for the chrome; data colours keep their meaning), the light theme with the same blue accent, and two
    labels of the line box tab.
    v17 (2026-12-13, STAGED in BOX-COMMANDER/APP_V17, NOT published): v16 + the line box tab «بوكس الخط»: on / off with
@@ -1836,12 +1838,11 @@ function renderEye(){
    family's settings without the line_ prefix), t / f / n (today: touches seen / passed the form / boxes opened), r (refusals by
    reason word), last (last three: ms, ok, why, b), det (detector ok / why, only while on). Per box: fm "L" + ln {k, p, id}.
    Nothing is computed here but counting and showing; every command is `s3 set line_<key> <value>` through v16's send(). */
-const LN_DEF={kinds:["inv"],min_usd:3,box_u:1,colours:[],max_day:5,max_open:1,loss_usd:0,target_usd:0,target_mode:"close",lot:0};
+const LN_DEF={kinds:["inv"],min_usd:0,colours:[],max_day:5,max_open:1,loss_usd:0,target_usd:0,target_mode:"close",lot:0};
 const LN_KIND=["inv","t1","t2","t3"], LN_KW={inv:"الإبطال",t1:"هدف 1",t2:"هدف 2",t3:"هدف 3"};
 const LN_TK={ // key -> [label, help, type]
   kinds:["أي خطوط","البوكس بيفتح على هالخطوط بس","kinds"],
   min_usd:["أقل حجم للشمعة","دولار (0 لـ 20)","num"],
-  box_u:["عرض البوكس","مضروب بحجم الشمعة العادي (0.25 لـ 3)","num"],
   colours:["لون الضو","ولا لون مختار = أي ضو","cols"],
   max_day:["كم بوكس باليوم","1 لـ 200","int"],
   max_open:["كم بوكس مفتوح سوا","1 لـ 5","int"],
@@ -1850,7 +1851,7 @@ const LN_TK={ // key -> [label, help, type]
   target_mode:["نوع الهدف","close = تيك بروفت · trail = بيلحق","sel:close,trail"],
   lot:["اللوت","0 = لوت البوت","num"]};
 const LN_CARDS=[
-  {id:"lnSetForm", title:"شكل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["kinds","min_usd","box_u","colours"]},
+  {id:"lnSetForm", title:"شكل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["kinds","min_usd","colours"]},
   {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_day","max_open","loss_usd","target_usd","target_mode","lot"]}];
 const LN_MONEY=new Set(["loss_usd","target_usd","target_mode","lot"]);
 const DRAFT_L={}, SENT_L={};
@@ -1864,7 +1865,6 @@ function lnOk(k,s){   // typed text -> allowed by the bot (same ranges as the la
   if(k==="target_mode") return s==="close"||s==="trail";
   if(!/^\d+(\.\d{1,2})?$/.test(s)) return false; const x=Number(s);
   if(k==="min_usd") return x<=20;
-  if(k==="box_u") return x>=0.25 && x<=3;
   if(k==="max_day") return /^\d+$/.test(s) && x>=1 && x<=200;
   if(k==="max_open") return /^\d+$/.test(s) && x>=1 && x<=5;
   if(k==="loss_usd"||k==="target_usd") return x<=10000;
@@ -1887,8 +1887,7 @@ function lnShown(k,v){   // a value in plain words
   if(k==="target_mode") return v==="trail" ? "تريل" : "تسكير";
   if(k==="lot") return Number(v)===0 ? "لوت البوت" : Number(v).toFixed(2);
   if(k==="loss_usd"||k==="target_usd") return Number(v)===0 ? "طافي" : v+" دولار";
-  if(k==="min_usd") return v+" دولار";
-  if(k==="box_u") return "× "+v;
+  if(k==="min_usd") return Number(v)===0 ? "أي شمعة" : v+" دولار";
   return String(v); }
 function lnCmdVal(k,v){ return k==="colours" ? (v||"off") : v; }
 function lnNum(v){ return Number.isInteger(v) && v>=0 ? v : null; }
