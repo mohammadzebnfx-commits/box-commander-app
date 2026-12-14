@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v23 (2026-12-14, STAGED, NOT published): v22 + in the lines list, per line the time frames it came out on
+/* v24 (2026-12-14, STAGED, NOT published): v23 + the frame names in full words on every line (readable chips),
+   and no daily count limit for the line box on the page («بوكسات انفتحت» = the count only; no «كم بوكس باليوم» setting).
+   v23 (2026-12-14, STAGED, NOT published): v22 + in the lines list, per line the time frames it came out on
    (quiet chips «1د» «5د» «15د» «ساعة» «4س»; the same labels in the line's sheet as «طالع على: …»).
    v22 (2026-12-14, STAGED, NOT published): v21 + the lines list: per line its state, a tap = that line's sheet
    (cancel / switch on / after its box closes), and «الخط بعد ما يسكر بوكسه» in the limits card.
@@ -286,8 +288,8 @@ details.rules[open]{padding-bottom:10px}
 /* v23: the frames a line came out on (quiet chips, the neutral badge) */
 .ivl.fr{flex-wrap:wrap;justify-content:flex-start;row-gap:3px}
 .ivl.fr > span{margin-inline-start:auto}
-.ivl .ivf{display:inline-flex;flex-wrap:wrap;gap:3px;align-self:center;min-width:0}
-.ivl .ivf .badge{font-style:normal;font-size:10.5px;padding:0 6px;line-height:16px}
+.ivl .ivf{display:inline-flex;flex-wrap:wrap;gap:4px;align-self:center;flex:0 0 auto;max-width:100%}   /* v24: one unit: first line or its own line */
+.ivl .ivf .badge{font-style:normal;font-size:12.5px;font-weight:600;padding:1px 7px;line-height:17px;color:var(--fg);border-color:var(--muted)}
 .sheet .shx .shf{font-size:12.5px;color:var(--muted)}
 .sheet .shx{margin-top:12px;display:grid;gap:8px}
 .sheet .shx .nm{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
@@ -1902,7 +1904,7 @@ let LN_ACROW=null;
 function lnHasAC(L){ return !!(L && L.set && typeof L.set==="object" && !Array.isArray(L.set) && Object.prototype.hasOwnProperty.call(L.set,"after_close")); }
 const LN_CARDS=[
   {id:"lnSetForm", title:"شكل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["kinds","min_usd","colours"]},
-  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_day","max_open","loss_usd","target_usd","target_mode","lot","after_close"]}];
+  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_open","loss_usd","target_usd","target_mode","lot","after_close"]}];   // v24: no max_day (no daily limit)
 const LN_MONEY=new Set(["loss_usd","target_usd","target_mode","lot"]);
 const DRAFT_L={}, SENT_L={};
 let LN_BUILT=false;
@@ -2044,11 +2046,11 @@ function lnRenderToday(L){
   const row=(host,k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); host.append(d); };
   if(!L){ R.append(el("p","empty", !S ? "بستنّى حالة البوت…" : lnBad() ? "حالة بوكس الخط مش مفهومة" : "ما في أرقام: بوكس الخط طافي"));
     F.append(el("p","empty","–")); T.append(el("p","empty","–")); return; }
-  const t=lnNum(L.t), f=lnNum(L.f), n=lnNum(L.n), md=lnCur("max_day");
+  const t=lnNum(L.t), f=lnNum(L.f), n=lnNum(L.n);
   row(R,"لمسات شافها اليوم", t==null?"–":String(t));
   row(R,"بتستاهل بوكس", f==null?"–":String(f));
   if(t!=null && f!=null && t>=f) row(R,"ما بتستاهل بوكس", String(t-f));
-  row(R,"بوكسات انفتحت", n==null?"–":String(n)+(md!=null?" من "+md:""), n?"ok":null);
+  row(R,"بوكسات انفتحت", n==null?"–":String(n), n?"ok":null);
   const grp=new Map(), r=L.r;
   if(r && typeof r==="object" && !Array.isArray(r)) Object.keys(r).forEach(k=>{ const c=lnNum(r[k]); if(!c) return; const w=lnRefWord(k); grp.set(w,(grp.get(w)||0)+c); });
   if(!grp.size) F.append(el("p","empty","ما في رفض اليوم"));
@@ -2108,7 +2110,7 @@ function ivKey(p){ return String(Math.round(p*100)); }
 function ivA(f){ const a=f&24; return a===8 ? "keep" : a===16 ? "cancel" : ""; }
 function ivDone(s,f){ if(s.f==="x") return s.v==="off" ? !!(f&1) : !(f&3); return ivA(f)===(s.v==="default" ? "" : s.v); }
 function ivWord(f){ const w=[f&1 ? "ملغي" : f&2 ? "انلغى لحاله" : "شغّال"]; if(f&4) w.push("بوكسه مفتوح"); return w.join(" · "); }
-const IV_FRW=[[1,"1د"],[2,"5د"],[4,"15د"],[8,"ساعة"],[16,"4س"]];   // v23: frames bitmask -> labels, fixed order
+const IV_FRW=[[1,"دقيقة"],[2,"5 دقايق"],[4,"15 دقيقة"],[8,"ساعة"],[16,"4 ساعات"]];   // v24: frames bitmask -> names, fixed order
 function ivFr(x){ return Number.isInteger(x) && x>=1 && x<=31 ? x : 0; }
 function ivFrW(fr){ return IV_FRW.filter(([b])=>fr&b).map(([,w])=>w); }
 function ivTag(f){ const a=ivA(f); return a==="keep" ? "بيضل" : a==="cancel" ? "بينلغى بعد التسكير" : ""; }
