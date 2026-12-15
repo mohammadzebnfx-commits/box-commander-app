@@ -9,7 +9,11 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v27 (2026-12-15, STAGED, NOT published): v26 + the line box switch reads ON / OFF and works on its own (also while
+/* v29 (2026-12-15, STAGED, NOT published): v28 + 💪 and 🎯 with rules of their own (own card under the main gate card, a line
+   under «بوابة الدرجة», «انفتح على 💪 / 🎯» on a box); nothing of it while the bot does not send tch.ownv = 1.
+   v28 (2026-12-15, STAGED, NOT published): v27 + the switch «الخط اللي بيرجع» in the line box tab, and a used line reads
+   «خلّص» (a line given again reads «شغّال · رجع») in the lines list.
+   v27 (2026-12-15, STAGED, NOT published): v26 + the line box switch reads ON / OFF and works on its own (also while
    the bot is on STOP; STOP holds the wave-5 boxes only); three more refusal words.
    v26 (2026-12-15, STAGED, NOT published): v25 + «ستوب الاحتياط» in the line box tab (the one shared safety stop,
    same setting and command as «ستوب أمان» in «الحماية»), and the line box texts say a line opens one box.
@@ -288,6 +292,8 @@ details.rules[open]{padding-bottom:10px}
 .ivl.tap{cursor:pointer}
 .ivl .ivs{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ok)}
 .ivl .ivs.x{color:var(--bad)}
+.ivl .ivs.u{color:var(--muted)}   /* v28: a used line */
+.srow .agx{font-size:12.5px;color:var(--muted);margin-top:6px}   /* v28 */
 .ivl .ivs small{font-weight:400;color:var(--muted);font-size:11.5px}
 .ivl .ivs i{font-style:normal;color:var(--warn)}
 .ivl.tap .ivs::after{content:" \2039";color:var(--muted)}
@@ -1042,6 +1048,8 @@ function boxActs(b){
 }
 function renderTouches(){
   const gl=$("gateLn"), grl=$("gradeLn");
+  { let x=$("ownLn"); const t=ownV() ? ownTxt() : null;   // v29: one more line under «بوابة الدرجة» while an own rule is on
+    if(!t){ if(x) x.remove(); } else { if(!x){ x=el("div"); x.id="ownLn"; grl.after(x); } x.className="gate ok"; x.textContent="💪 / 🎯 لحالهم: "+t; } }
   if(!S||!S.tch){ gl.className="gate off"; gl.textContent= S?"بوابة الضو: البوت ما بيبعت اللمسات (نسخة قديمة)":"بوابة الضو: –"; grl.hidden=true;
     renderSettings(); return; }
   const g=S.gate||{};
@@ -1069,6 +1077,26 @@ TK.gate_colours=["gate_colours","لون الضو","أي ضو بيفتح بوكس
 TK.gate_strong=["gate_strong","💪 بس","بس البوكس اللي عليه 💪 (بوكس قوي)","sel:off,on"];
 TK.gate_ez=["gate_ez","🎯 بس","بس البوكس اللي عليه 🎯 (هدف إيليوت)","sel:off,on"];
 TK.gate_rules=["gate_rules","قاعدة خاصة لكل لون","","rules"];
+/* v29: 💪 / 🎯 own rules (only while the bot sends tch.ownv = 1); every key absent from tch = its default */
+TK.own_strong=["own_strong","💪","","sel:off,on"];
+TK.own_strong_cols=["own_strong_cols","ضو 💪","","cols"];
+TK.own_ez=["own_ez","🎯","","sel:off,on"];
+TK.own_ez_cols=["own_ez_cols","ضو 🎯","","cols"];
+TK.own_ez_check=["own_ez_check","مع ✔","ON = لازم البوكس يكون عليه ✔ كمان","sel:off,on"];
+const OWN_KEYS=["own_strong","own_strong_cols","own_ez","own_ez_cols","own_ez_check"];
+const OWN_CARD={id:"setOwn", title:"💪 و 🎯 · إلهم قاعدتهم لحالهم", sub:"بدون درجة البوكس · كل وحدة بضوها", keys:OWN_KEYS};
+let SET_OWN=null;
+function ownV(){ return !!(S && S.tch && S.tch.ownv===1); }
+function cardsNow(){ return ownV() ? [CARDS[0], OWN_CARD].concat(CARDS.slice(1)) : CARDS; }
+function ownCols(k){ const v=cur(k); return v ? "(ضو "+v.split(",").map(x=>COLW[x]).join(" ")+")" : "(أي ضو)"; }
+function ownTxt(){ const s=cur("own_strong")==="on", e=cur("own_ez")==="on"; if(!s && !e) return null; const p=[];
+  if(s) p.push("💪 "+ownCols("own_strong_cols")); if(e) p.push("🎯"+(cur("own_ez_check")==="on"?" مع ✔":"")+" "+ownCols("own_ez_cols"));
+  return "بيفتح كمان على: "+p.join(" · "); }
+function ownHide(k){   // «بس 💪» / «بس 🎯» (and their per-colour toggles) hidden while off and unused, only with the own rules
+  if(!ownV()) return false; const mk=k==="gate_strong"?"strong":"ez";
+  if(cur(k)==="on" || val(k)==="on") return false;
+  return !Object.values(rulesObj(cur("gate_rules"))).some(r=>r[mk]) && !Object.values(ruleMap()).some(r=>r[mk]); }
+function ownRender(){ const x=$("ownSum"); if(x) x.textContent=ownTxt()||"طافيين: البوت بيفتح على القاعدة الأساسية بس"; }
 const STRONG_NR="💪 لسا مش جاهزة";
 const EZ_NR="🎯 لسا مش جاهزة";
 const CARDS=[
@@ -1101,6 +1129,9 @@ function canon(k,v){
   if(k==="gate_colours") return GCOLS.filter(c=>Array.isArray(v)&&v.includes(c)).join(",");
   if(k==="gate_letters") return LETTERS.filter(c=>Array.isArray(v)&&v.includes(c)).join(",");
   if(k==="gate_check"||k==="gate_strong"||k==="gate_ez") return v==="on"?"on":"off";
+  if(k==="own_strong"||k==="own_ez") return v==="on"?"on":"off";   // v29: absent = off
+  if(k==="own_ez_check") return v==="off"?"off":"on";               // v29: absent = on
+  if(k==="own_strong_cols"||k==="own_ez_cols") return GCOLS.filter(c=>Array.isArray(v)&&v.includes(c)).join(",");
   if(k==="gate_rules") return rulesStr(v);
   if(k==="auto_multi") return v?"on":"off";
   return v==null?"":String(v); }
@@ -1147,9 +1178,11 @@ function shown(k,v){   // a value in plain words (current-value column + the con
   if(k==="gate_check") return v==="on"?"✔ بس":"مع أو بدون";
   if(k==="gate_strong") return v==="on"?"💪 بس":"مع أو بدون";
   if(k==="gate_ez") return v==="on"?"🎯 بس":"مع أو بدون";
+  if(k==="own_strong"||k==="own_ez"||k==="own_ez_check") return v==="on"?"ON":"OFF";   // v29
+  if(k==="own_strong_cols"||k==="own_ez_cols") return v?v.split(",").map(x=>COLW[x]).join(" "):"أي ضو";
   if(k==="gate_rules"){ const m=rulesObj(v), c=GCOLS.filter(x=>m[x]); return c.length ? c.map(x=>COLW[x]+": "+ruleShort(m[x])).join(" · ") : "ما في"; }
   return v===""?"–":v; }
-function cmdVal(k,v){ return (k==="gate_colours"||k==="gate_letters"||k==="gate_rules") ? (v||"off") : v; }
+function cmdVal(k,v){ return (k==="gate_colours"||k==="gate_letters"||k==="gate_rules"||k==="own_strong_cols"||k==="own_ez_cols") ? (v||"off") : v; }
 function ruleMap(){ return rulesObj(val("gate_rules")); }
 function putRules(m){ if(!hasGrade()) return; setDraft("gate_rules", rulesStr(m)); }
 function generalRule(){ return {letters: val("gate_letters")?val("gate_letters").split(","):[], check: val("gate_check")==="on",
@@ -1198,12 +1231,15 @@ function renderRules(g){
       body.querySelectorAll(".sg button").forEach(b=>{ b.disabled=!sok; b.setAttribute("aria-pressed", String((b.dataset.v==="on")===ru.strong)); });
       body.querySelectorAll(".ez button").forEach(b=>{ b.disabled=!eok; b.setAttribute("aria-pressed", String((b.dataset.v==="on")===ru.ez)); }); } });
   $("ruleStrongNR").hidden = !g || sok || !cols.some(c=>m[c]);
-  const ezr=$("ruleEzNR"); if(ezr) ezr.hidden = !g || eok || !cols.some(c=>m[c]); }
+  const ezr=$("ruleEzNR"); if(ezr) ezr.hidden = !g || eok || !cols.some(c=>m[c]);
+  if(ownV()){ const hs=ownHide("gate_strong"), he=ownHide("gate_ez");   // v29
+    box.querySelectorAll(".sg").forEach(s=>{ s.hidden=hs; s.previousElementSibling.hidden=hs; }); if(hs) $("ruleStrongNR").hidden=true;
+    box.querySelectorAll(".ez").forEach(s=>{ s.hidden=he; s.previousElementSibling.hidden=he; }); if(he && ezr) ezr.hidden=true; } }
 
 function buildSettings(){
   const host=$("setCards"); host.textContent=""; const kind=setKind();
   CARDS[0].keys=ENTRY_KEYS.concat(kind==="newez"?["gate_ez"]:[]);     // v16: the 🎯 row only when the bot knows 🎯
-  CARDS.forEach(cd=>{
+  cardsNow().forEach(cd=>{
     const sec=el("section","card"); sec.id=cd.id; const h=el("h2",null,cd.title); if(cd.sub) h.append(" ", el("small",null,cd.sub)); sec.append(h);
     cd.keys.forEach(k=>{
       const [,lab,help,ty]=TK[k], r=el("div","srow"); r.dataset.k=k;
@@ -1215,7 +1251,7 @@ function buildSettings(){
           b.onclick=()=>toggleChip(k,v); ch.append(b); });
         c.append(ch); }
       else if(ty.startsWith("sel:")){ const ch=el("div","chips seg");
-        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,k==="gate_check"?(v==="on"?"✔ بس":"مع أو بدون"):k==="gate_strong"?(v==="on"?"💪 بس":"مع أو بدون"):k==="gate_ez"?(v==="on"?"🎯 بس":"مع أو بدون"):v); b.type="button"; b.dataset.v=v;
+        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,k==="gate_check"?(v==="on"?"✔ بس":"مع أو بدون"):k==="gate_strong"?(v==="on"?"💪 بس":"مع أو بدون"):k==="gate_ez"?(v==="on"?"🎯 بس":"مع أو بدون"):OWN_KEYS.includes(k)?(v==="on"?"ON":"OFF"):v); b.type="button"; b.dataset.v=v;
           b.onclick=()=>{ if(b.disabled) return; setDraft(k,v); }; ch.append(b); });
         c.append(ch); }
       else { const inp=el("input"); inp.inputMode="decimal"; inp.autocomplete="off"; inp.setAttribute("aria-label",lab);
@@ -1225,9 +1261,12 @@ function buildSettings(){
       if(k==="gate_check") r.append(Object.assign(el("div","sdis","الدرجات و✔: بدها تحديث البوت (الجسر الحالي ما بيعرفهن)"),{hidden:true}));
       if(k==="gate_strong") r.append(Object.assign(el("div","sdis",STRONG_NR),{hidden:true}));
       if(k==="gate_ez") r.append(Object.assign(el("div","sdis",EZ_NR),{hidden:true}));
+      if(k==="own_strong"||k==="own_ez"){ r.querySelector(".chips").classList.add("lnsw"); r.append(Object.assign(el("div","sdis",k==="own_strong"?STRONG_NR:EZ_NR),{hidden:true})); }   // v29
+      if(k==="own_ez_check") r.querySelector(".chips").classList.add("lnsw");
       r.append(Object.assign(el("div","pend"),{hidden:true}));
       sec.append(r);
     });
+    if(cd.id==="setOwn") sec.append(Object.assign(el("div","sinfo"),{id:"ownSum"}), el("div","sinfo","البوكس اللي القاعدة الأساسية رفضته بيستنى علامته (عادة ثانية، بالكثير 10 ثواني)"));   // v29
     if(cd.id==="setEntry"){ sec.append(Object.assign(el("div","ssum"),{id:"entrySum"}), buildRules(), Object.assign(el("div","sinfo"),{id:"entryRules"}),
       Object.assign(el("div","swarn"),{id:"entryWarn",hidden:true}), Object.assign(el("div","sinfo"),{id:"entryInfo"})); }
     const f=el("div","sfoot"), go=el("button","primary","ابعت"), no=el("button","linkbtn","إلغاء التغيير");
@@ -1235,12 +1274,12 @@ function buildSettings(){
     go.onclick=()=>sendCard(cd); no.onclick=()=>{ cd.keys.concat(cd.more||[]).forEach(k=>delete DRAFT[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderSettings(); };
     f.append(go,no); sec.append(f); host.append(sec);
   });
-  SET_BUILT=kind;
+  SET_BUILT=kind; SET_OWN=ownV();
 }
 function setDraft(k,v){ if(same(k,v,cur(k))) delete DRAFT[k]; else DRAFT[k]=v; renderSettings(); }
 function toggleChip(k,v){
   if(k==="gate_letters" && !hasGrade()) return;
-  const all=k==="gate_colours"?GCOLS:LETTERS, now=val(k);
+  const all=(k==="gate_colours"||k==="own_strong_cols"||k==="own_ez_cols")?GCOLS:LETTERS, now=val(k);
   let set=new Set(now ? now.split(",") : (k==="gate_letters" ? all : []));   // letters: none chosen = all pressed
   if(set.has(v)) set.delete(v); else set.add(v);
   if(k==="gate_letters"){ if(!set.size){ toast("لازم درجة وحدة على الأقل (كلهن مختارات = كل الدرجات)"); return; }
@@ -1251,14 +1290,14 @@ function renderSettings(){
   const host=$("setCards");
   if(!S||!S.tch){ SET_BUILT=null; host.innerHTML='<section class="card"><h2>الإعدادات</h2><p class="empty">'+(S?"البوت ما بيبعت اللمسات (نسخة قديمة)":"بستنّى حالة البوت…")+'</p></section>'; return; }
   const kind=setKind();
-  if(SET_BUILT!==kind) buildSettings();
+  if(SET_BUILT!==kind || SET_OWN!==ownV()) buildSettings();
   const g=kind!=="old";
   if(!g){ delete DRAFT.gate_letters; delete DRAFT.gate_check; delete DRAFT.gate_rules; delete DRAFT.gate_ez; }
   if(!strongOk()) delete DRAFT.gate_strong;
   if(!ezOkGate()) delete DRAFT.gate_ez;
   Object.keys(DRAFT).forEach(k=>{ if(same(k,DRAFT[k],cur(k))) delete DRAFT[k]; });
   Object.keys(SENT).forEach(k=>{ if(same(k,SENT[k].v,cur(k))||Date.now()-SENT[k].t>120000) delete SENT[k]; });
-  CARDS.forEach(cd=>{
+  cardsNow().forEach(cd=>{
     const sec=$(cd.id); let n=0;
     cd.keys.forEach(k=>{
       const r=sec.querySelector(`.srow[data-k="${k}"]`), ty=TK[k][3], v=val(k), chg=k in DRAFT; n+=chg?1:0;
@@ -1272,6 +1311,8 @@ function renderSettings(){
       } else { const inp=r.querySelector("input"); inp.placeholder=cur(k)||"0";
         if(!chg && document.activeElement!==inp) inp.value=""; }
       const p=r.querySelector(".pend"), s=SENT[k]; p.hidden=!s; if(s) p.textContent="⏳ انبعت: "+shown(k,s.v)+" · بستنّى البوت يأكّد";
+      if(ownV() && (k==="gate_strong"||k==="gate_ez")) r.hidden=ownHide(k);   // v29
+      if(k==="own_strong"||k==="own_ez"){ const lk=k==="own_strong" ? S.sr!==1 : S.er!==1; r.querySelectorAll("button").forEach(b=>b.disabled=lk); r.querySelector(".sdis").hidden=!lk; }
     });
     n+=(cd.more||[]).filter(k=>k in DRAFT).length;
     const go=sec.querySelector(".sfoot .primary"), no=sec.querySelector(".sfoot .linkbtn");
@@ -1285,7 +1326,7 @@ function renderSettings(){
   const ownCols=g?allowedCols(val("gate_colours")).filter(c=>ruleMap()[c]):[];
   if(!val("gate_colours")) sum.append(el("small",null, ownCols.length ? "ولا لون مختار = بوابة الضو طافية، بس في قاعدة حسب اللون: إذا الضو مش معروف البوكس الجديد بينرفض"
                                                                        : "ولا لون مختار = بوابة الضو طافية: بيفتح حتى لو الضو مش معروف"));
-  marksLine();
+  marksLine(); ownRender();
   renderRules(g);
   const rl=$("entryRules"); rl.textContent="";
   if(g){ const m=ruleMap(), cols=allowedCols(val("gate_colours")), inert=GCOLS.filter(c=>m[c]&&!cols.includes(c));
@@ -1470,6 +1511,7 @@ function boxTags(b){
   if(b.gl) t.push(b.gl+(b.gc?" ✔":""));
   if(sgOk(b)) t.push("💪 "+b.sg+" من 10");
   if(ezOk(b)) t.push(ezTxt(b));
+  if(b.own==="sg") t.push("انفتح على 💪"); else if(b.own==="ez") t.push("انفتح على 🎯");   // v29
   return t;
 }
 function boxFull(b){   // v10's facts + notes + controls, shown when the row is open
@@ -1913,13 +1955,16 @@ const LN_TK={ // key -> [label, help, type]
   target_usd:["الهدف","دولار من سعر الفتح (0 = طافي)","num"],
   target_mode:["نوع الهدف","close = تيك بروفت · trail = بيلحق","sel:close,trail"],
   lot:["اللوت","0 = لوت البوت","num"],
-  after_close:["الخط بعد ما يسكر بوكسه","","sel:keep,cancel"]};   // v22: shown only while the bot sends set.after_close
-const LN_SELW={keep:"بيضل شغّال", cancel:"بينلغى لحاله"};
-let LN_ACROW=null;
+  after_close:["الخط بعد ما يسكر بوكسه","","sel:keep,cancel"],
+  again:["الخط اللي بيرجع","","sel:off,on"]};   // v28: shown only while the bot sends set.again   // v22: shown only while the bot sends set.after_close
+const LN_SELW={keep:"بيضل شغّال", cancel:"بينلغى لحاله", off:"OFF", on:"ON"};   // v28: off / on = «الخط اللي بيرجع»
+const LN_AGW={on:"رقم استعملناه ورجع الكاشف حطّه من جديد = خط جديد، بيفتح عليه كمان مرة", off:"كل رقم إله إشارة وحدة بس، حتى لو الكاشف رجع حطّه"};
+let LN_ACROW=null, LN_AGROW=null;
+function lnHasAG(L){ return !!(L && L.set && typeof L.set==="object" && !Array.isArray(L.set) && Object.prototype.hasOwnProperty.call(L.set,"again")); }
 function lnHasAC(L){ return !!(L && L.set && typeof L.set==="object" && !Array.isArray(L.set) && Object.prototype.hasOwnProperty.call(L.set,"after_close")); }
 const LN_CARDS=[
   {id:"lnSetForm", title:"شكل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["kinds","min_usd","colours"]},
-  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_open","loss_usd","target_usd","target_mode","lot","after_close"]}];   // v24: no max_day (no daily limit)
+  {id:"lnSetLim", title:"حدود بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["max_open","loss_usd","target_usd","target_mode","lot","after_close","again"]}];   // v24: no max_day (no daily limit)
 const LN_MONEY=new Set(["loss_usd","target_usd","target_mode","lot"]);
 const DRAFT_L={}, SENT_L={};
 let LN_BUILT=false;
@@ -1931,6 +1976,7 @@ function lnOk(k,s){   // typed text -> allowed by the bot (same ranges as the la
   if(k==="colours") return s==="" || s.split(",").every(x=>GCOLS.includes(x));
   if(k==="target_mode") return s==="close"||s==="trail";
   if(k==="after_close") return s==="keep"||s==="cancel";
+  if(k==="again") return s==="on"||s==="off";
   if(!/^\d+(\.\d{1,2})?$/.test(s)) return false; const x=Number(s);
   if(k==="min_usd") return x<=20;
   if(k==="max_day") return /^\d+$/.test(s) && x>=1 && x<=200;
@@ -1943,6 +1989,7 @@ function lnCanon(k,v){   // a stored value -> the command text, or null when it 
   if(k==="colours"){ if(!Array.isArray(v) || v.some(x=>!GCOLS.includes(x))) return null; return GCOLS.filter(x=>v.includes(x)).join(","); }
   if(k==="target_mode") return v==="close"||v==="trail" ? v : null;
   if(k==="after_close") return v==="keep"||v==="cancel" ? v : null;
+  if(k==="again") return v==="on"||v==="off" ? v : null;
   if(typeof v!=="number" || !isFinite(v)) return null;
   const s=String(v); return lnOk(k,s) ? s : null; }
 function lnCur(k){ const L=lnObj(); if(!L) return lnCanon(k, LN_DEF[k]);
@@ -1954,7 +2001,7 @@ function lnShown(k,v){   // a value in plain words
   if(k==="kinds") return v.split(",").map(x=>LN_KW[x]||x).join(" · ");
   if(k==="colours") return v ? v.split(",").map(x=>COLW[x]||x).join(" ") : "أي ضو";
   if(k==="target_mode") return v==="trail" ? "تريل" : "تسكير";
-  if(k==="after_close") return LN_SELW[v]||"؟";
+  if(k==="after_close"||k==="again") return LN_SELW[v]||"؟";
   if(k==="lot") return Number(v)===0 ? "لوت البوت" : Number(v).toFixed(2);
   if(k==="loss_usd"||k==="target_usd") return Number(v)===0 ? "طافي" : v+" دولار";
   if(k==="min_usd") return Number(v)===0 ? "أي شمعة" : v+" دولار";
@@ -2005,7 +2052,9 @@ function lnBuild(){
         inp.addEventListener("input",()=>{ const v=clean(inp.value); if(v==="") delete DRAFT_L[k]; else DRAFT_L[k]=v; renderLine(); });
         c.append(inp); }
       r.append(c, Object.assign(el("div","pend"),{hidden:true}));
-      if(k==="after_close") LN_ACROW=r; else sec.append(r); });
+      if(k==="after_close") LN_ACROW=r;
+      else if(k==="again"){ r.querySelector(".chips").classList.add("lnsw"); r.insertBefore(Object.assign(el("div","agx"),{hidden:true}), r.querySelector(".pend")); LN_AGROW=r; }   // v28
+      else sec.append(r); });
     const f=el("div","sfoot"), go=el("button","primary","ابعت"), no=el("button","linkbtn","إلغاء التغيير");
     go.type=no.type="button"; go.onclick=()=>lnSend(cd);
     no.onclick=()=>{ cd.keys.forEach(k=>delete DRAFT_L[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderLine(); };
@@ -2091,12 +2140,17 @@ function lnRenderSet(L){
         if(has && !LN_ACROW.isConnected) sec.insertBefore(LN_ACROW, sec.querySelector(".sfoot"));
         else if(!has && LN_ACROW.isConnected) LN_ACROW.remove();
         if(!has){ delete DRAFT_L[k]; return; } }
+      if(k==="again"){ const has=lnHasAG(L);   // v28: the row exists only while the bot sends it
+        if(has && !LN_AGROW.isConnected) sec.insertBefore(LN_AGROW, sec.querySelector(".sfoot"));
+        else if(!has && LN_AGROW.isConnected) LN_AGROW.remove();
+        if(!has){ delete DRAFT_L[k]; return; } }
       const r=sec.querySelector(`.srow[data-k="line_${k}"]`), ty=LN_TK[k][2], cur=lnCur(k), v=lnVal(k), chg=k in DRAFT_L; n+=chg?1:0;
       r.classList.toggle("chg",chg); r.querySelector(".cv").textContent=lnShown(k,cur);
       if(ty==="kinds"||ty==="cols"||ty.startsWith("sel:")){ const p=new Set(v==null?[]:ty.startsWith("sel:")?[v]:(v?v.split(","):[]));
         r.querySelectorAll("button").forEach(b=>{ b.disabled=!edit; b.setAttribute("aria-pressed", String(p.has(b.dataset.v))); }); }
       else { const inp=r.querySelector("input"); inp.disabled=!edit; inp.placeholder=cur==null?"؟":cur; if(!chg && document.activeElement!==inp) inp.value=""; }
-      const p=r.querySelector(".pend"), s=SENT_L[k]; p.hidden=!s; if(s) p.textContent="⏳ انبعت: "+lnShown(k,s.v)+" · بستنّى البوت يأكّد"; });
+      const p=r.querySelector(".pend"), s=SENT_L[k]; p.hidden=!s; if(s) p.textContent="⏳ انبعت: "+lnShown(k,s.v)+" · بستنّى البوت يأكّد";
+      if(k==="again"){ const ax=r.querySelector(".agx"); ax.textContent=LN_AGW[v]||""; ax.hidden=!ax.textContent; } });   // v28: the chosen value's sentence
     const go=sec.querySelector(".sfoot .primary"), no=sec.querySelector(".sfoot .linkbtn");
     go.disabled=!n||!edit; go.textContent= n ? "ابعت ("+n+")" : "ابعت"; no.hidden=!n; });
   lnStopRender(); }
@@ -2163,6 +2217,10 @@ function ivWord(f){ const w=[f&1 ? "ملغي" : f&2 ? "انلغى لحاله" : 
 const IV_FRW=[[1,"دقيقة"],[2,"5 دقايق"],[4,"15 دقيقة"],[8,"ساعة"],[16,"4 ساعات"]];   // v24: frames bitmask -> names, fixed order
 function ivFr(x){ return Number.isInteger(x) && x>=1 && x<=31 ? x : 0; }
 function ivFrW(fr){ return IV_FRW.filter(([b])=>fr&b).map(([,w])=>w); }
+function ivLv(x){ return x===0||x===1 ? x : null; }   // v28: 1 = can give a signal, 0 = used; else unknown (= v27)
+function ivUsed(f,lv){ return !(f&7) && lv===0; }
+function ivBack(f,lv,tn){ return !(f&7) && lv===1 && Number.isInteger(tn) && tn>=1; }
+function ivWord2(f,lv,tn){ return ivUsed(f,lv) ? "خلّص" : ivWord(f)+(ivBack(f,lv,tn) ? " · رجع" : ""); }
 function ivTn(x){ return Number.isInteger(x) && x>=0 && x<=100000 ? x : null; }   // v25: touches, else absent
 function ivTc(n,t){ if(n==null) return null; if(n===0) return "ما انلمس";
   const tm=typeof t==="number" && isFinite(t) && t>0 ? ivWhen(t) : "";
@@ -2173,9 +2231,9 @@ function ivGo(p,kind,v,label){
   const ps=p.toFixed(2), k=ivKey(p), cmd="s3 line "+ps+" "+(kind==="x" ? v : "after "+v), L=lnObj();
   ask({title:"الخط "+ps, body:label, cmd, warn: kind==="x" && v==="on" && L && L.on===true ? "⚠️ هاد بيفتح صفقات حقيقية." : "",
        run:async ()=>{ if(await send(cmd)){ IV_SENT[k]={f:kind, v, t:Date.now()}; renderLine(); } }}); }
-function ivSheet(p,f,fr,tn,tt){
+function ivSheet(p,f,fr,tn,tt,lv){
   const ps=p.toFixed(2), on=!(f&3), a=ivA(f)||"default", X=$("shX"); X.textContent="";
-  $("shT").textContent="الخط "+ps; const tg=ivTag(f); $("shB").textContent=ivWord(f)+(tg ? " · "+tg : "");
+  $("shT").textContent="الخط "+ps; const tg=ivTag(f); $("shB").textContent=ivWord2(f,lv,tn)+(tg ? " · "+tg : "");
   $("shW").hidden=true; $("shS").hidden=true; $("shYes").hidden=true; $("sheet").classList.remove("strong"); clearInterval(sheetTimer); sheetRun=null;
   const b=el("button",on?"danger":"primary",on?"الغِ الخط":"فعّل الخط"); b.type="button"; b.dataset.v=on?"off":"on";
   b.onclick=()=>ivGo(p,"x",on?"off":"on",on?"الغِ الخط":"فعّل الخط");
@@ -2189,7 +2247,7 @@ function renderInv(){
   const R=$("ivRows"), N=$("ivN"), note=$("ivNote"), P=$("ivP"); R.textContent=""; N.textContent=""; note.hidden=true; P.hidden=true; P.textContent="";
   if(!IV){ R.append(el("p","empty","بستنّى قائمة الخطوط…")); return; }
   const age=(Date.now()-ivT)/1000, old=age>IV_STALE_S;
-  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null, ivFl(x[2]), ivFr(x[3]), ivTn(x[4]), x[5]])
+  const rows=IV.l.filter(x=>Array.isArray(x) && typeof x[0]==="number" && isFinite(x[0]) && x[0]>0).map(x=>[x[0], typeof x[1]==="number"&&isFinite(x[1])?x[1]:null, ivFl(x[2]), ivFr(x[3]), ivTn(x[4]), x[5], ivLv(x[6])])
     .sort((a,b)=>a[1]==null&&b[1]==null ? b[0]-a[0] : a[1]==null ? 1 : b[1]==null ? -1 : b[1]-a[1] || b[0]-a[0]);   // newest first; no time = last
   const n=typeof IV.n==="number"&&IV.n>=rows.length ? IV.n : rows.length;
   const cx=IV.c===1, can=cx && !old && IV.ok===1;
@@ -2204,11 +2262,12 @@ function renderInv(){
     const d=el("div","ivl"+(cur!=null && Math.abs(cur-x[0])<0.005?" cur":""));
     const w=[]; if(cur!=null && Math.abs(cur-x[0])<0.005) w.push("إبطال السكانر هلأ"); if(x[1]!=null) w.push("انحط "+ivWhen(x[1]));
     d.append(el("b",null,x[0].toFixed(2)));
-    if(cx){ const f=x[2], s=IV_SENT[ivKey(x[0])], st=el("em","ivs"+(f&3?" x":""),ivWord(f)), tg=ivTag(f);
+    if(cx){ const f=x[2], s=IV_SENT[ivKey(x[0])], st=el("em","ivs"+(f&3?" x":"")+(ivUsed(f,x[6])?" u":""),ivUsed(f,x[6])?"خلّص":ivWord(f)), tg=ivTag(f);
+      if(ivBack(f,x[6],x[4])) st.append(" · ", el("small",null,"رجع"));   // v28
       if(tg) st.append(" ", el("small",null,tg)); if(s) st.append(el("i",null," · ⏳ انبعت"));
       d.classList.add("cx"); d.append(st);
       if(can && x[0]<100000){ d.classList.add("tap"); d.setAttribute("role","button"); d.tabIndex=0;
-        d.onclick=()=>ivSheet(x[0],f,x[3],x[4],x[5]); d.onkeydown=e=>{ if(e.key==="Enter") ivSheet(x[0],f,x[3],x[4],x[5]); }; } }
+        d.onclick=()=>ivSheet(x[0],f,x[3],x[4],x[5],x[6]); d.onkeydown=e=>{ if(e.key==="Enter") ivSheet(x[0],f,x[3],x[4],x[5],x[6]); }; } }
     if(x[3]){ const fc=el("div","ivf"); ivFrW(x[3]).forEach(t=>fc.append(el("i","badge",t))); d.classList.add("fr"); d.append(fc); }   // v23
     { const tc=ivTc(x[4],x[5]); if(tc!=null){ d.classList.add("tc"); d.append(el("small","ivt"+(x[4]>0 ? " hit" : ""),tc)); } }   // v25
     d.append(el("span",null,w.join(" · "))); R.append(d); });
