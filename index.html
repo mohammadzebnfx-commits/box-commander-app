@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v25 (2026-12-14, STAGED, NOT published): v24 + per line in the lines list whether its level was touched and
+/* v26 (2026-12-15, STAGED, NOT published): v25 + «ستوب الاحتياط» in the line box tab (the one shared safety stop,
+   same setting and command as «ستوب أمان» in «الحماية»), and the line box texts say a line opens one box.
+   v25 (2026-12-14, STAGED, NOT published): v24 + per line in the lines list whether its level was touched and
    when («ما انلمس» / «انلمس 19:12» / «انلمس 3 مرات · آخر مرة …»), also in the line's sheet.
    v24 (2026-12-14, STAGED, NOT published): v23 + the frame names in full words on every line (readable chips),
    and no daily count limit for the line box on the page («بوكسات انفتحت» = the count only; no «كم بوكس باليوم» setting).
@@ -305,6 +307,9 @@ details.rules[open]{padding-bottom:10px}
 .lnlast .tm{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;color:var(--muted);flex:0 0 auto}
 .lnlast .yes{color:var(--acc);font-weight:700}.lnlast .no{min-width:0}
 .lnoff .srow{opacity:.55}.lnoff .sfoot{display:none}
+/* v26: «ستوب الاحتياط» (the shared safety stop) in the line box tab */
+#lnStop .srow{border-top:none;padding-top:0}
+#lnStop .sfoot{margin-top:10px}
 .lnbx{display:block;width:100%;text-align:right;margin-top:8px;padding:9px 10px;border-radius:12px}
 .lnbx .lb1{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600}
 .lnbx .lb2{font-size:14.5px;font-weight:800;margin-top:2px;color:var(--acc)}
@@ -703,7 +708,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
       <div class="lnhd">آخر 3 مرات</div><div class="lv" id="lnLast"></div>
     </section>
     <div id="lnSet"></div>
-    <p class="hint" id="lnShare" style="margin:0 4px">الدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات</p>
+    <p class="hint" id="lnShare" style="margin:0 4px">الدخول والفليبات وستوب الاحتياط مشتركين مع كل البوكسات</p>
     <section class="card" id="lnBoxCard">
       <h2>بوكسات الخط <small id="lnBoxN"></small></h2>
       <div id="lnBoxes" class="lv"></div>
@@ -2002,6 +2007,7 @@ function lnBuild(){
     go.type=no.type="button"; go.onclick=()=>lnSend(cd);
     no.onclick=()=>{ cd.keys.forEach(k=>delete DRAFT_L[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderLine(); };
     f.append(go,no); sec.append(f); host.append(sec); });
+  host.append(lnStopBuild());   // v26
   $("lnSw").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(!b.disabled) lnSwitch(b.dataset.v); });
   LN_BUILT=true; }
 function lnSetDraft(k,v){ if(lnSame(k,v,lnCur(k))) delete DRAFT_L[k]; else DRAFT_L[k]=v; renderLine(); }
@@ -2014,7 +2020,7 @@ function lnSwitch(v){
   const L=lnObj(); if(!L) return;
   const now=L.on===true ? "on" : "off"; if(v===now) return;
   if(v==="on"){ if(L.rd!==1) return;
-    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط لما تلمسه شمعة الـ5 ثواني، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات.",
+    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط أول مرة بيوصله السعر (على شمعة الـ5 ثواني)، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات.",
          cmd:"s3 set line_on on", strong:true, warn:"⚠️ هاد بيفتح صفقات حقيقية.", run:async ()=>{ if(await send("s3 set line_on on")){ SENT_L.on={v:"on",t:Date.now()}; renderLine(); } }}); }
   else ask({title:"بوكس الخط: طفي", body:"ما بيفتح بوكسات خط جديدة.\nبوكسات الخط المفتوحة بتضل زي ما هي.", cmd:"s3 set line_on off",
          run:async ()=>{ if(await send("s3 set line_on off")){ SENT_L.on={v:"off",t:Date.now()}; renderLine(); } }}); }
@@ -2037,7 +2043,7 @@ function lnRenderTop(L){
   if(!S){ w.textContent="–"; sub.textContent="بستنّى حالة البوت…"; }
   else if(lnBad()){ w.textContent="؟"; sub.textContent="حالة بوكس الخط مش مفهومة"; }
   else if(!L){ w.textContent="طافي"; sub.textContent="🔒 مقفول أو طافي: البوت ما بيبعت تفاصيل بوكس الخط وهو طافي"; }
-  else { w.textContent=on?"شغّال":"طافي"; sub.textContent=rd ? (on?"بيفتح بوكس على الخط لما تلمسه شمعة":"جاهز، بس طافي") : "";
+  else { w.textContent=on?"شغّال":"طافي"; sub.textContent=rd ? (on?"بيفتح بوكس على الخط أول مرة بيوصله السعر":"جاهز، بس طافي") : "";
     lock.hidden=rd;
     if(on){ det.hidden=false; const d=L.det;
       if(d && typeof d==="object" && d.ok===true){ det.className="gate ok"; det.textContent="الكاشف شغّال"; }
@@ -2089,7 +2095,40 @@ function lnRenderSet(L){
       else { const inp=r.querySelector("input"); inp.disabled=!edit; inp.placeholder=cur==null?"؟":cur; if(!chg && document.activeElement!==inp) inp.value=""; }
       const p=r.querySelector(".pend"), s=SENT_L[k]; p.hidden=!s; if(s) p.textContent="⏳ انبعت: "+lnShown(k,s.v)+" · بستنّى البوت يأكّد"; });
     const go=sec.querySelector(".sfoot .primary"), no=sec.querySelector(".sfoot .linkbtn");
-    go.disabled=!n||!edit; go.textContent= n ? "ابعت ("+n+")" : "ابعت"; no.hidden=!n; }); }
+    go.disabled=!n||!edit; go.textContent= n ? "ابعت ("+n+")" : "ابعت"; no.hidden=!n; });
+  lnStopRender(); }
+/* v26: «ستوب الاحتياط» = the ONE shared safety stop of every box (`safety_stop_usd`, «ستوب أمان» in «الحماية»): same
+   command `s3 set safety_stop_usd <n>`, same ask() + send(), same SENT marker; nothing of its own is stored here. */
+const LN_STOP_K="safety_stop_usd";
+function lnStopTxt(v){ if(v==null || v==="" || !isFinite(Number(v))) return "؟"; return Number(v)===0 ? "طافي" : v+" دولار"; }
+function lnStopBuild(){
+  const sec=el("section","card"); sec.id="lnStop";
+  const r=el("div","srow"); r.dataset.k="ln_safety_stop";
+  const sh=el("div","sh"), nm=el("div","nm","ستوب الاحتياط");
+  nm.append(el("small",null,"دولار من سعر الفتح، على كل صفقة وبعد كل قلبة · مشترك مع كل البوكسات (0 = طافي)"));
+  sh.append(nm, el("span","cv")); r.append(sh);
+  const c=el("div","ctl2"), inp=el("input"); inp.id="lnStopIn"; inp.inputMode="decimal"; inp.autocomplete="off"; inp.setAttribute("aria-label","ستوب الاحتياط");
+  inp.addEventListener("input",lnStopRender); c.append(inp);
+  r.append(c, Object.assign(el("div","pend"),{hidden:true}));
+  const f=el("div","sfoot"), go=el("button","primary","ابعت"); go.type="button"; go.onclick=lnStopSend; f.append(go);
+  sec.append(r, f); return sec; }
+function lnStopRender(){
+  const sec=$("lnStop"); if(!sec) return;
+  const ok=!!(S && S.tch), k=LN_STOP_K, c=ok ? cur(k) : null, inp=$("lnStopIn"), v=clean(inp.value), go=sec.querySelector(".sfoot .primary");
+  sec.querySelector(".cv").textContent= ok ? lnStopTxt(c) : "–";
+  inp.disabled=!ok; inp.placeholder= ok && c!=="" ? c : "؟";
+  go.disabled= !ok || v==="" || same(k,v,c);
+  const p=sec.querySelector(".pend"), s=SENT[k], w=!!(s && ok && !same(k,s.v,c) && Date.now()-s.t<=120000);
+  p.hidden=!w; p.textContent= w ? "⏳ انبعت: "+lnStopTxt(s.v)+" · بستنّى البوت يأكّد" : ""; }
+function lnStopSend(){
+  if(!S || !S.tch) return;
+  const k=LN_STOP_K, inp=$("lnStopIn"), v=clean(inp.value), c=cur(k);
+  if(v==="" || same(k,v,c)) return;
+  if(!numOk(v)){ toast("ستوب الاحتياط: رقم بس"); return; }
+  const cmd=`s3 set ${k} ${cmdVal(k,v)}`;
+  ask({title:"ستوب الاحتياط", body:"ستوب الاحتياط: "+lnStopTxt(c)+" ← "+lnStopTxt(v)+"\nهاد الستوب مشترك: بيتغيّر لكل البوكسات، مش بس بوكسات الخط (هو نفسه «ستوب أمان» بالحماية).",
+       cmd, warn: Number(v)>0 ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
+       run: async ()=>{ if(await send(cmd)){ SENT[k]={v, t:Date.now()}; inp.value=""; renderSettings(); renderLine(); } }}); }
 function lnRenderBoxes(){
   const H=$("lnBoxes"); H.textContent="";
   const all=S ? allBoxes().filter(b=>b && typeof b==="object" && b.fm==="L") : [];
