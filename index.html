@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v26 (2026-12-15, STAGED, NOT published): v25 + «ستوب الاحتياط» in the line box tab (the one shared safety stop,
+/* v27 (2026-12-15, STAGED, NOT published): v26 + the line box switch reads ON / OFF and works on its own (also while
+   the bot is on STOP; STOP holds the wave-5 boxes only); three more refusal words.
+   v26 (2026-12-15, STAGED, NOT published): v25 + «ستوب الاحتياط» in the line box tab (the one shared safety stop,
    same setting and command as «ستوب أمان» in «الحماية»), and the line box texts say a line opens one box.
    v25 (2026-12-14, STAGED, NOT published): v24 + per line in the lines list whether its level was touched and
    when («ما انلمس» / «انلمس 19:12» / «انلمس 3 مرات · آخر مرة …»), also in the line's sheet.
@@ -690,7 +692,7 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
     <section class="card" id="lnTop">
       <h2>بوكس الخط <span class="oldtag">قديم</span></h2>
       <div class="lnst lv"><b id="lnWord">–</b><span id="lnSub"></span></div>
-      <div class="chips seg lnsw" id="lnSw" role="group" aria-label="بوكس الخط"><button type="button" data-v="off">طافي</button><button type="button" data-v="on">شغّال</button></div>
+      <div class="chips seg lnsw" id="lnSw" role="group" aria-label="بوكس الخط"><button type="button" data-v="off">OFF</button><button type="button" data-v="on">ON</button></div>
       <div class="sdis" id="lnLock" hidden>بوكس الخط لسا مش جاهز</div>
       <div class="lnpend" id="lnPend" hidden></div>
       <div class="gate off" id="lnDet" hidden></div>
@@ -986,7 +988,7 @@ function renderAcct(){
   if(A.children.length===3) A.lastChild.classList.add("wide");   // no equity cell: keep the grid even
 }
 $("bStart").onclick=()=>ask({title:"🟢 START", body:"البوت بيشتغل وبيستنّى موجة خامسة W5 جديدة على الدرجة المختارة ("+(S&&S.zz||"؟")+")، وبيفتح صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ.", cmd:"s3 start", strong:true});
-$("bStop").onclick=()=>ask({title:"🔴 STOP", body:"البوت بيوقف وما بيدوّر على بوكس جديد.\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة.", cmd:"s3 stop"});
+$("bStop").onclick=()=>ask({title:"🔴 STOP", body:"البوت بيوقف بوكسات موجة 5: ما بيدوّر على بوكس موجة 5 جديد.\nبوكس الخط إله كبسته لحاله (ON / OFF).\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة.", cmd:"s3 stop"});
 $("bFreeze").onclick=()=>ask({title:"🧊 FREEZE", body:"البوكس الشغّال بيصير مجمّد (FROZEN): حدوده ثابتة وبيضل تحت الإدارة الأوتوماتيكية.\nوالبوت بيدوّر على بوكس جديد.", cmd:"s3 freeze"});
 $("bSearch").onclick=()=>ask({title:"🔎 SEARCH", body:"البوكس الشغّال بيصير يدوي (MANUAL): ما بيضل تحت الإدارة الأوتوماتيكية، صفقته بإيدك.\nوالبوت بيدوّر على بوكس جديد.", cmd:"s3 search"});
 $("bClean").onclick=()=>ask({title:"🧹 CLEAN", body:"بيمسح البوكسات المجمّدة (FROZEN) بس من ذاكرة البوت.", warn:"⚠️ CLEAN ما بيسكّر ولا صفقة بـMT5: صفقات هالبوكسات (إذا في) بتضل مفتوحة بالحساب وبدها تسكير بإيدك.", cmd:"s3 clean", strong:true});
@@ -1968,7 +1970,8 @@ function lnLineTxt(b){ const z=b&&b.ln;
 const LN_WHY={opened:"انفتح بوكس", locked:"مقفول", det:"شمعة الكاشف متأخرة", bad:"البوكس طلع مش مزبوط", late:"اللمسة وصلت متأخرة",
   det_silent:"الكاشف ساكت", cap_day:"خلص عدد بوكسات اليوم", cap_open:"في بوكس خط مفتوح (وصل الحد)", light:"الضو مش من المسموح",
   engine:"البوت ما قبله", form:"ما عدّت الشكل", contract:"نسخة الكاشف مش مطابقة", dup:"نفس اللمسة مرتين"};
-const LN_ENG={stopped:"البوت واقف", busy:"البوت مشغول بأمر", not_armed:"البوت مش عم يدوّر", ignores:"البوت ما قبله"};
+const LN_ENG={stopped:"البوت واقف", busy:"البوت مشغول بأمر", not_armed:"البوت مش عم يدوّر", ignores:"البوت ما قبله",
+  error:"البوت واقف على خطأ", stopped_old_box:"في بوكس قديم محفوظ: اكبس START بإيدك", day_loss:"حد خسارة اليوم وصل"};   // v27: three more
 const LN_FORM={small:"الشمعة أصغر من الحد", kind:"مش من الخطوط المختارة", contract:"نسخة الكاشف مش مطابقة", no_U:"ما في حجم شمعة",
   same_candle:"نفس الشمعة فتحت بوكس"};
 function lnWhy(w){   // a reason word from the bot -> plain words (one refusal or one of the last three)
@@ -2020,9 +2023,9 @@ function lnSwitch(v){
   const L=lnObj(); if(!L) return;
   const now=L.on===true ? "on" : "off"; if(v===now) return;
   if(v==="on"){ if(L.rd!==1) return;
-    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط أول مرة بيوصله السعر (على شمعة الـ5 ثواني)، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات.",
+    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط أول مرة بيوصله السعر (على شمعة الـ5 ثواني)، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات.\nبيشتغل لحاله: بيفتح حتى لو البوت على STOP. لتوقفه: OFF من هون.",
          cmd:"s3 set line_on on", strong:true, warn:"⚠️ هاد بيفتح صفقات حقيقية.", run:async ()=>{ if(await send("s3 set line_on on")){ SENT_L.on={v:"on",t:Date.now()}; renderLine(); } }}); }
-  else ask({title:"بوكس الخط: طفي", body:"ما بيفتح بوكسات خط جديدة.\nبوكسات الخط المفتوحة بتضل زي ما هي.", cmd:"s3 set line_on off",
+  else ask({title:"بوكس الخط: طفي", body:"OFF هو اللي بيوقف بوكسات الخط: ما بيفتح بوكسات خط جديدة.\nبوكسات الخط المفتوحة بتضل زي ما هي.", cmd:"s3 set line_on off",
          run:async ()=>{ if(await send("s3 set line_on off")){ SENT_L.on={v:"off",t:Date.now()}; renderLine(); } }}); }
 function lnSend(cd){
   const keys=cd.keys.filter(k=>k in DRAFT_L); if(!keys.length || !lnObj()) return;
@@ -2042,8 +2045,8 @@ function lnRenderTop(L){
   w.className=on?"on":""; det.hidden=true; lock.hidden=true;
   if(!S){ w.textContent="–"; sub.textContent="بستنّى حالة البوت…"; }
   else if(lnBad()){ w.textContent="؟"; sub.textContent="حالة بوكس الخط مش مفهومة"; }
-  else if(!L){ w.textContent="طافي"; sub.textContent="🔒 مقفول أو طافي: البوت ما بيبعت تفاصيل بوكس الخط وهو طافي"; }
-  else { w.textContent=on?"شغّال":"طافي"; sub.textContent=rd ? (on?"بيفتح بوكس على الخط أول مرة بيوصله السعر":"جاهز، بس طافي") : "";
+  else if(!L){ w.textContent="OFF"; sub.textContent="🔒 مقفول أو طافي: البوت ما بيبعت تفاصيل بوكس الخط وهو طافي"; }
+  else { w.textContent=on?"ON":"OFF"; sub.textContent=rd ? (on?"بيفتح بوكس على الخط أول مرة بيوصله السعر · حتى لو البوت على STOP · ما إله دخل ببوكسات موجة 5":"جاهز، بس OFF: ما بيفتح ولا بوكس خط") : "";
     lock.hidden=rd;
     if(on){ det.hidden=false; const d=L.det;
       if(d && typeof d==="object" && d.ok===true){ det.className="gate ok"; det.textContent="الكاشف شغّال"; }
@@ -2054,7 +2057,7 @@ function lnRenderTop(L){
     b.disabled = !L || (v==="on" && !rd && !on);
     b.setAttribute("aria-pressed", String(!!S && !lnBad() && v===cur)); });
   if(SENT_L.on && ((L && SENT_L.on.v===cur) || Date.now()-SENT_L.on.t>120000)) delete SENT_L.on;
-  pend.hidden=!SENT_L.on; pend.textContent=SENT_L.on ? "⏳ انبعت: "+(SENT_L.on.v==="on"?"شغّال":"طافي")+" · بستنّى البوت يأكّد" : ""; }
+  pend.hidden=!SENT_L.on; pend.textContent=SENT_L.on ? "⏳ انبعت: "+(SENT_L.on.v==="on"?"ON":"OFF")+" · بستنّى البوت يأكّد" : ""; }
 function lnRenderToday(L){
   const R=$("lnRows"), F=$("lnRef"), T=$("lnLast"); R.textContent=""; F.textContent=""; T.textContent="";
   const row=(host,k,v,c)=>{ const d=el("div","rw"); d.append(el("span",null,k), el("b",c||null,v)); host.append(d); };
