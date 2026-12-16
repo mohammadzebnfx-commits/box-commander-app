@@ -9,7 +9,9 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v30 (2026-12-16, STAGED, NOT published): v29 + one bot with three branches (bot tab in sections, own count / target /
+/* v31 (2026-12-16, STAGED, NOT published): v30 + a second road for the commands, learned by itself from the state topic
+   (newest {"k":"road"} message, kept on the phone); tried first, the old way right after it. Nothing else changed.
+   v30 (2026-12-16, STAGED, NOT published): v29 + one bot with three branches (bot tab in sections, own count / target /
    trail per branch, re-arm of an ended line box, the branch on each box) while the bot sends tch.brv = 1; the grade tab shows
    the bot's wave size only.
    v29 (2026-12-15, STAGED, NOT published): v28 + 💪 and 🎯 with rules of their own (own card under the main gate card, a line
@@ -924,11 +926,23 @@ function isReply(m){ const t=m.title||"", msg=m.message||""; return /^S3 [A-Z]+$
 function replyOk(m){ const t=m.title||"", msg=m.message||""; return /^S3 [A-Z]+$/.test(t) && !/^⚠️/.test(msg); }
 function isSafety(m){ return (m.title||"")==="⚠️ S3" && !LATE_RE.test(m.message||""); }
 
+/* v31: a second road for the commands. The Mac announces it on the state topic: {"k":"road","v":1,"u":"https://..." or "" (off),
+   "ts":ms}; the newest one is kept on the phone ("boxroad"). Used while fresh (< 12 min); "" = off. Never shown. Without any
+   announcement: the optional 5th part of the setup code. */
+const ROAD_RE=/^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/, ROAD_FRESH_MS=12*60000;
+function roadGet(){ try{ const x=JSON.parse(localStorage.getItem("boxroad")||"null"); return x && typeof x.u==="string" && typeof x.ts==="number" && x.ts>0 ? x : null; }catch(e){ return null; } }
+function roadTake(j){ if(j.v!==1 || typeof j.u!=="string" || !(typeof j.ts==="number" && j.ts>0) || (j.u && !ROAD_RE.test(j.u))) return;
+  const x=roadGet(); if(x && x.ts>=j.ts) return; try{ localStorage.setItem("boxroad", JSON.stringify({u:j.u, ts:j.ts})); }catch(e){} }
+function roadNow(){ const x=roadGet(); if(x) return x.u && Date.now()-x.ts<ROAD_FRESH_MS ? x.u : ""; return (cfg && typeof cfg.r==="string" && ROAD_RE.test(cfg.r)) ? cfg.r : ""; }
 async function send(text){
   if(!cfg) return false;
   lastCmd={text, t:Date.now(), st:"sending", reply:null}; renderAck();
   if(TEST){ (window.__sent=window.__sent||[]).push(`${cfg.p} ${text}`); lastCmd.st="sent"; renderAck(); return true; }
-  try{ const r=await fetch(`${NTFY}/${cfg.c}`, {method:"POST", body:`${cfg.p} ${text}`});
+  let st=null; const road=roadNow();   // v31: the second road first, then the old way exactly as before
+  if(road){ try{ const r=await fetch(`${road}/c`, {method:"POST", headers:{"ngrok-skip-browser-warning":"1","content-type":"text/plain"}, body:`${cfg.p} ${text}`});
+      if(r.ok) st="sent"; }catch(e){} }
+  if(st) lastCmd.st=st;
+  else try{ const r=await fetch(`${NTFY}/${cfg.c}`, {method:"POST", body:`${cfg.p} ${text}`});
     lastCmd.st = r.ok ? "sent" : r.status===429 ? "quota" : "fail:"+r.status; }catch(e){ lastCmd.st="net"; }
   renderAck();
   if(lastCmd.st==="sent" && !usable()) toast("انبعت، بس البيانات قديمة: تأكد من الرد");
@@ -1924,6 +1938,7 @@ function takeState(m){
     const tt=(typeof j.ts==="number"&&j.ts>0)?j.ts:t; if(tt<ivT) return false; IV=j; ivT=tt; return true; }
   if(j.k==="ell"){ if((j.v!==1 && j.v!==2) || !Array.isArray(j.t) || !["S","B",""].includes(j.d)) return false;   // v11: the Elliott reader
     if(t<eT) return false; EL=j; eT=t; return true; }
+  if(j.k==="road"){ roadTake(j); return false; }   // v31: the command road, kept only, never shown
   return false;                                  // other boards on the topic (old v2) are ignored
 }
 function onMsg(m, bulk){
@@ -2400,8 +2415,10 @@ function start(){
 }
 $("saveCode").onclick=()=>{
   const parts=$("code").value.trim().split("|").map(s=>s.trim());
-  if((parts.length!==3 && parts.length!==4) || !parts[0] || !parts[1] || !/^\d{4}$/.test(parts[2])){ toast("الكود مش كامل"); return; }
-  try{ localStorage.setItem("boxcfg", JSON.stringify({c:parts[0],a:parts[1],p:parts[2],v:parts[3]||""})); }catch(e){ toast("التلفون ما سمح بالحفظ"); return; }
+  if(parts.length===5) parts[4]=parts[4].replace(/\/+$/,"");   // v31: optional 5th part = https address, no path
+  if((parts.length<3 || parts.length>5) || !parts[0] || !parts[1] || !/^\d{4}$/.test(parts[2]) || (parts.length===5 && !ROAD_RE.test(parts[4]))){ toast("الكود مش كامل"); return; }
+  const o={c:parts[0],a:parts[1],p:parts[2],v:parts[3]||""}; if(parts[4]) o.r=parts[4];
+  try{ localStorage.setItem("boxcfg", JSON.stringify(o)); }catch(e){ toast("التلفون ما سمح بالحفظ"); return; }
   $("code").value=""; start();
 };
 $("reset").onclick=()=>ask({title:"تغيير الإعداد", body:"الكود بينمسح من التلفون، ولازم تلصقه من جديد.", cmd:"(ما في أمر، بس مسح الإعداد)",
