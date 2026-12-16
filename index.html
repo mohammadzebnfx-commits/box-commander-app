@@ -9,7 +9,10 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v29 (2026-12-15, STAGED, NOT published): v28 + 💪 and 🎯 with rules of their own (own card under the main gate card, a line
+/* v30 (2026-12-16, STAGED, NOT published): v29 + one bot with three branches (bot tab in sections, own count / target /
+   trail per branch, re-arm of an ended line box, the branch on each box) while the bot sends tch.brv = 1; the grade tab shows
+   the bot's wave size only.
+   v29 (2026-12-15, STAGED, NOT published): v28 + 💪 and 🎯 with rules of their own (own card under the main gate card, a line
    under «بوابة الدرجة», «انفتح على 💪 / 🎯» on a box); nothing of it while the bot does not send tch.ownv = 1.
    v28 (2026-12-15, STAGED, NOT published): v27 + the switch «الخط اللي بيرجع» in the line box tab, and a used line reads
    «خلّص» (a line given again reads «شغّال · رجع») in the lines list.
@@ -244,6 +247,18 @@ nav.tabs .cnt.bad{background:var(--bad-fill);color:#fff}
 .ssum small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
 .sinfo{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 .sinfo b{color:var(--fg)}
+.brh{margin:22px 4px 8px;padding-top:12px;border-top:2px solid var(--line)}
+#brh_top{margin-top:4px;padding-top:0;border-top:none}
+.brh .brt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brh .brt b{font-size:17px;font-weight:800}
+.brh .brt small{font-size:12.5px;color:var(--muted);font-weight:700}
+.brs{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.brgo{width:100%;margin-top:8px}
+.bra{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.lnra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 6px;font-size:13px}
+.lnra .raw{color:var(--acc);font-weight:700}
+.lnra .rap{font-size:12px;color:var(--muted);font-style:normal}
+.lnra button{min-height:38px;padding:6px 14px;font-size:14px}
 .swarn{font-size:13px;font-weight:700;color:var(--bad);margin-top:8px}
 .sfoot{display:flex;gap:8px;margin-top:12px;align-items:center}
 .sfoot .primary{flex:1;font-size:15px}
@@ -993,8 +1008,8 @@ function renderAcct(){
   const n=openBoxes(); cell("بوكسات مفتوحة", n==null?"—":String(n));
   if(A.children.length===3) A.lastChild.classList.add("wide");   // no equity cell: keep the grid even
 }
-$("bStart").onclick=()=>ask({title:"🟢 START", body:"البوت بيشتغل وبيستنّى موجة خامسة W5 جديدة على الدرجة المختارة ("+(S&&S.zz||"؟")+")، وبيفتح صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ.", cmd:"s3 start", strong:true});
-$("bStop").onclick=()=>ask({title:"🔴 STOP", body:"البوت بيوقف بوكسات موجة 5: ما بيدوّر على بوكس موجة 5 جديد.\nبوكس الخط إله كبسته لحاله (ON / OFF).\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة.", cmd:"s3 stop"});
+$("bStart").onclick=()=>ask({title:"🟢 START", body:brV() ? "البوت كلو بيشتغل: كل فرع ON بيفتح حسب إعداده (بوكسات الموجة 5 على "+(S&&S.zz||"؟")+"، 💪 و 🎯، والخط). صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ." : "البوت بيشتغل وبيستنّى موجة خامسة W5 جديدة على الدرجة المختارة ("+(S&&S.zz||"؟")+")، وبيفتح صفقات حقيقية بلوت "+(S&&S.lot!=null?Number(S.lot).toFixed(2):"؟")+".\nبيرفض إذا في أمر معلّق أو خطأ.", cmd:"s3 start", strong:true});
+$("bStop").onclick=()=>ask({title:"🔴 STOP", body:brV() ? "البوت كلو بيوقف: ولا بوكس جديد بينفتح، ولا حتى بوكسات الخط.\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة." : "البوت بيوقف بوكسات موجة 5: ما بيدوّر على بوكس موجة 5 جديد.\nبوكس الخط إله كبسته لحاله (ON / OFF).\nما بيسكّر الصفقات المفتوحة بـMT5، والبوكسات بتضل محفوظة.", cmd:"s3 stop"});
 $("bFreeze").onclick=()=>ask({title:"🧊 FREEZE", body:"البوكس الشغّال بيصير مجمّد (FROZEN): حدوده ثابتة وبيضل تحت الإدارة الأوتوماتيكية.\nوالبوت بيدوّر على بوكس جديد.", cmd:"s3 freeze"});
 $("bSearch").onclick=()=>ask({title:"🔎 SEARCH", body:"البوكس الشغّال بيصير يدوي (MANUAL): ما بيضل تحت الإدارة الأوتوماتيكية، صفقته بإيدك.\nوالبوت بيدوّر على بوكس جديد.", cmd:"s3 search"});
 $("bClean").onclick=()=>ask({title:"🧹 CLEAN", body:"بيمسح البوكسات المجمّدة (FROZEN) بس من ذاكرة البوت.", warn:"⚠️ CLEAN ما بيسكّر ولا صفقة بـMT5: صفقات هالبوكسات (إذا في) بتضل مفتوحة بالحساب وبدها تسكير بإيدك.", cmd:"s3 clean", strong:true});
@@ -1021,7 +1036,7 @@ const TKEYS=[ // key, label, help, type
  ["target_mode","نوع الهدف","close = تيك بروفت · trail = بيقفل 70% وبيلحق","sel:close,trail"],
  ["trail_keep_pct","التريل بيقفل %","","num"],
  ["trail_step_usd","خطوة التريل","دولار","num"]];
-const RISKY=new Set(["auto_multi","manual_close","stop_touch","target_mode","limit_stop"]);
+const RISKY=new Set(["auto_multi","manual_close","stop_touch","target_mode","limit_stop","w5_on","own_strong_target_mode","own_ez_target_mode"]);   // v30: + w5_on, own target modes
 function tval(k,v){ if(k==="gate_colours") return (v&&v.length)?v.map(c=>COLN_AR[c]||c).join(" "):"طافي";
   if(k==="auto_multi") return v?"on":"off"; return v==null?"–":String(v); }
 function boxEff(b){ const o=b.ov||{}, t=S.tch||{};
@@ -1084,10 +1099,85 @@ TK.own_ez=["own_ez","🎯","","sel:off,on"];
 TK.own_ez_cols=["own_ez_cols","ضو 🎯","","cols"];
 TK.own_ez_check=["own_ez_check","مع ✔","ON = لازم البوكس يكون عليه ✔ كمان","sel:off,on"];
 const OWN_KEYS=["own_strong","own_strong_cols","own_ez","own_ez_cols","own_ez_check"];
+/* v30: one bot, three branches (only while the bot sends tch.brv = 1). Every new key absent from tch = its default. */
+TK.w5_on=["w5_on","بوكسات الموجة 5","OFF = ما بيفتح بوكس موجة 5 جديد","sel:off,on"];
+TK.own_strong_max=["own_strong_max","كم بوكس 💪 مفتوح سوا","1 لـ 5","num"];
+TK.own_ez_max=["own_ez_max","كم بوكس 🎯 مفتوح سوا","1 لـ 5","num"];
+["own_strong","own_ez"].forEach(p=>{ TK[p+"_target_usd"]=[p+"_target_usd","الهدف","دولار من سعر الفتح · 0 = زي الموجة 5","num"];
+  TK[p+"_target_mode"]=[p+"_target_mode","نوع الهدف","تسكير = تيك بروفت · تريل = بيلحق","sel:close,trail"]; });
+["own_strong","own_ez","line"].forEach(p=>{ TK[p+"_trail_keep_pct"]=[p+"_trail_keep_pct","التريل بيقفل %","1 لـ 99 · 0 = زي الموجة 5","num"];
+  TK[p+"_trail_step_usd"]=[p+"_trail_step_usd","خطوة التريل","دولار · 0 = زي الموجة 5","num"]; });
+const BR_DEF={w5_on:"on",own_strong_max:"1",own_ez_max:"1"};
+["own_strong","own_ez"].forEach(p=>Object.assign(BR_DEF,{[p+"_target_usd"]:"0",[p+"_target_mode"]:"close"}));
+["own_strong","own_ez","line"].forEach(p=>Object.assign(BR_DEF,{[p+"_trail_keep_pct"]:"0",[p+"_trail_step_usd"]:"0"}));
+const BR_LAB={max_boxes:["max_boxes","كم بوكس موجة 5 مفتوح سوا","1 لـ 10","num"],
+  box_loss_usd:["box_loss_usd","حد خسارة البوكس","موجة 5 و 💪 و 🎯 · بوكس الخط إله حدّه (0 = طافي)","num"]};
+const BR_MODE=/^own_(strong|ez)_target_mode$/;
+function brV(){ return !!(S && S.tch && S.tch.brv===1); }
+function tkOf(k){ return (brV() && BR_LAB[k]) || TK[k]; }
+function brOk(k,v){ if(!(k in BR_DEF) || k==="w5_on" || /_mode$/.test(k)) return true; if(!numOk(v)) return false; const x=Number(v);
+  if(/_max$/.test(k)) return /^\d+$/.test(v) && x>=1 && x<=5;
+  if(/_target_usd$/.test(k)) return x<=10000;
+  if(/_keep_pct$/.test(k)) return x===0 || (x>=1 && x<=99);
+  return x===0 || (x>=0.1 && x<=1000); }
+function brRange(k){ return /_max$/.test(k)?"1 لـ 5":/_target_usd$/.test(k)?"0 لـ 10000":/_keep_pct$/.test(k)?"0 أو 1 لـ 99":"0 أو 0.1 لـ 1000"; }
+function brShown(k,v){ if(!(k in BR_DEF)) return null;
+  if(k==="w5_on") return v==="off"?"OFF":"ON";
+  if(/_target_mode$/.test(k)) return v==="trail"?"تريل":"تسكير";
+  if(v==="") return "–";
+  if(/_max$/.test(k)) return v;
+  if(Number(v)===0) return "زي الموجة 5";
+  return /_keep_pct$/.test(k) ? v+"%" : v+" دولار"; }
+let SET_BR=null, BRC=null;
+function brCards(){ if(BRC) return BRC; const T=p=>["target_usd","target_mode","trail_keep_pct","trail_step_usd"].map(x=>p+"_"+x);
+  BRC={prot:{id:"setProt", title:"الحماية", sub:"لكل البوكسات", keys:["safety_stop_usd","stop_touch","box_loss_usd","limit_stop","account_loss_usd","manual_close"]},
+    w5:{id:"setW5", title:"بوكسات الموجة 5", sub:"إلها ON / OFF وعدد لحالها", keys:["w5_on","max_boxes","auto_multi"]},
+    tgt:{id:"setTgt", title:"الهدف والتريل", sub:"بوكسات الموجة 5", keys:["target_usd","target_mode","trail_keep_pct","trail_step_usd"]},
+    sg:{id:"setOwnS", title:"💪 · العدد والهدف والتريل", sub:"للبوكسات الجديدة بس", keys:["own_strong_max"].concat(T("own_strong"))},
+    ez:{id:"setOwnE", title:"🎯 · العدد والهدف والتريل", sub:"للبوكسات الجديدة بس", keys:["own_ez_max"].concat(T("own_ez"))},
+    ln:{id:"setLnTr", title:"تريل بوكس الخط", sub:"للبوكسات الجديدة بس", keys:["line_trail_keep_pct","line_trail_step_usd"], host:"line"}};
+  return BRC; }
+function brList(){ const c=brCards(); return [c.prot, c.w5, CARDS[0], c.tgt].concat(ownV()?[OWN_CARD, c.sg, c.ez]:[], [c.ln]); }
+const BR_HW={top:"البوت كلو", w5:"بوكسات الموجة 5", own:"💪 و 🎯", ln:"خط الإبطال"};
+const BR_HD={setW5:"w5", setOwn:"own"};
+function brHead(k){ const d=el("div","brh"); d.id="brh_"+k; const t=el("div","brt"); t.append(el("b",null,BR_HW[k]), el("small","brn")); d.append(t);
+  if(k==="top") d.append(el("div","brs","START / STOP واحد لكل البوت"));
+  if(k==="ln"){ d.append(el("div","brs","بوكس الخط: ON / OFF والعدد والهدف والتريل كلهن بتبويب «بوكس الخط»"));
+    const b=el("button","brgo","افتح بوكس الخط"); b.type="button"; b.onclick=()=>showTab("line"); d.append(b); }
+  return d; }
+function brPut(cd,sec,host){ if(!brV()){ host.append(sec); return; }
+  if(BR_HD[cd.id]) host.append(brHead(BR_HD[cd.id]));
+  if(cd.host==="line"){ $("lnSet").after(sec); return; }
+  host.append(sec); }
+function brTop(){ const v=document.querySelector('[data-view="bot"]'); let t=$("brh_top"), s=$("stopLn");
+  if(!brV()){ if(t) t.remove(); if(s) s.remove(); return; }
+  if(!t){ t=brHead("top"); v.insertBefore(t, v.firstElementChild); }
+  if(!s){ s=el("div","sinfo","STOP = ولا بوكس بينفتح، ولا حتى بوكسات الخط"); s.id="stopLn"; $("bStop").closest(".ctl").after(s); } }
+function brN(k){ const c=S&&S.bc, n=c&&typeof c==="object"&&!Array.isArray(c)?c[k]:0; return Number.isInteger(n)&&n>0?n:0; }
+function brRender(){ if(!brV()) return; const put=(id,t)=>{ const e=document.querySelector("#"+id+" .brn"); if(e) e.textContent=t; }, L=lnObj(), mo=L?lnCur("max_open"):null;
+  put("brh_w5", "مفتوح هلأ: "+brN("w")+" من "+(cur("max_boxes")||"؟"));
+  put("brh_own", "💪 "+brN("sg")+" من "+cur("own_strong_max")+" · 🎯 "+brN("ez")+" من "+cur("own_ez_max"));
+  put("brh_ln", "مفتوح هلأ: "+brN("L")+(mo!=null?" من "+mo:"")); }
+function brName(b){ return b.fm==="L" ? "خط" : b.own==="sg" ? "💪" : b.own==="ez" ? "🎯" : "موجة 5"; }
+const RA_SENT={};          // box id (8) -> {v: rearm | unarm, t}: sent, waiting for the bot's state (120 s)
+function brArm(b,over,H,l1){ const id=sid(b);
+  if(b.ra===2) l1.append(el("span",null,"انفتح من جديد"));
+  if(!over) return;
+  const s=RA_SENT[id]; if(s && (Date.now()-s.t>120000 || (s.v==="rearm")===(b.ra===1))) delete RA_SENT[id];
+  const d=el("div","lnra"), side=b.dir==="BUY"||b.dir==="SELL" ? " "+DIR_AR[b.dir] : "";
+  const go=(v,title,body,o)=>ask(Object.assign({title, body, cmd:"s3 line "+v+" "+id,
+    run:async ()=>{ if(await send("s3 line "+v+" "+id)){ RA_SENT[id]={v, t:Date.now()}; renderLine(); } }}, o||{}));
+  if(b.ra===1){ d.append(el("span","raw","⏳ مستني السعر يرجع")); const c=el("button","danger","لغي"); c.type="button";
+    c.onclick=()=>go("unarm","لغي #"+id.slice(0,6), "البوكس ما عاد يستنى السعر يرجع لخطه.\n"+lnLineTxt(b)); d.append(c); }
+  else { const c=el("button","primary","رجّع شغّلو"); c.type="button";
+    c.onclick=()=>go("rearm","رجّع شغّلو #"+id.slice(0,6), "لما السعر يبعد عن الخط ويرجع عليه، البوت بيفتح بوكس"+side+" مرة وحدة.\n"+lnLineTxt(b)+"\nبحدود بوكس الخط وعدده، وبس والبوت على START.",
+      {strong:true, warn:"⚠️ هاد بيفتح صفقة حقيقية."}); d.append(c); }
+  if(RA_SENT[id]) d.append(el("i","rap","⏳ انبعت"));
+  H.append(d); }
 const OWN_CARD={id:"setOwn", title:"💪 و 🎯 · إلهم قاعدتهم لحالهم", sub:"بدون درجة البوكس · كل وحدة بضوها", keys:OWN_KEYS};
 let SET_OWN=null;
 function ownV(){ return !!(S && S.tch && S.tch.ownv===1); }
-function cardsNow(){ return ownV() ? [CARDS[0], OWN_CARD].concat(CARDS.slice(1)) : CARDS; }
+function cardsNow(){ if(brV()) return brList(); return ownV() ? [CARDS[0], OWN_CARD].concat(CARDS.slice(1)) : CARDS; }
 function ownCols(k){ const v=cur(k); return v ? "(ضو "+v.split(",").map(x=>COLW[x]).join(" ")+")" : "(أي ضو)"; }
 function ownTxt(){ const s=cur("own_strong")==="on", e=cur("own_ez")==="on"; if(!s && !e) return null; const p=[];
   if(s) p.push("💪 "+ownCols("own_strong_cols")); if(e) p.push("🎯"+(cur("own_ez_check")==="on"?" مع ✔":"")+" "+ownCols("own_ez_cols"));
@@ -1134,6 +1224,7 @@ function canon(k,v){
   if(k==="own_strong_cols"||k==="own_ez_cols") return GCOLS.filter(c=>Array.isArray(v)&&v.includes(c)).join(",");
   if(k==="gate_rules") return rulesStr(v);
   if(k==="auto_multi") return v?"on":"off";
+  if(k in BR_DEF){ if(v==null) return BR_DEF[k]; if(k==="w5_on") return v==="off"?"off":"on"; if(BR_MODE.test(k)) return v==="trail"?"trail":"close"; return typeof v==="number"&&isFinite(v)?String(v):BR_DEF[k]; }   // v30
   return v==null?"":String(v); }
 function cur(k){ return canon(k, S&&S.tch ? S.tch[k] : null); }
 function val(k){ return (k in DRAFT) ? DRAFT[k] : cur(k); }
@@ -1181,6 +1272,7 @@ function shown(k,v){   // a value in plain words (current-value column + the con
   if(k==="own_strong"||k==="own_ez"||k==="own_ez_check") return v==="on"?"ON":"OFF";   // v29
   if(k==="own_strong_cols"||k==="own_ez_cols") return v?v.split(",").map(x=>COLW[x]).join(" "):"أي ضو";
   if(k==="gate_rules"){ const m=rulesObj(v), c=GCOLS.filter(x=>m[x]); return c.length ? c.map(x=>COLW[x]+": "+ruleShort(m[x])).join(" · ") : "ما في"; }
+  { const b=brShown(k,v); if(b!=null) return b; }   // v30
   return v===""?"–":v; }
 function cmdVal(k,v){ return (k==="gate_colours"||k==="gate_letters"||k==="gate_rules"||k==="own_strong_cols"||k==="own_ez_cols") ? (v||"off") : v; }
 function ruleMap(){ return rulesObj(val("gate_rules")); }
@@ -1238,11 +1330,12 @@ function renderRules(g){
 
 function buildSettings(){
   const host=$("setCards"); host.textContent=""; const kind=setKind();
+  { const o=$("setLnTr"); if(o) o.remove(); }   // v30
   CARDS[0].keys=ENTRY_KEYS.concat(kind==="newez"?["gate_ez"]:[]);     // v16: the 🎯 row only when the bot knows 🎯
   cardsNow().forEach(cd=>{
     const sec=el("section","card"); sec.id=cd.id; const h=el("h2",null,cd.title); if(cd.sub) h.append(" ", el("small",null,cd.sub)); sec.append(h);
     cd.keys.forEach(k=>{
-      const [,lab,help,ty]=TK[k], r=el("div","srow"); r.dataset.k=k;
+      const [,lab,help,ty]=tkOf(k), r=el("div","srow"); r.dataset.k=k;
       const sh=el("div","sh"), nm=el("div","nm",lab); if(help) nm.append(el("small",null,help));
       sh.append(nm, el("span","cv")); r.append(sh);
       const c=el("div","ctl2");
@@ -1251,7 +1344,7 @@ function buildSettings(){
           b.onclick=()=>toggleChip(k,v); ch.append(b); });
         c.append(ch); }
       else if(ty.startsWith("sel:")){ const ch=el("div","chips seg");
-        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,k==="gate_check"?(v==="on"?"✔ بس":"مع أو بدون"):k==="gate_strong"?(v==="on"?"💪 بس":"مع أو بدون"):k==="gate_ez"?(v==="on"?"🎯 بس":"مع أو بدون"):OWN_KEYS.includes(k)?(v==="on"?"ON":"OFF"):v); b.type="button"; b.dataset.v=v;
+        ty.slice(4).split(",").forEach(v=>{ const b=el("button",null,k==="gate_check"?(v==="on"?"✔ بس":"مع أو بدون"):k==="gate_strong"?(v==="on"?"💪 بس":"مع أو بدون"):k==="gate_ez"?(v==="on"?"🎯 بس":"مع أو بدون"):(OWN_KEYS.includes(k)||k==="w5_on")?(v==="on"?"ON":"OFF"):BR_MODE.test(k)?(v==="trail"?"تريل":"تسكير"):v); b.type="button"; b.dataset.v=v;
           b.onclick=()=>{ if(b.disabled) return; setDraft(k,v); }; ch.append(b); });
         c.append(ch); }
       else { const inp=el("input"); inp.inputMode="decimal"; inp.autocomplete="off"; inp.setAttribute("aria-label",lab);
@@ -1262,7 +1355,7 @@ function buildSettings(){
       if(k==="gate_strong") r.append(Object.assign(el("div","sdis",STRONG_NR),{hidden:true}));
       if(k==="gate_ez") r.append(Object.assign(el("div","sdis",EZ_NR),{hidden:true}));
       if(k==="own_strong"||k==="own_ez"){ r.querySelector(".chips").classList.add("lnsw"); r.append(Object.assign(el("div","sdis",k==="own_strong"?STRONG_NR:EZ_NR),{hidden:true})); }   // v29
-      if(k==="own_ez_check") r.querySelector(".chips").classList.add("lnsw");
+      if(k==="own_ez_check"||k==="w5_on") r.querySelector(".chips").classList.add("lnsw");
       r.append(Object.assign(el("div","pend"),{hidden:true}));
       sec.append(r);
     });
@@ -1272,9 +1365,10 @@ function buildSettings(){
     const f=el("div","sfoot"), go=el("button","primary","ابعت"), no=el("button","linkbtn","إلغاء التغيير");
     go.type=no.type="button"; go.dataset.card=cd.id; no.dataset.card=cd.id;
     go.onclick=()=>sendCard(cd); no.onclick=()=>{ cd.keys.concat(cd.more||[]).forEach(k=>delete DRAFT[k]); sec.querySelectorAll("input").forEach(i=>i.value=""); renderSettings(); };
-    f.append(go,no); sec.append(f); host.append(sec);
+    f.append(go,no); sec.append(f); brPut(cd,sec,host);
   });
-  SET_BUILT=kind; SET_OWN=ownV();
+  if(brV()) host.append(brHead("ln"));   // v30
+  SET_BUILT=kind; SET_OWN=ownV(); SET_BR=brV();
 }
 function setDraft(k,v){ if(same(k,v,cur(k))) delete DRAFT[k]; else DRAFT[k]=v; renderSettings(); }
 function toggleChip(k,v){
@@ -1287,10 +1381,10 @@ function toggleChip(k,v){
   setDraft(k, all.filter(x=>set.has(x)).join(","));
 }
 function renderSettings(){
-  const host=$("setCards");
-  if(!S||!S.tch){ SET_BUILT=null; host.innerHTML='<section class="card"><h2>الإعدادات</h2><p class="empty">'+(S?"البوت ما بيبعت اللمسات (نسخة قديمة)":"بستنّى حالة البوت…")+'</p></section>'; return; }
+  const host=$("setCards"); brTop();   // v30
+  if(!S||!S.tch){ { const o=$("setLnTr"); if(o) o.remove(); } SET_BUILT=null; host.innerHTML='<section class="card"><h2>الإعدادات</h2><p class="empty">'+(S?"البوت ما بيبعت اللمسات (نسخة قديمة)":"بستنّى حالة البوت…")+'</p></section>'; return; }
   const kind=setKind();
-  if(SET_BUILT!==kind || SET_OWN!==ownV()) buildSettings();
+  if(SET_BUILT!==kind || SET_OWN!==ownV() || SET_BR!==brV()) buildSettings();
   const g=kind!=="old";
   if(!g){ delete DRAFT.gate_letters; delete DRAFT.gate_check; delete DRAFT.gate_rules; delete DRAFT.gate_ez; }
   if(!strongOk()) delete DRAFT.gate_strong;
@@ -1326,7 +1420,7 @@ function renderSettings(){
   const ownCols=g?allowedCols(val("gate_colours")).filter(c=>ruleMap()[c]):[];
   if(!val("gate_colours")) sum.append(el("small",null, ownCols.length ? "ولا لون مختار = بوابة الضو طافية، بس في قاعدة حسب اللون: إذا الضو مش معروف البوكس الجديد بينرفض"
                                                                        : "ولا لون مختار = بوابة الضو طافية: بيفتح حتى لو الضو مش معروف"));
-  marksLine(); ownRender();
+  marksLine(); ownRender(); brRender();
   renderRules(g);
   const rl=$("entryRules"); rl.textContent="";
   if(g){ const m=ruleMap(), cols=allowedCols(val("gate_colours")), inert=GCOLS.filter(c=>m[c]&&!cols.includes(c));
@@ -1347,14 +1441,17 @@ function renderSettings(){
 }
 function sendCard(cd){
   const keys=cd.keys.concat(cd.more||[]).filter(k=>k in DRAFT); if(!keys.length) return;
-  for(const k of keys){ if(TK[k][3]==="num" && !numOk(DRAFT[k])){ toast(TK[k][1]+": رقم بس"); return; } }
+  for(const k of keys){ if(TK[k][3]==="num" && !numOk(DRAFT[k])){ toast(tkOf(k)[1]+": رقم بس"); return; } }
+  for(const k of keys){ if(!brOk(k,DRAFT[k])){ toast(tkOf(k)[1]+": "+brRange(k)); return; } }   // v30
   let cmds;
   if(cd.id==="setEntry" && keys.length>1)
     cmds=[`s3 set gate_entry ${cmdVal("gate_colours",val("gate_colours"))}/${cmdVal("gate_letters",val("gate_letters"))}/${val("gate_check")}/${"gate_rules" in DRAFT?cmdVal("gate_rules",DRAFT.gate_rules):"keep"}/${"gate_strong" in DRAFT?DRAFT.gate_strong:"keep"}${"gate_ez" in DRAFT?"/"+DRAFT.gate_ez:""}`];
   else cmds=keys.map(k=>`s3 set ${k} ${cmdVal(k,DRAFT[k])}`);
-  const lines=keys.map(k=>TK[k][1]+": "+shown(k,cur(k))+" ← "+shown(k,DRAFT[k]));
+  const lines=keys.map(k=>tkOf(k)[1]+": "+shown(k,cur(k))+" ← "+shown(k,DRAFT[k]));
   if(cd.id==="setEntry") lines.push("", entrySummary(false), "البوكسات المفتوحة ما بتتأثر.");
-  const risky=keys.some(k=>RISKY.has(k)), money=keys.some(k=>k.endsWith("_usd")&&Number(DRAFT[k])>0&&k!=="trail_step_usd");
+  if(cd.id==="setW5" && "w5_on" in DRAFT) lines.push("", DRAFT.w5_on==="off" ? "OFF = ما بيفتح بوكس موجة 5 جديد. 💪 و 🎯 والخط بيضلوا حسب إعدادهم." : "ON = بوكسات الموجة 5 بترجع تفتح حسب «مين بيفتح».");   // v30
+  if(cd.id==="setOwnS"||cd.id==="setOwnE"||cd.id==="setLnTr") lines.push("", "للبوكسات الجديدة بس. البوكسات المفتوحة ما بتتأثر.");
+  const risky=keys.some(k=>RISKY.has(k)), money=keys.some(k=>k.endsWith("_usd")&&Number(DRAFT[k])>0&&!k.endsWith("trail_step_usd"));
   const snap=Object.fromEntries(keys.map(k=>[k,DRAFT[k]]));
   ask({title:cd.title, body:lines.join("\n"), cmd:cmds.join("\n"), strong:risky,
        warn: risky||money ? "⚠️ هاد بيغيّر شو بيعمل البوت بالصفقات الحقيقية." : "",
@@ -1512,6 +1609,7 @@ function boxTags(b){
   if(sgOk(b)) t.push("💪 "+b.sg+" من 10");
   if(ezOk(b)) t.push(ezTxt(b));
   if(b.own==="sg") t.push("انفتح على 💪"); else if(b.own==="ez") t.push("انفتح على 🎯");   // v29
+  if(brV() && b.ra===2) t.push("انفتح من جديد على خطه");   // v30
   return t;
 }
 function boxFull(b){   // v10's facts + notes + controls, shown when the row is open
@@ -1538,6 +1636,7 @@ function boxRow(b){
   const h=el("button","arh"); h.type="button"; h.setAttribute("aria-expanded", open?"true":"false");
   const l1=el("div","l1"); l1.append(el("span","abside", DIR_AR[b.dir]||b.dir||"–"), el("span","st "+(b.st||""), ST_AR[b.st]||b.st||"–"));
   if(typeof b.ct==="number") l1.append(el("span","abt",obDay(b.ct,Date.now())+hm(b.ct)));
+  if(brV()) l1.append(el("span","bra",brName(b)));   // v30: the branch that opened it
   l1.append(el("span","abid","#"+String(b.id??"?").slice(0,6)), el("span","chev",open?"▴":"▾"));
   const tg=boxTags(b), l2=el("div","l2", tg.length?tg.join(" · "):"ما في علامات وقت الفتح");
   const l3=el("div","l3", "الصفقة "+(DIR_AR[b.pos]||b.pos||"–"));
@@ -1766,6 +1865,9 @@ function gBody(b, now){
   if(b.tk!=null){ const tk=el("div","gtake","خُد عند حوالي "+usd(b.tk)+" دولار (حد درجة "); tk.append(el("span","num",L), ")"); gr.append(tk); }
   c.append(gr); return c;
 }
+/* v30: only the boxes of the bot's wave size (S.zz) when the board's boxes carry zz ("ZZ4" or "ZZ4,ZZ8"); unknown = all */
+function gZz(){ return S && typeof S.zz==="string" && /^ZZ\d+$/.test(S.zz) ? S.zz : null; }
+function gMine(b,z){ return !z || !b || !b.zz || String(b.zz).split(",").map(x=>x.trim()).includes(z); }
 function renderGrade(){
   const now=Date.now(), N=$("gNow"), O=$("gOld"), note=$("gNote"), cg=$("cGr");
   gLegEz(!!(GR && Array.isArray(GR.bx) && GR.bx.some(ezOk)));     // v16: the 🎯 legend row only while a box carries it
@@ -1777,8 +1879,9 @@ function renderGrade(){
   else if(rec.p!=null && ts-rec.p>90000) nt="المسجّل واقف على الماك: الدرجات ما عم تتحدّث.";
   else if(rec.tk!=null && ts-rec.tk>300000) nt="ما في أسعار جديدة (السوق مسكّر أو MT5 واقف).";
   note.hidden=!nt; note.textContent=nt; note.className="gnote"+(bad?" bad":"");
-  const bx=GR.bx; N.textContent=""; O.textContent="";
-  if(!bx.length){ N.innerHTML='<p class="empty">ما في بوكسات بآخر 6 ساعات.</p>'; $("gOldCard").hidden=true; cg.hidden=true; return; }
+  const gz=gZz(), gf=!!gz && GR.bx.some(b=>b&&b.zz), bx=GR.bx.filter(b=>gMine(b,gz)); N.textContent=""; O.textContent="";
+  if(gf) $("gAge").textContent="بوكسات "+gz+" بس · "+$("gAge").textContent;   // v30
+  if(!bx.length){ N.innerHTML='<p class="empty">ما في بوكسات'+(gf?" "+gz:"")+' بآخر 6 ساعات.</p>'; $("gOldCard").hidden=true; cg.hidden=true; return; }
   N.append(gBody(bx[0], now));
   const b0=bx[0], newTop=!bad && (now-b0.t)<=1200000 && (b0.L==="A+"||b0.L==="A"||b0.L==="B");
   cg.hidden=!newTop; cg.textContent=newTop?b0.L+(b0.ck?"✔":""):"";
@@ -2072,7 +2175,7 @@ function lnSwitch(v){
   const L=lnObj(); if(!L) return;
   const now=L.on===true ? "on" : "off"; if(v===now) return;
   if(v==="on"){ if(L.rd!==1) return;
-    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط أول مرة بيوصله السعر (على شمعة الـ5 ثواني)، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات.\nبيشتغل لحاله: بيفتح حتى لو البوت على STOP. لتوقفه: OFF من هون.",
+    ask({title:"بوكس الخط: تشغيل", body:"البوت بيفتح بوكس حقيقي على الخط أول مرة بيوصله السعر (على شمعة الـ5 ثواني)، بإعدادات بوكس الخط اللي تحت.\nالدخول والفليبات ووقف الأمان مشتركين مع كل البوكسات."+(brV() ? "\nبيفتح بس والبوت على START: STOP بيوقف الخط كمان، وOFF من هون بيوقف الخط لحاله." : "\nبيشتغل لحاله: بيفتح حتى لو البوت على STOP. لتوقفه: OFF من هون."),
          cmd:"s3 set line_on on", strong:true, warn:"⚠️ هاد بيفتح صفقات حقيقية.", run:async ()=>{ if(await send("s3 set line_on on")){ SENT_L.on={v:"on",t:Date.now()}; renderLine(); } }}); }
   else ask({title:"بوكس الخط: طفي", body:"OFF هو اللي بيوقف بوكسات الخط: ما بيفتح بوكسات خط جديدة.\nبوكسات الخط المفتوحة بتضل زي ما هي.", cmd:"s3 set line_on off",
          run:async ()=>{ if(await send("s3 set line_on off")){ SENT_L.on={v:"off",t:Date.now()}; renderLine(); } }}); }
@@ -2095,7 +2198,7 @@ function lnRenderTop(L){
   if(!S){ w.textContent="–"; sub.textContent="بستنّى حالة البوت…"; }
   else if(lnBad()){ w.textContent="؟"; sub.textContent="حالة بوكس الخط مش مفهومة"; }
   else if(!L){ w.textContent="OFF"; sub.textContent="🔒 مقفول أو طافي: البوت ما بيبعت تفاصيل بوكس الخط وهو طافي"; }
-  else { w.textContent=on?"ON":"OFF"; sub.textContent=rd ? (on?"بيفتح بوكس على الخط أول مرة بيوصله السعر · حتى لو البوت على STOP · ما إله دخل ببوكسات موجة 5":"جاهز، بس OFF: ما بيفتح ولا بوكس خط") : "";
+  else { w.textContent=on?"ON":"OFF"; sub.textContent=rd ? (on?(brV() ? "بيفتح بوكس على الخط أول مرة بيوصله السعر · بس والبوت على START · إله عدده لحاله" : "بيفتح بوكس على الخط أول مرة بيوصله السعر · حتى لو البوت على STOP · ما إله دخل ببوكسات موجة 5"):"جاهز، بس OFF: ما بيفتح ولا بوكس خط") : "";
     lock.hidden=rd;
     if(on){ det.hidden=false; const d=L.det;
       if(d && typeof d==="object" && d.ok===true){ det.className="gate ok"; det.textContent="الكاشف شغّال"; }
@@ -2200,7 +2303,7 @@ function lnRenderBoxes(){
     if(b.cx) l3.append(" · ⛔ ملغى"); else if(!over) l3.append(" · اكبس للتفاصيل");
     x.append(l1, el("div","lb2",lnLineTxt(b)), l3);
     if(over) x.disabled=true; else x.onclick=()=>{ abOpen=String(b.id); showTab("boxes"); renderBoxTab(); };
-    H.append(x); }); }
+    H.append(x); if(brV()) brArm(b,over,H,l1); }); }   // v30: re-arm
 /* v21: the invalidation lines the detector holds now (shown as sent; nothing computed here but the price's place) */
 function ivWhen(s){ const d=new Date(s*1000), n=new Date(Date.now()), p=x=>String(x).padStart(2,"0");
   const same=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
