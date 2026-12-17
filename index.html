@@ -2133,7 +2133,7 @@ const LN_TK={ // key -> [label, help, type]
   min_usd:["أقل حجم للشمعة","دولار (0 لـ 20)","num"],
   colours:["لون الضو","ولا لون مختار = أي ضو","cols"],
   max_day:["كم بوكس باليوم","1 لـ 200","int"],
-  max_open:["كم بوكس مفتوح سوا","1 لـ 5","int"],
+  max_open:["كم بوكس مفتوح سوا","1 لـ 20","int"],
   loss_usd:["حد خسارة البوكس","دولار (0 = طافي)","num"],
   target_usd:["الهدف","دولار من سعر الفتح (0 = طافي)","num"],
   target_mode:["نوع الهدف","close = تيك بروفت · trail = بيلحق","sel:close,trail"],
@@ -2163,7 +2163,7 @@ function lnOk(k,s){   // typed text -> allowed by the bot (same ranges as the la
   if(!/^\d+(\.\d{1,2})?$/.test(s)) return false; const x=Number(s);
   if(k==="min_usd") return x<=20;
   if(k==="max_day") return /^\d+$/.test(s) && x>=1 && x<=200;
-  if(k==="max_open") return /^\d+$/.test(s) && x>=1 && x<=5;
+  if(k==="max_open") return /^\d+$/.test(s) && x>=1 && x<=20;
   if(k==="loss_usd"||k==="target_usd") return x<=10000;
   if(k==="lot") return x===0 || (x>=0.01 && x<=10);
   return false; }
