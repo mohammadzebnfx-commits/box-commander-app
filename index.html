@@ -9,7 +9,10 @@
 <meta name="theme-color" content="#000000">
 <title>BOX Commander</title>
 <style>
-/* v31 (2026-12-16, STAGED, NOT published): v30 + a second road for the commands, learned by itself from the state topic
+/* v32 (2026-12-17): v31 + «♻️ رجّعه شغّال» on a cancelled box (s3 box <id> revive), shown only to a bot that knows it
+   (tch.rvv); a revived box is marked «♻️ رجّعته». New card «البوكسات اللي خلصت: شو صار»: every ended box with its reason,
+   flips and realised result (tap = facts); the old collapsed «خلصوا عند البوت» list is hidden. Nothing else changed.
+   v31 (2026-12-16, STAGED, NOT published): v30 + a second road for the commands, learned by itself from the state topic
    (newest {"k":"road"} message, kept on the phone); tried first, the old way right after it. Nothing else changed.
    v30 (2026-12-16, STAGED, NOT published): v29 + one bot with three branches (bot tab in sections, own count / target /
    trail per branch, re-arm of an ended line box, the branch on each box) while the bot sends tch.brv = 1; the grade tab shows
@@ -556,6 +559,19 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
 .obbot{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 .obbot summary,.obmap summary{font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;min-height:32px;line-height:32px}
 .obbot .obl{min-height:30px;cursor:default}
+/* v32: «البوكسات اللي خلصت: شو صار» */
+.exsum{font-size:13px;font-weight:700;color:var(--muted);margin:2px 0 8px}
+.exrows{display:flex;flex-direction:column;gap:6px}
+.exr{display:block;width:100%;text-align:start;padding:8px 10px;border-radius:10px;border-inline-start:4px solid var(--c-grey)}
+.exr.w{border-inline-start-color:var(--c-green)}.exr.l{border-inline-start-color:var(--c-red)}
+.exr .e1{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800}
+.exr .e1 .rs{margin-inline-start:auto;white-space:nowrap;font-weight:900}
+.exr.w .rs{color:var(--ok)}.exr.l .rs{color:var(--bad)}.exr.z .rs{color:var(--muted)}
+.exr .e2{margin-top:3px;font-size:12px;font-weight:600;color:var(--muted)}
+.exd{margin:2px 0 4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:13px}
+.exd .kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+.exd .kv:last-of-type{border-bottom:0}.exd .kv span{color:var(--muted)}.exd .kv b{text-align:end}
+.exd .acts{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
 .obbot .obl .gv{font-weight:700;white-space:normal;text-align:end}
 .obmore{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .obmap{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
@@ -693,6 +709,12 @@ details.gold .bx{margin-top:0;border:none;border-inline-start:none;padding:0;bac
     <section class="card">
       <h2>البوكسات الحيّة <small id="boxCount"></small><span class="oldtag">قديم</span></h2>
       <div id="boxList" class="lv"><p class="empty">بستنّى حالة البوت…</p></div>
+    </section>
+    <section class="card" id="exCard"><!-- v32: every ended box, what happened, why, how much -->
+      <h2>البوكسات اللي خلصت: شو صار <small id="exN"></small></h2>
+      <p class="exsum" id="exSum"></p>
+      <div class="exrows" id="exList"></div>
+      <p class="obhand">النتيجة = كل اللي انسكر من صفقات هالبوكس مع قلباته (من الحارس). اكبس على البوكس للتفاصيل.</p>
     </section>
     <section class="card ob" id="obCard">
       <h2>البوكسات السابقة: شو أعطت <small id="obAge"></small></h2>
@@ -1128,6 +1150,12 @@ const BR_LAB={max_boxes:["max_boxes","كم بوكس موجة 5 مفتوح سوا
   box_loss_usd:["box_loss_usd","حد خسارة البوكس","موجة 5 و 💪 و 🎯 · بوكس الخط إله حدّه (0 = طافي)","num"]};
 const BR_MODE=/^own_(strong|ez)_target_mode$/;
 function brV(){ return !!(S && S.tch && S.tch.brv===1); }
+function rvV(){ return !!(S && S.tch && S.tch.rvv===1); }   // v32: the bot knows «s3 box <id> revive»
+function reviveAct(b){   // v32: the same box back to the bot, as if nothing happened
+  const a=el("div","acts"), id=sid(b), x=el("button",null,"♻️ رجّعه شغّال");
+  x.onclick=()=>ask({title:"♻️ رجّع البوكس #"+id.slice(0,6), body:"نفس البوكس بالزبط (نفس الحواف والاتجاه واللوت والقلبات) بيرجع للبوت كإنه ما انلغى: بيقلب، ولما السعر يطلع ويرجع لحافته بيفتح من جديد.",
+    warn: b.pos && b.pos!=="NONE" ? "الصفقة المفتوحة بتكمّل بستوبها/تريلها زي ما هي، ولما تتسكّر البوكس بيستنى السعر يرجع." : null, cmd:`s3 box ${id} revive`});
+  a.append(x); return a; }
 function tkOf(k){ return (brV() && BR_LAB[k]) || TK[k]; }
 function brOk(k,v){ if(!(k in BR_DEF) || k==="w5_on" || /_mode$/.test(k)) return true; if(!numOk(v)) return false; const x=Number(v);
   if(/_max$/.test(k)) return /^\d+$/.test(v) && x>=1 && x<=5;
@@ -1639,7 +1667,8 @@ function boxFull(b){   // v10's facts + notes + controls, shown when the row is 
     cell("حد خسارة البوكس", e.loss?usd(e.loss)+" دولار":"طافي"); cell("الهدف", e.target?usd(e.target)+" دولار · "+(e.mode==="trail"?"تريل":"تسكير"):"طافي"); g.lastChild.classList.add("w2"); }
   cell("magic", b.magic!=null?String(b.magic):"–");
   c.append(g);
-  if(b.cx){ c.append(el("div","cx","⛔ ملغى: "+b.cx+" · البوت ما عاد يديره، الصفقة (إذا في) بإيدك/بستوبها.")); }
+  if(b.cx){ c.append(el("div","cx","⛔ ملغى: "+b.cx+" · البوت ما عاد يديره، الصفقة (إذا في) بإيدك/بستوبها.")); if(S.tch && rvV() && b.st==="MANUAL") c.append(reviveAct(b)); }
+  else if(b.rv && rvV()){ c.append(el("div","cx","♻️ رجّعته شغّال من التطبيق: البوت رجع يديره.")); }
   else if(b.hold){ c.append(el("div","cx","⏳ الصفقة تسكّرت: عم بستنّى الحارس يقول ليش (ما في رجعة لهلأ)")); }
   if(S.tch && !b.cx && (b.st==="ACTIVE"||b.st==="FROZEN"||b.st==="WAIT_RETURN")) c.append(boxActs(b));
   return c;
@@ -1656,7 +1685,7 @@ function boxRow(b){
   const l3=el("div","l3", "الصفقة "+(DIR_AR[b.pos]||b.pos||"–"));
   if(b.fp!=null && !isNaN(b.fp)){ l3.append(" · عايم "); l3.append(mnum(b.fp)); }
   if(S.tch) l3.append(" · "+flw(b.fl));
-  if(b.cx) l3.append(" · ⛔ ملغى"); else if(b.hold) l3.append(" · ⏳ بستنّى الحارس");
+  if(b.cx) l3.append(" · ⛔ ملغى"); else if(b.hold) l3.append(" · ⏳ بستنّى الحارس"); else if(b.rv && rvV()) l3.append(" · ♻️ رجّعته");
   h.append(l1, l2, l3);
   h.onclick=()=>{ abOpen=open?null:id; renderBoxTab(); };
   r.append(h);
@@ -1764,16 +1793,52 @@ function obDraw(J, list, nOf, sel){
   });
 }
 function obPick(b){ obSel=obKey(b); renderOpened(); }
+/* v32 (owner 2026-12-17): «البوكسات اللي خلصت: شو صار» = every box the bot finished (v19 boxOver: no trade, cancelled or
+   no longer managed), newest first: side, kind, opened -> ended, the bot's own reason (cx), flips, the guard's realised
+   result (rl). Tap = the facts. Nothing computed but sums and counts. */
+let exOpen=null;
+function exKind(x){ return x.fm==="L" ? "بوكس خط"+(x.ln && typeof x.ln.p==="number" ? " "+x.ln.p.toFixed(2) : "") : x.own==="sg" ? "💪" : x.own==="ez" ? "🎯" : "موجة 5"; }
+function exWhy(x){ return x.cx || (x.st==="MANUAL" ? "صار يدوي: البوت ما عاد يديره" : "خلص"); }
+function exT(ms){ return typeof ms==="number" ? obDay(ms,Date.now())+hm(ms) : "–"; }
+function renderEnded(){
+  const list=$("exList"), sum=$("exSum"); if(!list) return; list.textContent=""; sum.textContent="";
+  const over=(S?allBoxes():[]).filter(x=>x && typeof x==="object" && boxOver(x));
+  over.sort((a,b)=>(b.xt||b.ct||0)-(a.xt||a.ct||0));
+  $("exN").textContent=over.length ? "("+over.length+")" : "";
+  if(!over.length){ list.append(el("p","empty", S ? "ما في بوكسات خلصت لسا" : "بستنّى حالة البوت…")); return; }
+  let w=0, l=0, tot=0; over.forEach(x=>{ if(typeof x.rl==="number"){ tot+=x.rl; if(x.rl>0) w++; else if(x.rl<0) l++; } });
+  sum.textContent=over.length+" بوكس خلص · "+w+" ربحوا · "+l+" خسروا · المجموع "+money(Math.round(tot*100)/100);
+  over.forEach(x=>{
+    const id=String(x.id), rl=typeof x.rl==="number" ? x.rl : null, k=rl==null||rl===0 ? "z" : rl>0 ? "w" : "l";
+    const r=el("button","exr "+k); r.type="button"; r.setAttribute("aria-expanded", exOpen===id?"true":"false");
+    const e1=el("div","e1"); e1.append(el("span",null,(DIR_AR[x.dir]||x.dir||"–")+" · "+exKind(x)), el("span","rs", rl==null?"–":money(rl)));
+    const e2=el("div","e2", exT(x.ct)+(typeof x.xt==="number"?" ← "+exT(x.xt):"")+" · "+exWhy(x)+" · "+flw(x.fl));
+    r.append(e1, e2); r.onclick=()=>{ exOpen=exOpen===id?null:id; renderEnded(); }; list.append(r);
+    if(exOpen!==id) return;
+    const d=el("div","exd"), kv=(a,b)=>{ const q=el("div","kv"); q.append(el("span",null,a), el("b",null,b)); d.append(q); };
+    kv("شو صار", exWhy(x)); kv("النتيجة (محقق)", rl==null?"– (ما في تقرير من الحارس)":money(rl)); kv("قلبات", flw(x.fl));
+    kv("انفتح", exT(x.ct)); if(typeof x.xt==="number"){ kv("خلص", exT(x.xt)); if(typeof x.ct==="number" && x.xt>=x.ct) kv("المدة", ago(x.xt-x.ct)); }
+    kv("النوع", exKind(x)); kv("الاتجاه", DIR_AR[x.dir]||x.dir||"–");
+    if(typeof x.top==="number" && typeof x.bot==="number") kv("الحواف", x.bot.toFixed(2)+" – "+x.top.toFixed(2));
+    kv("الضو وقت الفتح", COLN_AR[x.lc]||"–"); if(x.gl) kv("الدرجة وقت الفتح", x.gl+(x.gc?" ✔":""));
+    if(x.lot!=null) kv("اللوت", Number(x.lot).toFixed(2)); if(x.rv) kv("♻️", "رجّعته مرة قبل");
+    kv("رقم البوكس", "#"+id.slice(0,6));
+    if(S.tch && rvV() && x.st==="MANUAL") d.append(reviveAct(x));
+    list.append(d);
+  });
+}
 function renderOpened(){
   const card=$("obCard"), note=$("obNote"), age=$("obAge"), cnt=$("obCnt"), days=$("obDays"), say=$("obSay"), det=$("obDet"),
         lb=$("obListBtn"), rows=$("obRows"), mn=$("obMapN"), ed=$("obBot"), edl=$("obBotL"), more=$("obMore"), body=$("obBody");
   cnt.textContent=""; days.textContent=""; rows.textContent=""; say.textContent=""; det.textContent=""; mn.textContent=""; edl.textContent="";
   card.classList.remove("old");
+  try{ renderEnded(); }catch(e){}      // v32: the ended boxes card
   const now=obNow(), list=BX?obDecode(BX):[], nOf=new Map(), match=obMatch(list);
   list.slice().reverse().forEach((b,i)=>nOf.set(b,i+1));            // 1 = the newest
   /* the bot's ended boxes that have no square (older than the board, or the board is missing) + v10's notes on older boxes */
   const inBoard=new Set(match.values()), over=(S?allBoxes():[]).filter(x=>x && typeof x==="object" && boxOver(x) && !inBoard.has(x));
-  ed.hidden=!over.length; $("obBotN").textContent=String(over.length);
+  ed.hidden=true;   // v32: every ended box is now in «البوكسات اللي خلصت: شو صار»
+  $("obBotN").textContent=String(over.length);
   over.slice().reverse().forEach(x=>{ const r=el("div","obl x");
     r.append(el("span","tp",(typeof x.ct==="number"?obDay(x.ct,Date.now())+hm(x.ct):"–")+" · "+(DIR_AR[x.dir]||x.dir||"–")), el("span","gv",obBotEnd(x).replace("عند البوت: ",""))); edl.append(r); });
   const late=(S && S.hid>0 && !olderBoxes()) ? Number(S.hid)||0 : 0, never=S ? Number(S.xo)||0 : 0;
