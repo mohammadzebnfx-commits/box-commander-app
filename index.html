@@ -1155,7 +1155,13 @@ function reviveAct(b){   // v32: the same box back to the bot, as if nothing hap
   const a=el("div","acts"), id=sid(b), x=el("button",null,"♻️ رجّعه شغّال");
   x.onclick=()=>ask({title:"♻️ رجّع البوكس #"+id.slice(0,6), body:"نفس البوكس بالزبط (نفس الحواف والاتجاه واللوت والقلبات) بيرجع للبوت كإنه ما انلغى: بيقلب، ولما السعر يطلع ويرجع لحافته بيفتح من جديد.",
     warn: b.pos && b.pos!=="NONE" ? "الصفقة المفتوحة بتكمّل بستوبها/تريلها زي ما هي، ولما تتسكّر البوكس بيستنى السعر يرجع." : null, cmd:`s3 box ${id} revive`});
-  a.append(x); return a; }
+  a.append(x);
+  if(b.pos && b.pos!=="NONE"){   // v34: untrail = revive + the trade's stop back on the safety stop, as if no trail happened
+    const y=el("button",null,"🧹 الغي التريل ورجّعه");
+    y.onclick=()=>ask({title:"🧹 الغي التريل: البوكس #"+id.slice(0,6), body:"البوكس بيرجع شغّال زي ما بلش، وستوب صفقته المفتوحة بيرجع ستوب الاحتياط، كإنه ما صار تريل.",
+      warn:"الستوب اللي عالصفقة هلأ (التريل أو ستوبك) بيروح، والربح اللي كان محبوس ممكن يرجع.", cmd:`s3 box ${id} untrail`});
+    a.append(y); }
+  return a; }
 function tkOf(k){ return (brV() && BR_LAB[k]) || TK[k]; }
 function brOk(k,v){ if(!(k in BR_DEF) || k==="w5_on" || /_mode$/.test(k)) return true; if(!numOk(v)) return false; const x=Number(v);
   if(/_max$/.test(k)) return /^\d+$/.test(v) && x>=1 && x<=5;
