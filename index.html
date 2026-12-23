@@ -873,6 +873,7 @@ let EY=null, yT=0, yR=0;   // v13: last market-eye board {"k":"eye"}, its minute
 const Y_STALE_S = 420;     // the eye publishes on change + a 5-min heartbeat; > 7 min = old
 let IV=null, ivT=0;        // v21: the waiting invalidation lines {"k":"invl"} + the time the message arrived (ms)
 const IV_STALE_S = 420;    // the lines sender publishes on change + a 2-min heartbeat; > 7 min = old
+let EF=null, efT=0;        // v35: the other frames' Elliott readings {"k":"ellf"} + the time the message arrived (ms)
 let EL=null, eT=0;         // v11: last Elliott reading {"k":"ell"} + the time its message arrived (ms)
 const E_STALE_S = 720;     // the Elliott reader publishes on change + a 5-min heartbeat; > 12 min = old
 const gOpen=new Set();     // older boxes the user opened (kept across the 5-s re-render)
@@ -2009,6 +2010,8 @@ function takeState(m){
     const tt=(typeof j.ts==="number"&&j.ts>0)?j.ts:t; if(tt<ivT) return false; IV=j; ivT=tt; return true; }
   if(j.k==="ell"){ if((j.v!==1 && j.v!==2) || !Array.isArray(j.t) || !["S","B",""].includes(j.d)) return false;   // v11: the Elliott reader
     if(t<eT) return false; EL=j; eT=t; return true; }
+  if(j.k==="ellf"){ if(j.v!==1 || !j.f || typeof j.f!=="object" || Array.isArray(j.f)) return false;   // v35: M5 / M15 / H1 / H4
+    if(t<efT) return false; EF=j; efT=t; return true; }
   if(j.k==="road"){ roadTake(j); return false; }   // v31: the command road, kept only, never shown
   return false;                                  // other boards on the topic (old v2) are ignored
 }
@@ -2053,10 +2056,21 @@ if(TEST){ window.__invl=(obj,ageS)=>{ IV=null; ivT=0; takeState({event:"message"
 /* ================= v11: the Elliott card (only the reader's words and numbers; nothing computed here) ================= */
 const E_WAVE={c:"اكتملت", f:"لسا عم تتكوّن"};
 const E_STR={"قوي":"q","وسط":"m","ضعيف":"k"};
+const E_TFS=["M5","M15","H1","H4"];   // v35: one more card each, the same card as M1
 function renderEll(){
-  const sec=$("ell");
-  if(!EL || mkNow()!=="XAUUSD"){ sec.hidden=true; return; }     // v16: gold's Elliott, hidden while another market is chosen
-  const r=EL, age=(Date.now()-eT)/1000, old=r.st===1 || age>E_STALE_S, ok=!old && r.why==="ok" && (r.d==="S"||r.d==="B");
+  drawEll("",EL,eT);
+  let prev=document.getElementById("ell");
+  E_TFS.forEach(tf=>{ const sfx="_"+tf, x=EF && EF.f[tf];
+    let c=document.getElementById("ell"+sfx);
+    if(!c){ if(!x) return; c=document.getElementById("ell").cloneNode(true); c.id="ell"+sfx; c.querySelectorAll("[id]").forEach(e=>{ e.id+=sfx; }); prev.after(c); }
+    prev=c;
+    const ok=x && Array.isArray(x.t) && ["S","B",""].includes(x.d);
+    drawEll(sfx, ok ? Object.assign({},x,{tf,ts:EF.ts,st:EF.st}) : null, efT); });
+}
+function drawEll(sfx,r,eT){
+  const $=id=>document.getElementById(id+sfx), sec=$("ell");
+  if(!r || mkNow()!=="XAUUSD"){ sec.hidden=true; return; }     // v16: gold's Elliott, hidden while another market is chosen
+  const age=(Date.now()-eT)/1000, old=r.st===1 || age>E_STALE_S, ok=!old && r.why==="ok" && (r.d==="S"||r.d==="B");
   sec.hidden=false; sec.className="card ellc"+(ok?"":" off");
   $("eTf").textContent=r.tf||"M1"; $("eAge").textContent="قبل "+ago(age*1000);
   const dot=$("eDot"), w=$("eWord"), sub=$("eSub"); sub.textContent="";
